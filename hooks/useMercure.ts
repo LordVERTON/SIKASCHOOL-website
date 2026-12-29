@@ -8,6 +8,8 @@ type UseMercureOptions = {
   onMessage: (event: MessageEvent<string>) => void;
 };
 
+// Stable topic identifiers shared with deployed clients and hub JWT selectors.
+// These URIs are not HTTP endpoints; renaming them requires a coordinated migration.
 export function mercureUserTopic(userId: string) {
   return `https://sikaschool.app/realtime/users/${userId}`;
 }

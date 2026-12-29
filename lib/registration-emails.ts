@@ -6,7 +6,7 @@ import { APP_CONFIG } from '@/lib/constants';
 /** Client service-role : les types générés ne couvrent pas toutes les tables utilisées ici. */
 type ServiceSupabase = SupabaseClient<any>;
 
-const DEFAULT_FROM_ADDRESS = 'SikaSchool <noreply@sikaschool.app>';
+const DEFAULT_FROM_ADDRESS = 'SikaSchool <noreply@sikaschool.com>';
 const DEFAULT_ADMIN_NEW_STUDENT_EMAILS = [
   'sikaschoolservice@gmail.com',
   'mbouza.ruudy@gmail.com',

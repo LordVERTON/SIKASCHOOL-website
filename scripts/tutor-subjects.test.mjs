@@ -49,7 +49,7 @@ function setup({ rows = [], error, networkFailure = false } = {}) {
   return {
     requests,
     logs,
-    get: query => routeModule.exports.GET(new NextRequest('https://sikaschool.app/api/tutor-subjects' + (query || ''))),
+    get: query => routeModule.exports.GET(new NextRequest('https://sikaschool.com/api/tutor-subjects' + (query || ''))),
   };
 }
 
