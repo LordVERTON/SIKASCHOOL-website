@@ -653,6 +653,7 @@ pre {
 }
 .sika-subject-optional {
   display: inline-block;
+  margin-inline-start: 0.75rem;
 }
 .sika-subject-optional input:checked + .sika-subject-chip {
   background: transparent;
