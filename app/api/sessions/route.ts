@@ -165,7 +165,10 @@ export async function POST(req: NextRequest) {
       console.error('Error fetching student data:', studentError);
     }
 
-    const studentName = studentData ? `${(studentData as any).first_name} ${(studentData as any).last_name}` : 'Un étudiant';
+    const studentName =
+      (studentData as any)?.first_name ||
+      (studentData as any)?.last_name ||
+      'Un étudiant';
     const { data: tutorRow, error: tutorError } = await supabaseAdmin
       .from('profiles')
       .select('email, first_name, last_name')

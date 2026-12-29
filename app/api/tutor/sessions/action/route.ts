@@ -48,7 +48,7 @@ export async function PATCH(request: NextRequest) {
       .select('first_name, last_name')
       .eq('id', user.id)
       .single();
-    const tutorName = [tutorData?.first_name, tutorData?.last_name].filter(Boolean).join(' ') || 'Votre tuteur';
+    const tutorName = tutorData?.first_name || tutorData?.last_name || 'Votre tuteur';
 
     if (action === 'REJECT') {
       // Update session status to CANCELLED

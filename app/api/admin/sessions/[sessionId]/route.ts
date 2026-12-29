@@ -110,9 +110,10 @@ export async function PUT(
           .eq('id', newSessionData.tutor_id || oldSessionData.tutor_id)
           .single();
 
-        const tutorName = tutorInfo 
-          ? `${(tutorInfo as any).first_name || ''} ${(tutorInfo as any).last_name || ''}`.trim() || 'votre tuteur'
-          : 'votre tuteur';
+        const tutorName =
+          (tutorInfo as any)?.first_name ||
+          (tutorInfo as any)?.last_name ||
+          'votre tuteur';
 
         const changes: string[] = [];
         if (oldSessionData.started_at !== newSessionData.started_at) {

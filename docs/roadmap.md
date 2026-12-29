@@ -1,6 +1,6 @@
 # Roadmap SikaSchool
 
-**Mise à jour documentaire : 16 novembre 2026.** Cette roadmap regroupe les
+**Mise à jour documentaire : 29 décembre 2026.** Cette roadmap regroupe les
 priorités, les tâches et l'analyse STRIDE. Chaque tâche possède un seul
 emplacement et conserve son identifiant, son état et ses critères d'acceptation.
 La priorité P0/P1/P2 détermine l'ordre d'exécution ; les phases organisent les
@@ -84,6 +84,7 @@ cette réorganisation. TECH-001 et TECH-002 restent clos sur leur périmètre li
 | [SK-009](#sk-009) | Préparer une future offre de rentrée -15 % | High | Medium | High | P1 |
 | [SK-010](#sk-010) | Préparer le carrousel Canva de rentrée | Medium | Low | Medium | P2 |
 | [SK-011](#sk-011) | Permettre le choix différé sécurisé du premier créneau | High | High | High | P0 |
+| [SK-012](#sk-012) | Afficher les prénoms dans les communications des séances | Medium | Low | Low | P2 |
 
 ## Phase 0 — Corrections critiques
 
@@ -470,7 +471,7 @@ datées sont conservées dans l'[historique](#historique-documentaire).
 
 ## Backlog complémentaire SIKASCHOOL — demandes du 17 octobre 2026
 
-Les onze cases principales ci-dessous sont ouvertes. Les critères devront être vérifiés lors des missions de réalisation ; aucune fonctionnalité n'est déclarée livrée ici. Les liens et chemins cités sont relatifs au dépôt, sauf les références Notion. Les livrables de communication seront produits et validés séparément de cette mise à jour Markdown.
+Les demandes initiales SK-001 à SK-011 restent ouvertes. SK-012, ajoutée le 29 décembre 2026, dispose de son propre périmètre et de preuves de réalisation ci-dessous. Les critères des demandes ouvertes devront être vérifiés lors de leur réalisation. Les liens et chemins cités sont relatifs au dépôt, sauf les références Notion. Les livrables de communication seront produits et validés séparément de cette mise à jour Markdown.
 
 ### Critiques : intégrité des paiements, réservation, disponibilité DB et inscription
 
@@ -556,6 +557,22 @@ Les onze cases principales ci-dessous sont ouvertes. Les critères devront être
     - [ ] Aucun statut anglais/enum technique ne reste visible en français dans les écrans, notifications et e-mails inventoriés, pour élève, parent, tuteur et admin.
     - [x] Un mapping centralisé par domaine et langue couvre séances, paiements et abonnements recensés et un fallback français neutre ; tests des domaines, inconnus et valeurs héritées, écrans de quatre rôles contrôlés au navigateur.
     - [ ] Tests de mapping et recette sur tous les rôles : filtres, badges, historiques et messages gardent leur sens ; les valeurs DB/API et les libellés anglais disponibles sont préservés.
+
+<a id="sk-012"></a>
+
+- [x] **[P2][UX][API][SK-012] Afficher les prénoms dans les communications des séances**
+  - Catégories : cohérence éditoriale, réservation et notifications ; Impact : moyen ; Effort : faible ; Risque : faible.
+  - Origine : demande du propriétaire le 29 décembre 2026 pour reprendre les six modifications API locales du 24 novembre. Prolonge les commits `16ae981` (À propos) et `3917336` (accueil), qui présentent déjà les tuteurs par prénom.
+  - Périmètre : `app/api/admin/sessions/[sessionId]/route.ts`, `app/api/leads/first-session-slots/route.ts`, `app/api/sessions/route.ts`, `app/api/sessions/cancel/route.ts`, `app/api/tutor/notifications/route.ts`, `app/api/tutor/sessions/action/route.ts`.
+  - Règle : utiliser le prénom seul pour les noms d'élève/tuteur émis par ces routes dans les créneaux, notifications, paramètres d'e-mails et réponse d'annulation. Si le prénom est vide ou absent, utiliser le nom de famille ; si les deux manquent, conserver le libellé de secours de la route (ou l'e-mail de l'élève pour la première réservation). Cette règle ne constitue pas une anonymisation complète.
+  - Limites : conserver les données de profil, identifiants, destinataires et transitions métier ; aucune réécriture des notifications/e-mails historiques. Les autres écrans et API restent hors périmètre. Coordination UX-005 pour les profils publics et SK-006 pour la recette ; aucun de ces tickets n'est clos par ce lot.
+  - Vérification : tests de routes isolés dans `scripts/session-display-names.test.mjs`, avec appels Supabase simulés et capture des paramètres d'e-mails ; aucune base réelle ni messagerie sollicitée.
+  - Résultats du 29 décembre 2026 : 46 tests dédiés et 110 tests au total réussis avec Node 24.24.0 ; lint et vérification TypeScript réussis ; build de production local réussi (99 pages, un worker, Node 24.24.0). Les assertions portent sur les réponses API, notifications, paramètres d'e-mails, destinataires et transitions simulées ; la livraison réelle des e-mails et les données de production ne sont pas exercées.
+  - Critères d'acceptation :
+    - [x] Les six routes émettent uniquement le prénom lorsqu'il existe, y compris les branches de confirmation/refus et les annulations par élève/tuteur.
+    - [x] Prénoms accentués/composés, prénoms absents/vides, noms absents/vides et profils optionnels manquants conservent un rendu de secours valide.
+    - [x] Les destinataires, identifiants et transitions de séance restent corrects dans les scénarios testés.
+    - [x] Tests de régression, lint, vérification TypeScript et build réussissent ; résultats et limites sont consignés ici.
 
 <a id="sk-006"></a>
 

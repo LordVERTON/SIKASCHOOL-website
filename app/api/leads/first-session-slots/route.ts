@@ -122,10 +122,10 @@ export async function GET(request: NextRequest) {
 
         if (!availableTutor) continue;
 
-        const tutorName = [
-          availableTutor.users?.first_name,
-          availableTutor.users?.last_name,
-        ].filter(Boolean).join(' ') || 'Tuteur SikaSchool';
+        const tutorName =
+          availableTutor.users?.first_name ||
+          availableTutor.users?.last_name ||
+          'Tuteur SikaSchool';
 
         slots.push({
           tutorId: availableTutor.user_id,
@@ -229,11 +229,11 @@ export async function POST(request: NextRequest) {
       console.error('[first-session-slots] participant sync error:', participantSyncError);
     }
 
-    const studentName = [student.first_name, student.last_name].filter(Boolean).join(' ') || student.email;
-    const tutorName = [
-      selectedTutor.users?.first_name,
-      selectedTutor.users?.last_name,
-    ].filter(Boolean).join(' ') || 'votre tuteur';
+    const studentName = student.first_name || student.last_name || student.email;
+    const tutorName =
+      selectedTutor.users?.first_name ||
+      selectedTutor.users?.last_name ||
+      'votre tuteur';
 
     await (supabaseAdmin as any).from('notifications').insert([
       {

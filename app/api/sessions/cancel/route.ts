@@ -121,7 +121,8 @@ export async function PATCH(request: NextRequest) {
     }
 
     const cancelledBy = usersMap.get(user.id);
-    const cancelledByName = cancelledBy ? `${cancelledBy.first_name} ${cancelledBy.last_name}` : 'Un utilisateur';
+    const cancelledByName =
+      cancelledBy?.first_name || cancelledBy?.last_name || 'Un utilisateur';
     const tutorUser = usersMap.get(currentSession.tutor_id);
     const sessionDateLabel = new Date(currentSession.started_at).toLocaleDateString('fr-FR');
     const sessionTimeLabel = new Date(currentSession.started_at).toLocaleTimeString('fr-FR', {
