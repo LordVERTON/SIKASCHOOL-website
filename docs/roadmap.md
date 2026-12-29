@@ -1,6 +1,6 @@
 # Roadmap SikaSchool
 
-**Mise à jour documentaire : 29 décembre 2026.** Cette roadmap regroupe les
+**Mise à jour documentaire : 30 décembre 2026.** Cette roadmap regroupe les
 priorités, les tâches et l'analyse STRIDE. Chaque tâche possède un seul
 emplacement et conserve son identifiant, son état et ses critères d'acceptation.
 La priorité P0/P1/P2 détermine l'ordre d'exécution ; les phases organisent les
@@ -436,9 +436,9 @@ datées sont conservées dans l'[historique](#historique-documentaire).
 
 - [ ] **[P2][SEO][TECH-012] Choisir un domaine canonique et compléter metadata**
   - Impact : moyen ; Effort : faible ; Risque : faible
-  - Dépendances : décision `.app`/`.com` et accès hébergeur
+  - Dépendances : domaine de production `sikaschool.com` confirmé ; choix de la variante canonique (avec ou sans `www`) et accès hébergeur
   - Fichiers concernés : `app/(site)/head.tsx`, `app/layout.tsx`, futur `app/{robots,sitemap}.ts`, config hébergeur
-  - Travail : redirect du domaine secondaire, metadataBase/canonical/OG absolus, sitemap, robots, structured data réel.
+  - Travail : redirections des variantes de `sikaschool.com`, metadataBase/canonical/OG absolus, sitemap, robots, structured data réel.
   - Critères d'acceptation :
     - [ ] Une seule URL est indexable par contenu.
     - [ ] Partages sociaux et Search Console sont validés.
@@ -587,7 +587,7 @@ Les demandes initiales SK-001 à SK-011 restent ouvertes. SK-012, ajoutée le 29
     - [x] Comparaison avant/après et inspection réelle des captures desktop/mobile : copie isolée du commit `799d9dc` avec Sensa/Poppins, puis build V2.1 ; Hero, portraits, FAQ et surfaces inspectés, transition tuteurs/avis différenciée et chargement des portraits hors écran ajouté au script de capture. Détails et chemins dans `BRAND_V2_VERIFICATION.md`.
     - [ ] Revue commerciale des réponses FAQ et preuves sociales par leurs responsables ; preview Vercel de référence accessible et contrôlée.
   - Notion : https://app.notion.com/p/3fc173c57e0481f59415d0601463a8e4
-  - État vérifié : la homepage assemble déjà Hero, avis, promotion, méthode, chiffres, tarifs, FAQ et contact. Header et Footer existent ; le footer conserve des liens `#`. Des badges -15 % sont codés dans Pricing ; OpenGraph mentionne `.com` tandis que le README indique `.app`. Aucun `app/robots.ts` ou `app/sitemap.ts` n'a été trouvé. Les commandes qualité existent dans `package.json` ; elles n'ont pas été exécutées pour cette lecture documentaire.
+  - État vérifié : la homepage assemble déjà Hero, avis, promotion, méthode, chiffres, tarifs, FAQ et contact. Header et Footer existent ; le footer conserve des liens `#`. Des badges -15 % sont codés dans Pricing. Domaine de production confirmé le 30 décembre 2026 : `sikaschool.com`, désormais référencé dans le README ; l'URL OpenGraph utilise `https://www.sikaschool.com`. Aucun `app/robots.ts` ou `app/sitemap.ts` n'a été trouvé. Les commandes qualité existent dans `package.json` ; elles n'ont pas été exécutées pour cette lecture documentaire.
   - Fichiers vérifiés : `app/(site)/page.tsx`, `app/(site)/head.tsx`, `app/layout.tsx`, `components/Hero/index.tsx`, `components/Header/index.tsx`, `components/Header/menuData.tsx`, `components/Footer/index.tsx`, `components/Pricing/index.tsx`, `components/Packs/index.tsx`, `lib/translations.ts`, `next.config.js`, `package.json`, [audit UX/UI](UX_UI_AUDIT.md), [audit technique](TECHNICAL_AUDIT.md).
   - Travail : établir un inventaire page/section, texte actuel, correction proposée, source, propriétaire, validation et liens/CTA à recetter. Vérifier offres, tarifs, coordonnées, preuves, mentions légales et campagnes périmées. Organiser la recette navigation, responsive, accessibilité, performance, identité visuelle et SEO. Faire réaliser la réorganisation par UX-004, la normalisation des liens par UX-006 et le canonique/metadata par TECH-012 ; SK-006 coordonne l'actualisation et la recette globale de leurs résultats.
   - Dépendances de clôture : UX-004, UX-006, TECH-012 et validation des contenus commerciaux ; UX-002 pour les prix et UX-005 pour les preuves. Coordination PERF-001/A11Y-001 pour mesures et accessibilité ; SK-004/SK-009 seulement si leurs offres futures sont incluses dans la livraison. La recette générale peut avancer sans campagne.

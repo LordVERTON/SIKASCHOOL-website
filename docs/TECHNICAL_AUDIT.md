@@ -298,7 +298,7 @@ L'application est un monolithe Next.js 15 App Router : site public dans `app/(si
 **Priorité :** P2  
 **Impact :** Indexation / partage
 
-**État actuel :** metadata par page existe, mais `app/(site)/head.tsx` emploie encore `https://www.sikaschool.com` tandis que README annonce `sikaschool.app`; aucun `robots.ts`, `sitemap.ts`, canonical ou `metadataBase` n'a été trouvé. L'erreur publique est encore celle du template Solid.
+**État relevé lors de l'audit :** metadata par page existe et `app/(site)/head.tsx` emploie `https://www.sikaschool.com`; aucun `robots.ts`, `sitemap.ts`, canonical ou `metadataBase` n'a été trouvé. L'erreur publique est encore celle du template Solid. **Actualisation documentaire du 30 décembre 2026 :** le domaine de production confirmé est `sikaschool.com`, désormais utilisé dans le README.
 
 **Fichiers concernés :**
 
@@ -307,10 +307,10 @@ L'application est un monolithe Next.js 15 App Router : site public dans `app/(si
 - `app/layout.tsx`
 - `next.config.js`
 
-**Solution proposée :** choisir un domaine canonique, rediriger l'autre domaine au niveau hébergeur, définir `metadataBase`, canonical, OpenGraph absolu, robots et sitemap. Ajouter JSON-LD seulement pour les données réelles (organisation/service/FAQ validée).
+**Solution proposée :** définir l'URL canonique sur le domaine `sikaschool.com` et rediriger ses variantes au niveau hébergeur, définir `metadataBase`, canonical, OpenGraph absolu, robots et sitemap. Ajouter JSON-LD seulement pour les données réelles (organisation/service/FAQ validée).
 
 **Critères d'acceptation :**
 
 - [ ] Une URL canonique unique est rendue sur chaque page indexable.
-- [ ] `.com` et `.app` ne servent pas le même contenu indexable.
+- [ ] Le domaine canonique et ses variantes ne servent pas de contenu indexable en double.
 - [ ] Sitemap/robots et aperçus sociaux sont vérifiés en production.

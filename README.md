@@ -1,6 +1,6 @@
 # SikaSchool
 
-Plateforme de cours particuliers (**Next.js 16**, **React 19**, **TypeScript**) : portails élève / tuteur / admin, vidéo (**LiveKit**), messagerie temps réel (**Supabase**), **Sika AI** (assistant élève via LangChain / LangGraph). Production : [sikaschool.app](https://sikaschool.app).
+Plateforme de cours particuliers (**Next.js 16**, **React 19**, **TypeScript**) : portails élève / tuteur / admin, vidéo (**LiveKit**), messagerie temps réel (**Supabase**), **Sika AI** (assistant élève via LangChain / LangGraph). Production : [sikaschool.com](https://sikaschool.com).
 
 ---
 
@@ -93,7 +93,7 @@ Par defaut en developpement, l'app utilise SMTP/Mailpit (`127.0.0.1:1025`) meme 
 
 ```bash
 MAIL_PROVIDER=smtp
-MAIL_FROM_EMAIL="SikaSchool <noreply@sikaschool.app>"
+MAIL_FROM_EMAIL="SikaSchool <noreply@sikaschool.com>"
 SMTP_HOST=127.0.0.1
 SMTP_PORT=1025
 SMTP_SECURE=false
@@ -125,7 +125,7 @@ Supabase local expose aussi une UI mail sur un port dedie (`supabase status`).
 En production, l'app utilise Resend par defaut. Variables attendues :
 
 ```bash
-MAIL_FROM_EMAIL="SikaSchool <noreply@sikaschool.app>"
+MAIL_FROM_EMAIL="SikaSchool <noreply@sikaschool.com>"
 RESEND_API_KEY=...
 ADMIN_NEW_STUDENT_NOTIFY_EMAILS=sikaschoolservice@gmail.com,mbouza.ruudy@gmail.com,dan.verton@pm.me
 ```
