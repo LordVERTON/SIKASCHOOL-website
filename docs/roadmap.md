@@ -85,6 +85,7 @@ cette réorganisation. TECH-001 et TECH-002 restent clos sur leur périmètre li
 | [SK-010](#sk-010) | Préparer le carrousel Canva de rentrée | Medium | Low | Medium | P2 |
 | [SK-011](#sk-011) | Permettre le choix différé sécurisé du premier créneau | High | High | High | P0 |
 | [SK-012](#sk-012) | Afficher les prénoms dans les communications des séances | Medium | Low | Low | P2 |
+| [SK-013](#sk-013) | Vérifier Resend en production pour sikaschool.com | High | Low | Medium | P1 |
 
 ## Phase 0 — Corrections critiques
 
@@ -540,6 +541,23 @@ Les demandes initiales SK-001 à SK-011 restent ouvertes. SK-012, ajoutée le 29
     - [ ] La reprise conserve les besoins utiles après déconnexion/changement d'appareil ; session autorisée ou lien vérifié sont requis. E-mail seul, jeton expiré/réutilisé et accès d'un tiers sont refusés.
     - [ ] La confirmation revérifie disponibilité et lien parent/élève ; double clic, deux onglets, replay et concurrence ne créent jamais deux premières séances ni deux assignations.
     - [ ] Notifications et e-mails distinguent inscription sans créneau et demande réellement enregistrée ; rappels ne se dupliquent pas. Tests parent/élève, desktop/mobile, réseau lent et indisponibilité passent avec preuve de non-régression P0.
+
+### Messagerie transactionnelle
+
+<a id="sk-013"></a>
+
+- [ ] **[P1][MAIL][OPS][SK-013] Vérifier Resend en production pour sikaschool.com**
+  - Catégories : messagerie transactionnelle, configuration fournisseur et DNS ; Impact : élevé ; Effort : faible ; Risque : moyen.
+  - Origine : demande du propriétaire le 30 décembre 2026 après le commit `6537d42`.
+  - État vérifié : le code et `.env.example` utilisent `SikaSchool <noreply@sikaschool.com>` par défaut. `MAIL_FROM_EMAIL`, puis `RESEND_FROM_EMAIL`, peuvent remplacer cette valeur. La CI Quality réussie et le déploiement de ce commit sur `sikaschool.com` (HTTP 200), vérifiés le 30 décembre 2026, ainsi que les tests SMTP/Resend simulés ne prouvent ni la configuration du fournisseur ni la délivrabilité réelle.
+  - Périmètre : `lib/registration-emails.ts`, `app/api/admin/resend/health/route.ts`, variables Vercel de production, domaine Resend et DNS autoritatifs de `sikaschool.com`.
+  - Travail : vérifier le domaine et l'expéditeur autorisés dans Resend ; contrôler SPF et DKIM aux noms et valeurs fournis par Resend, ainsi que la politique et l'alignement DMARC. Vérifier la configuration effective de production (`MAIL_PROVIDER`, présence et accès de `RESEND_API_KEY`, expéditeur et `NEXT_PUBLIC_APP_URL=https://sikaschool.com`) sans exposer de secret ni écraser les autres enregistrements DNS.
+  - Recette : prévoir un envoi unique vers une boîte de test explicitement autorisée, vérifier sa réception et ses en-têtes d'authentification, puis consigner l'identifiant Resend et le résultat. Le GET `/api/admin/resend/health` envoie réellement un e-mail et choisit par défaut les destinataires administrateurs : fournir un destinataire de test explicite pour toute recette autorisée. Aucun envoi réel ni contrôle du compte Resend n'a été effectué lors de l'ajout de cette tâche.
+  - Critères d'acceptation :
+    - [ ] Domaine d'envoi vérifié et expéditeur `@sikaschool.com` autorisé dans Resend ; contrôles DNS SPF/DKIM et DMARC documentés.
+    - [ ] Variables effectives de production cohérentes avec le domaine actuel, sans secret copié dans le dépôt ou les rapports.
+    - [ ] Un e-mail de recette autorisé est reçu ; expéditeur, liens `.com` et résultats SPF/DKIM/DMARC sont vérifiés.
+    - [ ] Date, environnement, identifiant d'envoi et limites de la recette sont consignés avant clôture.
 
 ### Produit/UX : traductions, contenus du site, stages et promotion
 
