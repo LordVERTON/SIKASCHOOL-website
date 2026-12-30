@@ -1,4 +1,5 @@
 "use client";
+import { notifySessionUpdate } from '@/lib/session-events';
 import { getSessionStatusLabel as getStatusLabel } from '@/lib/status-labels';
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -186,6 +187,7 @@ export default function StudentCalendar() {
       });
 
       if (res.ok) {
+        notifySessionUpdate();
         await loadSessions();
         await loadUpcomingSessions();
         setAlertTitle('Succès');

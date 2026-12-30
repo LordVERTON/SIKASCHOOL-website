@@ -122,6 +122,7 @@ export async function GET() {
           .filter(Boolean);
         return {
           id: s.id,
+          startedAt: s.started_at,
           date: new Date(s.started_at).toLocaleDateString('fr-FR'),
           time: new Date(s.started_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
           duration: s.duration_minutes || 60,

@@ -1,5 +1,7 @@
 "use client";
-import { getSessionStatusLabel as getStatusLabel } from '@/lib/status-labels';
+import { notifySessionUpdate } from '@/lib/session-events';
+import SessionStatusBadge from '@/components/Common/SessionStatusBadge';
+import SessionRequestActions from '@/components/Common/SessionRequestActions';
 // Link not used on this page
 import { useEffect, useMemo, useState } from "react";
 import ConfirmationModal from "@/components/ConfirmationModal";
@@ -20,7 +22,6 @@ export default function TutorCalendar() {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [createDate, setCreateDate] = useState<string | null>(null);
   const [students, setStudents] = useState<Array<{ id: string; name: string }>>([]);
-  const [actingSessionId, setActingSessionId] = useState<string | null>(null);
   const [cancellingSessionId, setCancellingSessionId] = useState<string | null>(null);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showAlertModal, setShowAlertModal] = useState(false);
@@ -114,29 +115,6 @@ export default function TutorCalendar() {
   };
 
 
-  const handleSessionAction = async (sessionId: string, action: 'ACCEPT' | 'REJECT') => {
-    try {
-      setActingSessionId(sessionId);
-      
-      const res = await fetch('/api/tutor/sessions/action', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ sessionId, action }),
-      });
-
-      if (res.ok) {
-        await loadSessions();
-      } else {
-        console.error('Error updating session status');
-      }
-    } catch (error) {
-      console.error('Error handling session action:', error);
-    } finally {
-      setActingSessionId(null);
-    }
-  };
-
   const handleCancelSession = (sessionId: string) => {
     setSessionToCancel(sessionId);
     setShowConfirmModal(true);
@@ -156,6 +134,7 @@ export default function TutorCalendar() {
       });
 
       if (res.ok) {
+        notifySessionUpdate();
         await loadSessions();
         setAlertTitle('Succès');
         setAlertMessage('Séance annulée avec succès. Les participants ont été notifiés.');
@@ -236,7 +215,7 @@ export default function TutorCalendar() {
                             .sort((a, b) => new Date(a.started_at).getTime() - new Date(b.started_at).getTime()) // Tri chronologique
                             .slice(0,2).map((s, idx) => (
                             <div key={idx} className={`text-xs p-1 rounded text-white truncate ${s.status === 'PENDING' ? 'bg-red-300' : s.status === 'SCHEDULED' ? 'bg-blue-500' : s.status === 'IN_PROGRESS' ? 'bg-yellow-600' : 'bg-green-600'}`} title={`${s.course} • ${(s.participants || []).join(', ')}`}>
-                              {s.started_at.split('T')[1]?.split(':').slice(0,2).join(':')} {s.course}
+                              {new Date(s.started_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} {s.course}
                             </div>
                           ))}
                           {(sessionsByDay.get(`${currentYear}-${String(currentMonth + 1).padStart(2,'0')}-${String(day).padStart(2,'0')}`) || []).length > 2 && (
@@ -282,29 +261,14 @@ export default function TutorCalendar() {
                                   {s.course} • {(s.participants || []).join(', ')}
                                 </div>
                                 <div className="text-xs text-waterloo dark:text-manatee">
-                                  {s.started_at.split('T')[1]?.split(':').slice(0,2).join(':')} • {s.type}
+                                  {new Date(s.started_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} • {s.type}
                                 </div>
                               </div>
-                              <span className={`shrink-0 text-xs px-2 py-0.5 rounded-full ${s.status === 'PENDING' ? 'bg-red-100 text-red-700' : s.status === 'SCHEDULED' ? 'bg-blue-100 text-blue-700' : s.status === 'IN_PROGRESS' ? 'bg-yellow-100 text-yellow-700' : 'bg-green-100 text-green-700'}`}>{getStatusLabel(s.status)}</span>
+                              <SessionStatusBadge status={s.status} viewer="tutor" />
                             </div>
-                            <div className="mt-3 flex items-center justify-end gap-2">
+                            <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
                               {s.status === 'PENDING' && (
-                                <>
-                                  <button
-                                    disabled={actingSessionId === s.id}
-                                    onClick={() => handleSessionAction(s.id, 'ACCEPT')}
-                                    className="inline-flex items-center rounded-md bg-green-600 px-3 py-1 text-xs font-medium text-white hover:opacity-90 disabled:opacity-50"
-                                  >
-                                    {actingSessionId === s.id ? 'Traitement...' : 'Accepter'}
-                                  </button>
-                                  <button
-                                    disabled={actingSessionId === s.id}
-                                    onClick={() => handleSessionAction(s.id, 'REJECT')}
-                                    className="inline-flex items-center rounded-md bg-red-600 px-3 py-1 text-xs font-medium text-white hover:opacity-90 disabled:opacity-50"
-                                  >
-                                    {actingSessionId === s.id ? 'Traitement...' : 'Refuser'}
-                                  </button>
-                                </>
+                                <SessionRequestActions sessionId={s.id} status={s.status} onStatusChange={() => { void loadSessions(); }} />
                               )}
                               {s.status === 'SCHEDULED' && (
                                 <>
@@ -352,7 +316,7 @@ export default function TutorCalendar() {
                       <div className={`w-3 h-3 rounded-full mt-1.5 ${s.status === 'PENDING' ? 'bg-red-300' : s.status === 'SCHEDULED' ? 'bg-blue-500' : s.status === 'IN_PROGRESS' ? 'bg-yellow-600' : 'bg-green-600'}`}></div>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium text-black dark:text-white truncate">{s.course} • {(s.participants || []).join(', ')}</p>
-                        <p className="text-xs text-waterloo dark:text-manatee">{s.started_at.split('T')[0].split('-').reverse().join('/')} • {s.started_at.split('T')[1]?.split(':').slice(0,2).join(':')}</p>
+                        <p className="text-xs text-waterloo dark:text-manatee">{s.started_at.split('T')[0].split('-').reverse().join('/')} • {new Date(s.started_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</p>
                       </div>
                     </div>
                   ))}
@@ -401,27 +365,12 @@ export default function TutorCalendar() {
                   <div key={idx} className="rounded-lg border border-stroke dark:border-strokedark p-3">
                     <div className="flex items-center justify-between">
                       <div className="text-sm text-black dark:text-white font-medium">{s.course} • {(s.participants || []).join(', ')}</div>
-                      <span className={`text-xs px-2 py-0.5 rounded-full ${s.status === 'PENDING' ? 'bg-red-100 text-red-700' : s.status === 'SCHEDULED' ? 'bg-blue-100 text-blue-700' : s.status === 'IN_PROGRESS' ? 'bg-yellow-100 text-yellow-700' : 'bg-green-100 text-green-700'}`}>{getStatusLabel(s.status)}</span>
+                      <SessionStatusBadge status={s.status} viewer="tutor" />
                     </div>
-                    <div className="text-xs text-waterloo dark:text-manatee mt-1">{s.started_at.split('T')[1]?.split(':').slice(0,2).join(':')}</div>
-                    <div className="mt-3 flex justify-end gap-2">
+                    <div className="text-xs text-waterloo dark:text-manatee mt-1">{new Date(s.started_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</div>
+                    <div className="mt-3 flex flex-wrap justify-end gap-2">
                       {s.status === 'PENDING' ? (
-                        <>
-                          <button
-                            disabled={actingSessionId === s.id}
-                            onClick={() => handleSessionAction(s.id, 'ACCEPT')}
-                            className="inline-flex items-center rounded-md bg-green-600 px-3 py-1 text-xs font-medium text-white hover:opacity-90 disabled:opacity-50"
-                          >
-                            {actingSessionId === s.id ? 'Traitement...' : 'Accepter'}
-                          </button>
-                          <button
-                            disabled={actingSessionId === s.id}
-                            onClick={() => handleSessionAction(s.id, 'REJECT')}
-                            className="inline-flex items-center rounded-md bg-red-600 px-3 py-1 text-xs font-medium text-white hover:opacity-90 disabled:opacity-50"
-                          >
-                            {actingSessionId === s.id ? 'Traitement...' : 'Refuser'}
-                          </button>
-                        </>
+                        <SessionRequestActions sessionId={s.id} status={s.status} onStatusChange={() => { void loadSessions(); }} />
                       ) : s.status === 'SCHEDULED' ? (
                         <>
                           <button

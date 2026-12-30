@@ -86,6 +86,7 @@ cette réorganisation. TECH-001 et TECH-002 restent clos sur leur périmètre li
 | [SK-011](#sk-011) | Permettre le choix différé sécurisé du premier créneau | High | High | High | P0 |
 | [SK-012](#sk-012) | Afficher les prénoms dans les communications des séances | Medium | Low | Low | P2 |
 | [SK-013](#sk-013) | Vérifier Resend en production pour sikaschool.com | High | Low | Medium | P1 |
+| [SK-014](#sk-014) | Synchroniser les confirmations et notifications des séances | High | Medium | Medium | P1 |
 
 ## Phase 0 — Corrections critiques
 
@@ -583,6 +584,20 @@ Les demandes initiales SK-001 à SK-011 restent ouvertes. SK-012, ajoutée le 29
     - [ ] Aucun statut anglais/enum technique ne reste visible en français dans les écrans, notifications et e-mails inventoriés, pour élève, parent, tuteur et admin.
     - [x] Un mapping centralisé par domaine et langue couvre séances, paiements et abonnements recensés et un fallback français neutre ; tests des domaines, inconnus et valeurs héritées, écrans de quatre rôles contrôlés au navigateur.
     - [ ] Tests de mapping et recette sur tous les rôles : filtres, badges, historiques et messages gardent leur sens ; les valeurs DB/API et les libellés anglais disponibles sont préservés.
+
+<a id="sk-014"></a>
+
+- [x] **[P1][UX][API][SK-014] Synchroniser les confirmations et notifications des séances**
+  - Origine : retour du propriétaire du 30 décembre 2026 après confirmation réelle d'une séance : notification tuteur inchangée et impossibilité de confirmer depuis l'accueil.
+  - Périmètre : accueil et fenêtre de notifications tuteur, calendrier, centre de notifications partagé, accueil élève/parent et compteurs. Une décision unique, limitée au tuteur propriétaire et à une demande `PENDING`, remplace les deux implémentations de confirmation/refus.
+  - Réalisation : confirmation/refus dans les fenêtres de l'accueil, retour visuel et lien pour rejoindre ; demandes résolues marquées lues, anciennes notifications rapprochées du statut courant sans écriture au GET ; filtres et états vides/erreurs ; liens `/family` pour les parents ; rafraîchissement local, entre onglets, Mercure et repli visible toutes les 30 secondes.
+  - Recette : 146 tests réussis, dont 16 nouveaux tests de décisions/notifications ; lint et build réussis. Parcours navigateur authentifiés tuteur/élève/parent, affichage mobile à 375 px et clavier vérifiés. Deux e-mails SMTP capturés dans Mailpit Docker : confirmation et refus ; répétition de confirmation sans nouvel e-mail, conflit rejeté avec HTTP 409. [Résultats et limites](SESSION_CONFIRMATION_UX_2026-12-30.md).
+  - Critères d'acceptation :
+    - [x] Confirmer depuis la fenêtre de prochaine séance ou répondre depuis les notifications met à jour le statut et les actions disponibles.
+    - [x] Les demandes traitées ne restent pas non lues côté tuteur ; les compteurs suivent les décisions et le marquage comme lu.
+    - [x] Élève et parent voient le résultat, disposent des bons liens et distinguent attente et confirmation.
+    - [x] Une répétition ne renvoie pas d'e-mail ; une décision contradictoire ne réactive pas une séance refusée ; le tuteur d'une autre séance n'obtient aucun droit de mutation.
+  - Liens : complète UX-003 et SK-005 pour le suivi des réservations et les libellés, sans clôturer ces chantiers. TECH-003 et TECH-014 gardent leurs périmètres d'identité/réservation atomique et de transitions globales ; ce lot ne fournit pas d'outbox transactionnelle.
 
 <a id="sk-012"></a>
 

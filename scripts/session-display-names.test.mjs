@@ -54,9 +54,11 @@ function setup(path, names, { role = 'TUTOR', missingProfile = false } = {}) {
           if (missingProfile) rows = [];
         } else if (table === 'notifications') {
           rows = [{
-            id: 'notification-test', user_id: tutorId,
+            id: 'notification-test', user_id: tutorId, type: 'BOOKING',
             data: { session_id: sessionId, student_id: studentId, subject, started_at: startedAt },
           }];
+        } else if (table === 'students') {
+          rows = [];
         } else if (table === 'tutor_student_assignments') {
           rows = [{ id: 'assignment-test' }];
         } else {
@@ -68,7 +70,7 @@ function setup(path, names, { role = 'TUTOR', missingProfile = false } = {}) {
     },
   });
   const captureEmail = kind => async args => { emails.push({ kind, ...args }); };
-  const route = loadModule(path, {
+  const mocks = {
     '@/lib/supabase': { supabaseAdmin },
     '@/lib/auth': { getUserSession: async () => ({ id: role === 'STUDENT' ? studentId : tutorId, role }) },
     '@/lib/admin-permissions': {
@@ -88,7 +90,10 @@ function setup(path, names, { role = 'TUTOR', missingProfile = false } = {}) {
       sendStudentSessionCancelledEmail: captureEmail('student-cancellation'),
       sendTutorSessionCancelledEmail: captureEmail('tutor-cancellation'),
     },
-  });
+  };
+  mocks['@/lib/session-decisions'] = loadModule('lib/session-decisions.ts', mocks);
+  mocks['@/lib/notification-sessions'] = loadModule('lib/notification-sessions.ts', mocks);
+  const route = loadModule(path, mocks);
   return { route, writes, notifications, emails };
 }
 

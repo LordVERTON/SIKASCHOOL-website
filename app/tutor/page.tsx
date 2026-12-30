@@ -1,12 +1,16 @@
 "use client";
 import { getSessionStatusLabel } from '@/lib/status-labels';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import ConfirmationModal from "@/components/ConfirmationModal";
 import AlertModal from "@/components/AlertModal";
 import { useAuth } from '@/hooks/useAuth';
 import { useRealtimeSessions } from '@/hooks/useRealtimeSessions';
+
+import SessionStatusBadge from '@/components/Common/SessionStatusBadge';
+import SessionDetailsDialog, { type SessionPreview } from '@/components/Common/SessionDetailsDialog';
+import { notifySessionUpdate } from '@/lib/session-events';
 
 interface DashboardData {
   stats: Array<{ label: string; value: string; color: string; icon: string }>;
@@ -19,6 +23,7 @@ interface DashboardData {
     participants: string; 
     subject: string;
     status: string;
+    startedAt?: string;
   }>;
   recentSessions: Array<{ 
     id: string; 
@@ -52,22 +57,37 @@ export default function TutorHome() {
   const [alertTitle, setAlertTitle] = useState('');
   const [alertType, setAlertType] = useState<'success' | 'error' | 'warning' | 'info'>('info');
   const [sessionToCancel, setSessionToCancel] = useState<string | null>(null);
+  const [selectedSession, setSelectedSession] = useState<SessionPreview | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const request = useRef<AbortController | null>(null);
 
   const loadDashboard = useCallback(async () => {
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
     try {
-      const res = await fetch('/api/tutor/dashboard', { credentials: 'include', cache: 'no-store' });
-      if (res.ok) {
-        setData(await res.json());
-      } else {
-        setData(null);
-      }
-    } finally {
-      setLoading(false);
-    }
+      const res = await fetch('/api/tutor/dashboard', { credentials: 'include', cache: 'no-store', signal: controller.signal });
+      if (!res.ok) throw new Error('Impossible d’actualiser votre planning. Réessayez.');
+      const result: DashboardData = await res.json();
+      if (controller.signal.aborted) return;
+      result.upcomingSessions = result.upcomingSessions.map(s => s.startedAt ? {
+        ...s, date: new Date(s.startedAt).toLocaleDateString('fr-FR'),
+        time: new Date(s.startedAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+      } : s);
+      setData(result);
+      setLoadError(null);
+      setSelectedSession(current => {
+        const updated = result.upcomingSessions.find(s => s.id === current?.id) || result.recentSessions.find(s => s.id === current?.id);
+        return current && updated ? { ...current, status: updated.status } : current;
+      });
+    } catch (reason) {
+      if (!controller.signal.aborted) setLoadError(reason instanceof Error ? reason.message : 'La connexion est indisponible.');
+    } finally { if (request.current === controller) setLoading(false); }
   }, []);
 
   useEffect(() => {
     void loadDashboard();
+    return () => request.current?.abort();
   }, [loadDashboard]);
 
   useRealtimeSessions({
@@ -98,6 +118,7 @@ export default function TutorHome() {
       });
 
       if (res.ok) {
+        notifySessionUpdate();
         await loadDashboard();
         setAlertTitle('Succès');
         setAlertMessage('Séance annulée avec succès. Les participants ont été notifiés.');
@@ -129,7 +150,7 @@ export default function TutorHome() {
   };
 
   if (loading) return <div className="p-6">Chargement…</div>;
-  if (!data) return <div className="p-6">Aucune donnée</div>;
+  if (!data) return <div role="alert" className="p-6"><p>{loadError || 'Votre planning est indisponible.'}</p><button type="button" onClick={() => void loadDashboard()} className="mt-3 min-h-11 font-semibold text-primary underline">Réessayer</button></div>;
 
   return (
     <main className="pb-20 pt-2 lg:pb-25 lg:pt-15 xl:pb-30">
@@ -164,6 +185,7 @@ export default function TutorHome() {
           </div>
         </div>
 
+        {loadError && <p role="alert" className="mt-5 rounded-xl bg-red-50 p-4 text-sm text-red-800">{loadError} <button type="button" className="min-h-11 font-semibold underline" onClick={() => void loadDashboard()}>Réessayer</button></p>}
         {/* Stats Cards */}
         <div className="mt-10 hidden gap-7.5 md:grid-cols-2 lg:grid lg:grid-cols-4">
           {data.stats.map((stat, index) => (
@@ -205,52 +227,27 @@ export default function TutorHome() {
         <div className="mt-5 grid gap-5 lg:mt-10 lg:grid-cols-2 lg:gap-7.5">
           {/* Upcoming */}
           <div className="animate_top rounded-[24px] bg-white p-5 shadow-[0_14px_34px_rgba(15,23,42,0.05)] dark:bg-blacksection lg:rounded-lg lg:border lg:border-stroke lg:p-7.5 lg:dark:border-strokedark">
-            <h2 className="text-xl font-semibold text-black dark:text-white mb-6">Prochaines séances</h2>
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-xl font-semibold text-black dark:text-white">Prochaines séances</h2>
+              <Link href="/tutor/calendar" className="min-h-11 py-3 text-sm font-semibold text-primary">Voir tout</Link>
+            </div>
+            {data.upcomingSessions.some(s => s.status === 'PENDING') && <p className="mb-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">Des demandes attendent votre réponse. Ouvrez une séance pour la confirmer ou la refuser.</p>}
             <div className="space-y-3 lg:space-y-4">
+              {data.upcomingSessions.length === 0 && <p className="rounded-2xl border border-dashed border-stroke p-5 text-sm text-waterloo dark:border-strokedark dark:text-manatee">Aucune séance à venir cette semaine. Retrouvez les autres dates dans votre calendrier.</p>}
               {data.upcomingSessions.map((s) => (
-                <div key={s.id} className="flex items-center rounded-2xl border border-stroke p-4 dark:border-strokedark lg:rounded-lg">
-                  <div className="mr-4 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10">
-                    <span className="text-primary font-semibold text-sm">{s.time}</span>
+                <div key={s.id} className="rounded-2xl border border-stroke p-4 dark:border-strokedark">
+                  <div className="flex items-start gap-4">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-sm font-semibold text-primary">{s.time}</div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold text-black dark:text-white">{s.subject}</h3><SessionStatusBadge status={s.status} viewer="tutor" /></div>
+                      <p className="mt-2 text-sm text-waterloo dark:text-manatee">avec {s.participants} · {s.duration} min</p>
+                      <p className="mt-1 text-xs text-waterloo dark:text-manatee">{s.date} · {s.time} (heure locale)</p>
+                    </div>
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-start justify-between gap-3">
-                      <h3 className="font-medium text-black dark:text-white">{s.subject}</h3>
-                      <span className={`text-xs px-2 py-1 rounded-full ${
-                        s.status === 'PENDING' ? 'bg-red-100 text-red-700' : 
-                        s.status === 'IN_PROGRESS' ? 'bg-green-100 text-green-700' : 
-                        'bg-blue-100 text-blue-700'
-                      }`}>
-                        {s.status === 'PENDING' ? 'En attente' : 
-                         s.status === 'IN_PROGRESS' ? 'En cours' : 
-                         'Programmée'}
-                      </span>
-                    </div>
-                    <p className="truncate text-sm text-waterloo dark:text-manatee">avec {s.participants} • {s.duration}min</p>
-                    <p className="mt-1 text-xs text-waterloo dark:text-manatee">
-                      {s.date === new Date().toLocaleDateString('fr-FR') ? 'Aujourd\'hui' : s.date} • {s.time} • {s.type}
-                    </p>
-                    <div className="mt-1 hidden text-xs text-waterloo dark:text-manatee lg:block">
-                      {s.date === new Date().toLocaleDateString('fr-FR') ? '🕐 Aujourd\'hui' : s.date === new Date(Date.now() + 24 * 60 * 60 * 1000).toLocaleDateString('fr-FR') ? '🕐 Demain' : '🕐 ' + s.date}
-                    </div>
-                    <div className="mt-3 flex gap-2">
-                      {s.status === 'IN_PROGRESS' || s.status === 'SCHEDULED' ? (
-                        <a
-                          href={`/live/${s.id}`}
-                          className="inline-flex items-center rounded-md bg-primary px-3 py-1 text-xs font-medium text-white hover:opacity-90"
-                        >
-                          Rejoindre
-                        </a>
-                      ) : null}
-                      {s.status === 'SCHEDULED' || s.status === 'PENDING' ? (
-                        <button
-                          disabled={cancellingSessionId === s.id}
-                          onClick={() => handleCancelSession(s.id)}
-                          className="inline-flex items-center rounded-md bg-red-600 px-3 py-1 text-xs font-medium text-white hover:opacity-90 disabled:opacity-50"
-                        >
-                          {cancellingSessionId === s.id ? 'Annulation...' : 'Annuler'}
-                        </button>
-                      ) : null}
-                    </div>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <button type="button" onClick={() => setSelectedSession({ id: s.id, subject: s.subject, date: s.date, time: s.time, duration: s.duration, status: s.status, counterpart: s.participants })} className={`min-h-11 rounded-lg px-4 py-2 text-sm font-semibold ${s.status === 'PENDING' ? 'bg-primary text-white' : 'border border-stroke text-primary dark:border-strokedark'}`}>{s.status === 'PENDING' ? 'Répondre à la demande' : 'Voir la séance'}</button>
+                    {['SCHEDULED', 'IN_PROGRESS'].includes(s.status) && <Link href={`/live/${s.id}`} className="min-h-11 rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-white">Rejoindre</Link>}
+                    {s.status === 'SCHEDULED' && <button type="button" disabled={cancellingSessionId === s.id} onClick={() => handleCancelSession(s.id)} className="min-h-11 rounded-lg px-4 py-2 text-sm font-medium text-waterloo hover:text-red-700 disabled:opacity-50 dark:text-manatee">{cancellingSessionId === s.id ? 'Annulation…' : 'Annuler'}</button>}
                   </div>
                 </div>
               ))}
@@ -291,6 +288,11 @@ export default function TutorHome() {
         </div>
       </div>
 
+      <SessionDetailsDialog session={selectedSession} viewer="tutor" basePath="/tutor" onClose={() => setSelectedSession(null)} onStatusChange={status => {
+        setSelectedSession(current => current ? { ...current, status } : null);
+        setData(current => current ? { ...current, upcomingSessions: current.upcomingSessions.map(s => s.id === selectedSession?.id ? { ...s, status } : s) } : null);
+        void loadDashboard();
+      }} />
       {/* Confirmation Modal */}
       <ConfirmationModal
         isOpen={showConfirmModal}

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { attachNotificationSessions } from '@/lib/notification-sessions';
 import { getUserSession } from '@/lib/auth';
 import { isSupabaseUnreachableError, supabaseAdmin } from '@/lib/supabase';
 import { publishUserMercureUpdate } from '@/lib/mercure';
@@ -45,7 +46,7 @@ export async function GET() {
       data: notification.data ?? null
     }));
 
-    return NextResponse.json(formattedNotifications);
+    return NextResponse.json(await attachNotificationSessions(formattedNotifications, studentId, 'student'));
   } catch (error) {
     if (isSupabaseUnreachableError(error)) {
       if (process.env.NODE_ENV === 'development') {

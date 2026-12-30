@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
+import { SESSION_UPDATE_EVENT, SESSION_UPDATE_CHANNEL } from '@/lib/session-events';
 import { mercureUserTopic, useMercure } from "@/hooks/useMercure";
 
 type Role = "student" | "tutor";
@@ -45,6 +46,24 @@ export function useRealtimeSessions({
       onChangeRef.current();
     }, 750);
   }, []);
+
+  useEffect(() => {
+    if (!enabled || !userId) return;
+    const refresh = () => { if (document.visibilityState !== 'hidden') onChangeRef.current(); };
+    window.addEventListener(SESSION_UPDATE_EVENT, refresh);
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    const interval = window.setInterval(refresh, 30_000);
+    const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(SESSION_UPDATE_CHANNEL) : null;
+    if (channel) channel.onmessage = refresh;
+    return () => {
+      window.removeEventListener(SESSION_UPDATE_EVENT, refresh);
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+      window.clearInterval(interval);
+      channel?.close();
+    };
+  }, [enabled, userId]);
 
   useMercure({
     enabled: enabled && !!userId,

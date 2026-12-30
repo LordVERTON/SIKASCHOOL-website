@@ -1,7 +1,11 @@
 "use client";
-import { getSessionStatusLabel } from '@/lib/status-labels';
+import { useAuth } from '@/hooks/useAuth';
+import { useRealtimeSessions } from '@/hooks/useRealtimeSessions';
+import SessionStatusBadge from '@/components/Common/SessionStatusBadge';
+import SessionDetailsDialog, { type SessionPreview } from '@/components/Common/SessionDetailsDialog';
+import { notifySessionUpdate } from '@/lib/session-events';
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import CreateSessionModal from "@/components/Student/CreateSessionModal";
@@ -39,21 +43,11 @@ const shortcuts = [
 ];
 
 
-const getSessionStatusClassName = (status: string) => {
-  switch (status) {
-    case "PENDING":
-      return "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300";
-    case "SCHEDULED":
-      return "bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300";
-    case "IN_PROGRESS":
-      return "bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-300";
-    default:
-      return "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300";
-  }
-};
-
 export default function StudentHome() {
   const pathname = usePathname();
+  const { user, loading: authLoading } = useAuth();
+  const [selectedSession, setSelectedSession] = useState<SessionPreview | null>(null);
+  const request = useRef<AbortController | null>(null);
   const [upcomingSessions, setUpcomingSessions] = useState<UpcomingSession[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -62,10 +56,10 @@ export default function StudentHome() {
   const isFamily = pathname?.startsWith("/family");
   const basePath = isFamily ? "/family" : "/student";
 
-  useEffect(() => {
-    let ignore = false;
-
-    const loadUpcomingSessions = async () => {
+  const loadUpcomingSessions = useCallback(async () => {
+      request.current?.abort();
+      const controller = new AbortController();
+      request.current = controller;
       try {
         setError(null);
         const start = new Date();
@@ -74,6 +68,7 @@ export default function StudentHome() {
         const response = await fetch(`/api/student/sessions?start=${encodeURIComponent(start.toISOString())}`, {
           credentials: "include",
           cache: "no-store",
+          signal: controller.signal,
         });
 
         if (!response.ok) {
@@ -110,27 +105,28 @@ export default function StudentHome() {
             };
           });
 
-        if (!ignore) {
-          setUpcomingSessions(upcoming);
-        }
+        if (controller.signal.aborted) return;
+        setUpcomingSessions(upcoming);
+        setSelectedSession(current => {
+          const updated = data.sessions?.find(s => s.id === current?.id);
+          return current && updated ? { ...current, status: updated.status } : current;
+        });
       } catch (err) {
-        if (!ignore) {
+        if (!controller.signal.aborted) {
           setError(err instanceof Error ? err.message : "Erreur de chargement.");
-          setUpcomingSessions([]);
+
         }
       } finally {
-        if (!ignore) {
+        if (!controller.signal.aborted) {
           setLoading(false);
         }
       }
-    };
-
-    void loadUpcomingSessions();
-
-    return () => {
-      ignore = true;
-    };
   }, []);
+  useEffect(() => {
+    void loadUpcomingSessions();
+    return () => request.current?.abort();
+  }, [loadUpcomingSessions]);
+  useRealtimeSessions({ userId: user?.id, role: 'student', enabled: !!user && !authLoading, onChange: () => { void loadUpcomingSessions(); } });
 
   useEffect(() => {
     if (!showCreateSession || assignedTutors.length > 0) return;
@@ -210,7 +206,7 @@ export default function StudentHome() {
 
               {!loading && error && (
                 <div className="rounded-2xl border border-dashed border-stroke p-5 text-sm text-waterloo dark:border-strokedark dark:text-manatee">
-                  {error}
+                  {error} <button type="button" onClick={() => void loadUpcomingSessions()} className="min-h-11 font-semibold text-primary underline">Réessayer</button>
                 </div>
               )}
 
@@ -225,7 +221,7 @@ export default function StudentHome() {
                 upcomingSessions.map((session) => (
                   <div
                     key={session.id}
-                    className="flex flex-col gap-4 rounded-2xl border border-stroke bg-[#f7f8fb] p-4 dark:border-strokedark dark:bg-black sm:flex-row sm:items-center"
+                    className="flex flex-col flex-wrap gap-4 rounded-2xl border border-stroke bg-[#f7f8fb] p-4 dark:border-strokedark dark:bg-black sm:flex-row sm:items-center"
                   >
                     <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-primary/10 text-primary">
                       <span className="text-sm font-bold">{session.time}</span>
@@ -237,17 +233,15 @@ export default function StudentHome() {
                         <h3 className="font-semibold text-black dark:text-white">
                           {session.course || "Cours"}
                         </h3>
-                        <span
-                          className={`rounded-full px-2 py-1 text-xs font-semibold ${getSessionStatusClassName(session.status)}`}
-                        >
-                          {getSessionStatusLabel(session.status)}
-                        </span>
+                        <SessionStatusBadge status={session.status} />
                       </div>
                       <p className="mt-1 text-sm text-waterloo dark:text-manatee">
-                        avec {session.tutor || "Tuteur"} - {session.date}
+                        avec {session.tutor || "Tuteur"} · {session.date}
                       </p>
                     </div>
 
+                    {session.status === 'PENDING' && <p className="text-sm text-amber-800 dark:text-amber-200">Demande envoyée. Votre tuteur doit encore confirmer le créneau.</p>}
+                    <button type="button" onClick={() => setSelectedSession({ id: session.id, subject: session.course, date: session.date, time: session.time, duration: session.duration, status: session.status, counterpart: session.tutor })} className="min-h-11 shrink-0 rounded-lg border border-stroke px-4 py-2 text-sm font-semibold text-primary dark:border-strokedark">Voir la séance</button>
                     {(session.status === "SCHEDULED" || session.status === "IN_PROGRESS") && (
                       <Link
                         href={session.meetingUrl || `/live/${session.id}`}
@@ -280,11 +274,12 @@ export default function StudentHome() {
         </section>
       </div>
 
+      <SessionDetailsDialog session={selectedSession} viewer="student" basePath={basePath} onClose={() => setSelectedSession(null)} onStatusChange={() => { void loadUpcomingSessions(); }} />
       {showCreateSession && (
         <CreateSessionModal
           tutors={assignedTutors}
           onClose={() => setShowCreateSession(false)}
-          onSuccess={() => setShowCreateSession(false)}
+          onSuccess={() => { setShowCreateSession(false); notifySessionUpdate(); void loadUpcomingSessions(); }}
         />
       )}
     </main>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { SESSION_UPDATE_EVENT, SESSION_UPDATE_CHANNEL } from '@/lib/session-events';
 import { useAuth } from "@/hooks/useAuth";
 import { mercureUserTopic, useMercure } from "@/hooks/useMercure";
 
@@ -77,10 +78,18 @@ export function useUnreadNotifications() {
 
     fetchRef.current();
     const interval = window.setInterval(() => fetchRef.current(), 30_000);
+    const refresh = () => { void fetchRef.current(); };
+    window.addEventListener(SESSION_UPDATE_EVENT, refresh);
+    window.addEventListener('focus', refresh);
+    const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(SESSION_UPDATE_CHANNEL) : null;
+    if (channel) channel.onmessage = refresh;
 
     return () => {
       activeRequestRef.current?.abort();
       window.clearInterval(interval);
+      window.removeEventListener(SESSION_UPDATE_EVENT, refresh);
+      window.removeEventListener('focus', refresh);
+      channel?.close();
     };
   }, [user, authLoading]);
 
