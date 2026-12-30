@@ -33,6 +33,7 @@ function setup({ busy = [] } = {}) {
         writes.push({ table, body });
         if (table === 'sessions') {
           const columns = ['student_id', 'tutor_id', 'level', 'subject', 'started_at', 'duration_minutes', 'session_type', 'status'];
+          assert.equal(body.session_type, 'NOTA', 'Unsupported production lesson format');
           for (const column of Object.keys(body)) assert.ok(columns.includes(column), 'Unknown production sessions column: ' + column);
           return Response.json({ id: 'trial-session' });
         }
@@ -124,7 +125,8 @@ test('trial booking uses production columns and finishes the tutor email before 
   assert.equal((await response.json()).sessionId, 'trial-session');
   const session = state.writes.find(write => write.table === 'sessions').body;
   assert.equal(session.tutor_id, danielId);
-  assert.equal(session.session_type, 'TRIAL');
+  assert.equal(session.session_type, 'NOTA');
+  assert.equal(session.level, 'Première séance gratuite');
   assert.equal(session.status, 'PENDING');
   const assignment = state.writes.find(write => write.table === 'tutor_student_assignments').body;
   assert.equal(assignment.tutor_id, danielId);

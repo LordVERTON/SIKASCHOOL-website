@@ -220,7 +220,9 @@ export async function POST(request: NextRequest) {
         subject,
         started_at: slotStart.toISOString(),
         duration_minutes: SLOT_DURATION_MINUTES,
-        session_type: 'TRIAL',
+        // NOTA is the individual lesson format supported by sessions_type_check.
+        // The free first-session intent is carried by level and booking notifications.
+        session_type: 'NOTA',
         status: 'PENDING',
       })
       .select('id')
