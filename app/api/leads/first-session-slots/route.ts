@@ -14,6 +14,7 @@ const DAY_END_HOUR = 20;
 
 const QuerySchema = z.object({
   subject: z.string().min(1),
+  tutorId: z.string().uuid().optional(),
 });
 
 const BookSchema = z.object({
@@ -85,6 +86,7 @@ export async function GET(request: NextRequest) {
   try {
     const parsed = QuerySchema.safeParse({
       subject: request.nextUrl.searchParams.get('subject') || '',
+      tutorId: request.nextUrl.searchParams.get('tutorId') || undefined,
     });
 
     if (!parsed.success) {
@@ -92,13 +94,20 @@ export async function GET(request: NextRequest) {
     }
 
     const tutors = await loadEligibleTutors(parsed.data.subject);
+    const tutorOptions = tutors.map(tutor => ({
+      id: tutor.user_id,
+      name: [tutor.users?.first_name, tutor.users?.last_name].filter(Boolean).join(' ') || 'Tuteur SikaSchool',
+    }));
+    const slotTutors = parsed.data.tutorId
+      ? tutors.filter(tutor => tutor.user_id === parsed.data.tutorId)
+      : tutors;
     const now = new Date();
     const from = addMinutes(now, 120);
     const to = new Date(now);
     to.setDate(to.getDate() + MAX_DAYS);
     to.setHours(DAY_END_HOUR, 0, 0, 0);
 
-    const busySessions = await loadBusySessions(tutors.map((tutor) => tutor.user_id), from, to);
+    const busySessions = await loadBusySessions(slotTutors.map((tutor) => tutor.user_id), from, to);
     const slots: any[] = [];
 
     for (let dayOffset = 0; dayOffset < MAX_DAYS; dayOffset += 1) {
@@ -115,32 +124,32 @@ export async function GET(request: NextRequest) {
 
         if (slotStart <= from) continue;
 
-        const availableTutor = tutors.find((tutor) => {
+        const availableTutors = slotTutors.filter((tutor) => {
           const tutorBusySessions = busySessions.filter((session: any) => session.tutor_id === tutor.user_id);
           return !tutorBusySessions.some((session: any) => overlaps(slotStart, slotEnd, session));
         });
 
-        if (!availableTutor) continue;
+        for (const availableTutor of availableTutors) {
+          const tutorName =
+            availableTutor.users?.first_name ||
+            availableTutor.users?.last_name ||
+            'Tuteur SikaSchool';
 
-        const tutorName =
-          availableTutor.users?.first_name ||
-          availableTutor.users?.last_name ||
-          'Tuteur SikaSchool';
+          slots.push({
+            tutorId: availableTutor.user_id,
+            tutorName,
+            startedAt: slotStart.toISOString(),
+            duration: SLOT_DURATION_MINUTES,
+          });
 
-        slots.push({
-          tutorId: availableTutor.user_id,
-          tutorName,
-          startedAt: slotStart.toISOString(),
-          duration: SLOT_DURATION_MINUTES,
-        });
-
-        if (slots.length >= 24) {
-          return NextResponse.json({ slots });
+          if (slots.length >= 24) {
+            return NextResponse.json({ slots, tutors: tutorOptions });
+          }
         }
       }
     }
 
-    return NextResponse.json({ slots });
+    return NextResponse.json({ slots, tutors: tutorOptions });
   } catch (error) {
     console.error('[first-session-slots] GET error:', error);
     return NextResponse.json({ error: 'Erreur chargement créneaux' }, { status: 500 });
@@ -213,8 +222,6 @@ export async function POST(request: NextRequest) {
         duration_minutes: SLOT_DURATION_MINUTES,
         session_type: 'TRIAL',
         status: 'PENDING',
-        payment_status: 'COMPLETED',
-        payment_amount_cents: 0,
       })
       .select('id')
       .single();
@@ -278,7 +285,7 @@ export async function POST(request: NextRequest) {
       .single();
 
     if (tutorUser?.email) {
-      void sendTutorNewBookingRequestEmail({
+      await sendTutorNewBookingRequestEmail({
         tutorEmail: tutorUser.email,
         tutorFirstName: tutorUser.first_name || tutorUser.last_name || '',
         studentName,

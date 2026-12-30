@@ -28,6 +28,8 @@ type FirstSessionSlot = {
   startedAt: string;
   duration: number;
 };
+type FirstSessionTutor = { id: string; name: string };
+
 const LEVELS = [
   '6ème',
   '5ème',
@@ -91,6 +93,8 @@ export default function LeadCaptureModal({
   const [firstSessionSlots, setFirstSessionSlots] = useState<
     FirstSessionSlot[]
   >([]);
+  const [firstSessionTutors, setFirstSessionTutors] = useState<FirstSessionTutor[]>([]);
+  const [selectedTutorId, setSelectedTutorId] = useState('');
   const [slotsLoading, setSlotsLoading] = useState(true);
   const [slotsError, setSlotsError] = useState<string | null>(null);
   const [selectedSlot, setSelectedSlot] = useState<FirstSessionSlot | null>(
@@ -162,14 +166,17 @@ export default function LeadCaptureModal({
     setSlotsError(null);
     void (async () => {
       try {
+        const query = new URLSearchParams({ subject });
+        if (selectedTutorId) query.set('tutorId', selectedTutorId);
         const response = await fetch(
-          `/api/leads/first-session-slots?subject=${encodeURIComponent(subject)}`,
+          `/api/leads/first-session-slots?${query}`,
           { cache: 'no-store', signal: controller.signal }
         );
         const data = await response.json();
         if (!response.ok || !Array.isArray(data.slots))
           throw new Error('slots_failed');
         if (!controller.signal.aborted) {
+          setFirstSessionTutors(Array.isArray(data.tutors) ? data.tutors : []);
           setFirstSessionSlots(data.slots);
           setSelectedSlot(
             current =>
@@ -195,7 +202,7 @@ export default function LeadCaptureModal({
       }
     })();
     return () => controller.abort();
-  }, [isOpen, step, subject, slotsVersion, bookingConfirmed, fr]);
+  }, [isOpen, step, subject, selectedTutorId, slotsVersion, bookingConfirmed, fr]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -472,7 +479,10 @@ export default function LeadCaptureModal({
                     className="sika-field"
                     required
                     value={subject}
-                    onChange={event => setSubject(event.target.value)}
+                    onChange={event => {
+                      setSubject(event.target.value);
+                      setSelectedTutorId('');
+                    }}
                   >
                     <option value="">
                       {fr ? 'Sélectionner une matière' : 'Choose a subject'}
@@ -691,6 +701,28 @@ export default function LeadCaptureModal({
             </Alert>
           ) : (
             <>
+              {firstSessionTutors.length > 0 && (
+                <div className="mb-6">
+                  <label htmlFor="lead-tutor" className="mb-2 block font-semibold">
+                    {fr ? 'Tuteur' : 'Tutor'}
+                  </label>
+                  <select
+                    id="lead-tutor"
+                    className="sika-field"
+                    value={selectedTutorId}
+                    disabled={bookingSlot || slotsLoading}
+                    onChange={event => {
+                      setSelectedSlot(null);
+                      setSelectedTutorId(event.target.value);
+                    }}
+                  >
+                    <option value="">{fr ? 'Tous les tuteurs' : 'All tutors'}</option>
+                    {firstSessionTutors.map(tutor => (
+                      <option key={tutor.id} value={tutor.id}>{tutor.name}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
               {slotsLoading ? (
                 <p role="status" className="py-8">
                   {fr ? 'Chargement des créneaux…' : 'Loading available times…'}
