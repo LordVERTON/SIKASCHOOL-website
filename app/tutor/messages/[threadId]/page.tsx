@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useRealtimeThreadMessages } from '@/hooks/useRealtimeThreadMessages';
 import { useRouter } from 'next/navigation';
+import { acknowledgeMessages } from '@/lib/message-read';
 
 interface Message {
   id: string;
@@ -53,7 +54,7 @@ export default function TutorThreadPage({ params }: { params: Promise<{ threadId
   const fetchThread = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await fetch(`/api/tutor/messages/${threadId}?tutorId=${user?.id}`);
+      const response = await fetch(`/api/tutor/messages/${threadId}`);
       
       if (!response.ok) {
         throw new Error('Failed to fetch thread');
@@ -62,13 +63,14 @@ export default function TutorThreadPage({ params }: { params: Promise<{ threadId
       const data = await response.json();
       setThread(data.thread);
       setMessages(data.messages || []);
+      await acknowledgeMessages(`/api/tutor/messages/${threadId}/read`, data.messages || [], data.memberId);
     } catch (err) {
       console.error('Error fetching thread:', err);
       setError('Erreur lors du chargement de la conversation');
     } finally {
       setLoading(false);
     }
-  }, [threadId, user?.id]);
+  }, [threadId]);
 
   useEffect(() => {
     if (threadId && user?.id) {
@@ -98,7 +100,6 @@ export default function TutorThreadPage({ params }: { params: Promise<{ threadId
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          tutorId: user?.id,
           content: newMessage.trim(),
         }),
       });
@@ -140,7 +141,7 @@ export default function TutorThreadPage({ params }: { params: Promise<{ threadId
       const res = await fetch(`/api/tutor/messages/${threadId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tutorId: user.id, subject: subjectInput.trim() })
+        body: JSON.stringify({ subject: subjectInput.trim() })
       });
       if (res.ok) {
         const data = await res.json();
@@ -158,7 +159,7 @@ export default function TutorThreadPage({ params }: { params: Promise<{ threadId
     if (!user?.id) return;
     try {
       setDeleting(true);
-      const res = await fetch(`/api/tutor/messages/${threadId}?tutorId=${user.id}`, {
+      const res = await fetch(`/api/tutor/messages/${threadId}`, {
         method: 'DELETE'
       });
       if (res.ok) {

@@ -21,7 +21,7 @@ export async function getUserSession(): Promise<User | null> {
     .select('role, is_active').eq('id', user.id)
     .abortSignal(AbortSignal.timeout(5000)).maybeSingle();
   if (error) throw new Error('Authorization temporarily unavailable');
-  if (!profile?.is_active) return null;
+  if (!profile?.is_active || !['ADMIN', 'TUTOR', 'STUDENT', 'PARENT'].includes(profile.role)) return null;
 
   return {
     id: user.id,

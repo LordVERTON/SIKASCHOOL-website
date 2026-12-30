@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
+import { acknowledgeMessages } from '@/lib/message-read';
 import { useRealtimeThreadMessages } from "@/hooks/useRealtimeThreadMessages";
 
 interface Message {
@@ -65,6 +66,7 @@ export default function MessageThread({ params }: { params: Promise<{ threadId: 
         const data = await response.json();
         setThread(data.thread);
         setMessages(data.messages || []);
+        await acknowledgeMessages(`/api/student/messages/${resolvedThreadId}/read`, data.messages || [], data.memberId);
       } else {
         setError("Erreur lors du chargement de la conversation");
       }

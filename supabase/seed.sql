@@ -361,6 +361,15 @@ INSERT INTO students (
    NULL, NULL, NULL, NULL, NULL, 'France', 'Europe/Paris', 'fr', false, false,
    'Compte', 'Inactive', false, NULL, NOW() - INTERVAL '1 year');
 
+-- Reviewed relationships for the local demo accounts only. Production links
+-- are never approved by a migration and require an actual administrator review.
+SELECT public.approve_family_link(
+  '00000000-0000-4000-8000-000000000001', s.parents_linked, s.user_id,
+  'Fixture locale : lien familial de démonstration'
+)
+FROM students s JOIN seed_users demo ON demo.id = s.user_id
+WHERE s.parents_linked IS NOT NULL;
+
 INSERT INTO tutor_student_assignments (
   id, tutor_id, student_id, assigned_by, assigned_at, is_active, notes
 ) VALUES

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import Link from 'next/link';
 
 interface StudentIntakeDetails {
   civility?: string;
@@ -115,10 +116,6 @@ export default function StudentProfile() {
   const [twoFactorMessage, setTwoFactorMessage] = useState<string | null>(null);
   const [twoFactorError, setTwoFactorError] = useState<string | null>(null);
   const [linkedStudent, setLinkedStudent] = useState<LinkedStudentData | null>(null);
-  const [studentEmailToLink, setStudentEmailToLink] = useState("");
-  const [linkLoading, setLinkLoading] = useState(false);
-  const [linkMessage, setLinkMessage] = useState<string | null>(null);
-  const [linkError, setLinkError] = useState<string | null>(null);
 
   useEffect(() => {
     const loadProfile = async () => {
@@ -171,39 +168,6 @@ export default function StudentProfile() {
 
     loadLinkedStudent();
   }, [isFamily]);
-
-  const handleLinkStudent = async () => {
-    setLinkError(null);
-    setLinkMessage(null);
-
-    if (!studentEmailToLink.trim()) {
-      setLinkError("Entrez l'e-mail du compte élève à lier.");
-      return;
-    }
-
-    setLinkLoading(true);
-    try {
-      const res = await fetch('/api/family/linked-student', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ studentEmail: studentEmailToLink }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setLinkError(data?.error || "Impossible de lier cet élève.");
-        return;
-      }
-
-      setLinkedStudent(data.linkedStudent ?? null);
-      setStudentEmailToLink("");
-      setLinkMessage("Élève lié avec succès. Les données famille sont maintenant synchronisées.");
-    } catch {
-      setLinkError("Erreur réseau lors de la liaison.");
-    } finally {
-      setLinkLoading(false);
-    }
-  };
 
   const handleTwoFactorSendCode = async () => {
     setTwoFactorError(null);
@@ -434,26 +398,12 @@ export default function StudentProfile() {
                     : "Aucun élève n'est encore lié à ce compte parent."}
                 </p>
               </div>
-              <div className="flex w-full flex-col gap-3 sm:flex-row lg:max-w-xl">
-                <input
-                  type="email"
-                  value={studentEmailToLink}
-                  onChange={(e) => setStudentEmailToLink(e.target.value)}
-                  placeholder="email.eleve@sikaschool.com"
-                  className="min-w-0 flex-1 rounded-lg border border-stroke p-3 focus:outline-none focus:ring-2 focus:ring-primary dark:border-strokedark dark:bg-blacksection"
-                />
-                <button
-                  type="button"
-                  onClick={handleLinkStudent}
-                  disabled={linkLoading}
-                  className="rounded-md bg-primary px-5 py-3 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
-                >
-                  {linkLoading ? "Liaison..." : "Lier"}
-                </button>
-              </div>
+              <p className="text-sm text-waterloo dark:text-manatee lg:max-w-xl">
+                Pour rattacher un élève ou faire vérifier un lien existant, contactez l’équipe SikaSchool.
+                Le lien familial doit être validé avant l’accès aux données de l’élève.
+                {' '}<Link href="/support" className="text-primary underline">Contacter l’équipe</Link>
+              </p>
             </div>
-            {linkError && <p className="mt-3 text-sm text-red-600 dark:text-red-400">{linkError}</p>}
-            {linkMessage && <p className="mt-3 text-sm text-green-600 dark:text-green-400">{linkMessage}</p>}
           </div>
         )}
 

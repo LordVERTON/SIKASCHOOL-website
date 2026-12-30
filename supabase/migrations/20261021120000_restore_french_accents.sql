@@ -202,6 +202,12 @@ FROM (VALUES
 WHERE target.id = correction.id::uuid
   AND target.subject = correction.original;
 
+-- Historical hosted databases store topics as comma-separated text, while the
+-- consolidated baseline uses text[]. Preserve either schema and only replace
+-- the exact known demo value; never coerce real session content or its type.
+DO $$
+BEGIN
+IF EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid='public.sessions'::regclass AND attname='topics_covered' AND atttypid='text[]'::regtype) THEN
 UPDATE public.sessions AS target
 SET topics_covered = correction.corrected::text[]
 FROM (VALUES
@@ -214,6 +220,24 @@ FROM (VALUES
 ) AS correction(id, original, corrected)
 WHERE target.id = correction.id::uuid
   AND target.topics_covered = correction.original::text[];
+ELSIF EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid='public.sessions'::regclass AND attname='topics_covered' AND atttypid IN ('text'::regtype, 'character varying'::regtype)) THEN
+UPDATE public.sessions AS target
+SET topics_covered = array_to_string(correction.corrected::text[], ', ')
+FROM (VALUES
+  ('50000000-0000-4000-8000-000000000001', ARRAY['Fonctions derivees', 'Variations'], ARRAY['Fonctions dérivées', 'Variations']),
+  ('50000000-0000-4000-8000-000000000002', ARRAY['Commentaire compose', 'Figures de style'], ARRAY['Commentaire composé', 'Figures de style']),
+  ('50000000-0000-4000-8000-000000000004', ARRAY['Python', 'Recursivite', 'Complexite'], ARRAY['Python', 'Récursivité', 'Complexité']),
+  ('50000000-0000-4000-8000-000000000006', ARRAY['Probabilites conditionnelles', 'Loi binomiale'], ARRAY['Probabilités conditionnelles', 'Loi binomiale']),
+  ('50000000-0000-4000-8000-000000000008', ARRAY['Electricite'], ARRAY['Électricité']),
+  ('50000000-0000-4000-8000-000000000015', ARRAY['Proportionnalite', 'Statistiques'], ARRAY['Proportionnalité', 'Statistiques'])
+) AS correction(id, original, corrected)
+WHERE target.id = correction.id::uuid
+  AND target.topics_covered = array_to_string(correction.original::text[], ', ');
+ELSE
+  RAISE EXCEPTION 'Unsupported topics_covered type';
+END IF;
+END;
+$$;
 
 UPDATE public.sessions AS target
 SET homework_assigned = correction.corrected

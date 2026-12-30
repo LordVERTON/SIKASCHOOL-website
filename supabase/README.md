@@ -67,6 +67,11 @@ Toutes les références Stripe, URLs de reçus et contenus IA du seed sont ficti
 
 ## Cloud (`db push`) et historique désynchronisé
 
+**État vérifié le 30 décembre 2026 :** les 19 fichiers de migration ont une version
+correspondante en production et `db push --linked --dry-run --skip-vault` n'annonce
+plus de migration en attente. Voir le [rapport de synchronisation](../docs/MIGRATIONS_SYNC_2026-12-30.md)
+pour les sauvegardes, les adaptations des anciennes migrations et les limites.
+
 ### Déploiement de la migration Auth en production
 
 La migration est conçue pour reprendre les UUID et les hashes bcrypt existants : les utilisateurs conservent donc leurs mots de passe. Elle s’arrête volontairement si un e-mail existe déjà dans `auth.users` avec un UUID différent de celui de `public.users`, car fusionner automatiquement ces comptes pourrait casser les clés étrangères.

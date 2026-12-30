@@ -43,7 +43,7 @@ export default function TutorMessagesPage() {
   const fetchThreads = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await fetch(`/api/tutor/messages?tutorId=${user?.id}`);
+      const response = await fetch('/api/tutor/messages');
       
       if (!response.ok) {
         throw new Error('Failed to fetch message threads');
@@ -57,7 +57,7 @@ export default function TutorMessagesPage() {
     } finally {
       setLoading(false);
     }
-  }, [user?.id]);
+  }, []);
 
   useEffect(() => {
     if (user?.id) {
@@ -104,7 +104,7 @@ export default function TutorMessagesPage() {
       const res = await fetch('/api/tutor/messages', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tutorId: user.id, subject: subject.trim(), content: content.trim(), participantIds: selectedIds })
+        body: JSON.stringify({ subject: subject.trim(), content: content.trim(), participantIds: selectedIds })
       });
       if (res.ok) {
         await fetchThreads();

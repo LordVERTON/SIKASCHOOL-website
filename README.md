@@ -219,6 +219,7 @@ Tables centrales : `users`, `students`, `tutors`, `sessions`, `notifications`, `
 | `npm run lint` / `npm run type-check` | Qualité |
 | `npm test` | Tests de régression catalogue, auth, permissions, statuts et webhook |
 | `npm run test:db` | Tests Stripe transactionnels sur le conteneur Supabase local ; fixtures temporaires nettoyées |
+| `npm run test:access-db` | Recette TECH-006 : migrations, permissions, RLS et concurrence dans un PostgreSQL 17 temporaire ; Docker requis |
 | `npm run test:webhook-local` | Webhook HTTP signé synthétique → RPC → ledger/solde sur le serveur et Supabase locaux, sans appel à Stripe |
 | `npm run test:browser` | Recette locale sur `https://localhost:3000`, captures dans `artifacts/roadmap-2026-11/` ; comptes de test locaux nettoyés |
 | `npm run supabase:types` | Génère les types TS depuis Supabase local |
