@@ -1,4 +1,5 @@
 import { createHmac } from "crypto";
+import { mercureUserTopic, mercureThreadTopic } from "@/lib/mercure-topics";
 
 type MercureEventType = "message" | "notification" | "session";
 
@@ -42,15 +43,7 @@ function createPublisherJwt() {
   return `${header}.${payload}.${signature}`;
 }
 
-// Stable topic identifiers shared with deployed clients and hub JWT selectors.
-// These URIs are not HTTP endpoints; renaming them requires a coordinated migration.
-export function mercureUserTopic(userId: string) {
-  return `https://sikaschool.app/realtime/users/${userId}`;
-}
-
-export function mercureThreadTopic(threadId: string) {
-  return `https://sikaschool.app/realtime/messages/threads/${threadId}`;
-}
+export { mercureUserTopic, mercureThreadTopic };
 
 export async function publishMercureUpdate(topics: string[], payload: MercurePayload) {
   if (!hubUrl || topics.length === 0) {
