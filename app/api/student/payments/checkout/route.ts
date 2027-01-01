@@ -11,10 +11,15 @@
 
 import { NextResponse } from 'next/server';
 import type Stripe from 'stripe';
+import { randomBytes } from 'node:crypto';
 import { getUserSession } from '@/lib/auth';
 import { stripe, assertStripeConfigured, getPlan } from '@/lib/stripe';
 import { getOrCreateStripeCustomer } from '@/lib/stripe-customer';
-import { canAccessStudentFeatures, getEffectiveStudentAccess, getStudentSpaceBasePath } from '@/lib/student-access';
+import {
+  canAccessStudentFeatures,
+  getEffectiveStudentAccess,
+  getStudentSpaceBasePath,
+} from '@/lib/student-access';
 
 export async function POST(req: Request) {
   try {
@@ -25,7 +30,10 @@ export async function POST(req: Request) {
 
     const access = await getEffectiveStudentAccess(user);
     if (!access) {
-      return NextResponse.json({ error: 'Aucun élève lié à ce compte parent' }, { status: 404 });
+      return NextResponse.json(
+        { error: 'Aucun élève lié à ce compte parent' },
+        { status: 404 }
+      );
     }
 
     assertStripeConfigured();
@@ -58,10 +66,16 @@ export async function POST(req: Request) {
     };
 
     let session: Stripe.Checkout.Session;
+    const integrationIdentifier =
+      'sikaschool-hosted-' +
+      Array.from(randomBytes(8), byte =>
+        String.fromCharCode(97 + (byte % 26))
+      ).join('');
 
     if (plan.kind === 'SUBSCRIPTION') {
       session = await stripe.checkout.sessions.create({
         mode: 'subscription',
+        integration_identifier: integrationIdentifier,
         customer: customerId,
         line_items: [
           {
@@ -90,6 +104,7 @@ export async function POST(req: Request) {
       // PACK ou SESSION : paiement unique
       session = await stripe.checkout.sessions.create({
         mode: 'payment',
+        integration_identifier: integrationIdentifier,
         customer: customerId,
         line_items: [
           {
@@ -130,6 +145,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ url: session.url, sessionId: session.id });
   } catch {
     console.error('[payments/checkout] preparation failed');
-    return NextResponse.json({ error: 'Le paiement n’a pas pu être préparé. Veuillez réessayer.' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Le paiement n’a pas pu être préparé. Veuillez réessayer.' },
+      { status: 500 }
+    );
   }
 }

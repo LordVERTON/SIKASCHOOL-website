@@ -98,7 +98,7 @@ test('signature failures and processing failures return safe HTTP responses', as
     const route = loadModule('app/api/webhooks/stripe/route.ts', {
       '@/lib/stripe': { stripe: { webhooks: { constructEvent: () => {
         if (mode === 'signature') throw new Error('private signature detail');
-        return { id: 'evt_test', type: 'checkout.session.completed' };
+        return { id: 'evt_test', type: 'checkout.session.completed', livemode: false };
       } } } },
       '@/lib/stripe-webhook': { processStripeEvent: async () => { if (mode === 'processing') throw new Error('private db detail'); } },
     }, { process: { env: { STRIPE_WEBHOOK_SECRET: 'test-only' } }, console: { error: (...args) => logs.push(args) } });

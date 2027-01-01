@@ -29,7 +29,7 @@ Sauvegardes avant migration et snapshots conservés localement dans `artifacts/d
 
 Les previews renvoient les espaces privés vers l'accueil et refusent les API privées avec HTTP 503. Seuls les GET FAQ, témoignages et matières publiques peuvent lire les endpoints HTTPS publics de `sikaschool.com`, sans transmettre cookies ni autorisation. Aucun client Supabase n'est construit en preview. Les pages sont marquées `noindex, nofollow`.
 
-Cette politique s'applique aux nouveaux builds. Un ancien aperçu de la branche `vercel/react-server-components-cve-vu-1xdatu`, [déploiement GinLA2mw4RC89NFWDfUHuoAZfUv8](https://vercel.com/vertondan-9283s-projects/sikaschool-website/GinLA2mw4RC89NFWDfUHuoAZfUv8), reste présent. Les variables déjà embarquées dans un ancien déploiement ne sont pas retirées rétroactivement par le changement de portée. Son retrait reste à effectuer ; aucune suppression historique n'est revendiquée.
+Cette politique s'applique aux nouveaux builds. L'ancien aperçu `GinLA2mw4RC89NFWDfUHuoAZfUv8` de la branche `vercel/react-server-components-cve-vu-1xdatu` a été supprimé le 1er janvier 2027, après vérification de son environnement Preview dans Brave et autorisation du propriétaire. L'API Vercel confirme HTTP 404 pour ce déploiement. La production `7dc0161` est restée Ready, sans changement lié à ce retrait. Vercel conserve sa possibilité normale de restauration pendant 30 jours ; aucun autre déploiement n'a été supprimé.
 
 Les valeurs Production n'ont pas été renommées, remplacées ou complétées avec des clés locales. Les intégrations optionnelles absentes en production restent absentes ; aucune recette financière réelle ni requête IA payante n'est revendiquée.
 

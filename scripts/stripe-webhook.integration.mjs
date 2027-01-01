@@ -27,7 +27,7 @@ const checkout = { id: `cs_local_${suffix}`, object: 'checkout.session', mode: '
   payment_status: 'paid', amount_total: 14400, currency: 'eur', metadata: meta, invoice: null };
 function post(object, valid = true) {
   const body = JSON.stringify({ id: `evt_local_${suffix}`, object: 'event', type: 'checkout.session.completed',
-    created: Math.floor(Date.now() / 1000), data: { object } });
+    created: Math.floor(Date.now() / 1000), livemode: false, data: { object } });
   const signature = stripe.webhooks.generateTestHeaderString({ payload: body,
     secret: valid ? process.env.STRIPE_WEBHOOK_SECRET : 'invalid-test-secret' });
   return new Promise((resolve, reject) => {

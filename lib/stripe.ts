@@ -7,21 +7,25 @@
 
 import Stripe from 'stripe';
 import { CLIENT_PLANS } from './payments-catalog';
+import {
+  resolveStripeEnvironment,
+  STRIPE_API_VERSION,
+} from './stripe-environment';
 
-const apiKey = process.env.STRIPE_SECRET_KEY;
+const configuration = resolveStripeEnvironment(process.env);
+const apiKey = configuration.apiKey;
+export const stripeMode = configuration.mode;
 
-if (!apiKey && process.env.NODE_ENV !== 'test') {
+if (configuration.error && process.env.NODE_ENV !== 'test') {
   // On ne throw pas au build mais on log clairement en dev
   console.warn(
-    '[stripe] STRIPE_SECRET_KEY manquant. Les paiements seront désactivés.'
+    `[stripe] ${configuration.error}. Les paiements seront désactivés.`
   );
 }
 
 export const stripe: Stripe = apiKey
   ? new Stripe(apiKey, {
-      // On ne fixe pas apiVersion : on laisse Stripe utiliser la version par
-      // défaut associée au compte (configurable dans le Dashboard). Cela évite
-      // les ruptures de types à chaque nouvelle version du SDK.
+      apiVersion: STRIPE_API_VERSION,
       typescript: true,
       appInfo: {
         name: 'SikaSchool',
@@ -33,7 +37,7 @@ export const stripe: Stripe = apiKey
 export function assertStripeConfigured(): void {
   if (!stripe) {
     throw new Error(
-      'Stripe non configuré : ajoute STRIPE_SECRET_KEY dans .env.local (voir docs/STRIPE_SETUP.md)'
+      configuration.error || 'Stripe indisponible sur cet environnement'
     );
   }
 }

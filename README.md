@@ -84,6 +84,10 @@ Sur Vercel : Production conserve ses propres variables ; Development correspond 
 
 Détails migrations, `db push` cloud, dépannage : **[supabase/README.md](supabase/README.md)**.
 
+### Stripe en développement
+
+Avec les clés du sandbox et `STRIPE_MODE=test` dans `.env.local`, lancer `npm run stripe:listen`. Le wrapper Docker synchronise le secret du webhook local ; `npm run stripe:status` vérifie le listener et `npm run stripe:stop` l'arrête. Le portail test et les réglages live sont décrits dans [le guide Stripe](docs/STRIPE_SETUP.md). Les previews publiques ne reçoivent aucune variable Stripe.
+
 ### Emails en dev (Mailpit)
 
 Le projet **ne** lance **pas** Mailpit avec `npm run dev`. À part :

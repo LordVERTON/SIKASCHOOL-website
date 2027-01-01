@@ -27,6 +27,9 @@
     "test:browser": "node scripts/verify-roadmap-2026-11.mjs",
     "test:preview": "node scripts/verify-public-preview.mjs",
     "test:local-env": "node scripts/verify-local-environment.mjs",
+    "stripe:listen": "node scripts/stripe-local.mjs start",
+    "stripe:stop": "node scripts/stripe-local.mjs stop",
+    "stripe:status": "node scripts/stripe-local.mjs status",
     "test:ux": "node --test scripts/payments-catalog.test.mjs",
     "security:audit": "npm audit",
     "security:fix": "npm audit fix",
@@ -60,7 +63,7 @@
     "react-dom": "19.0.0",
     "react-hot-toast": "^2.4.1",
     "resend": "^6.12.2",
-    "stripe": "^22.0.2",
+    "stripe": "23.4.0",
     "swiper": "^12.1.3",
     "zod": "4.6.6"
   },

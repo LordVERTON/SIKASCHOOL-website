@@ -13,7 +13,10 @@ import { NextResponse } from 'next/server';
 import { getUserSession } from '@/lib/auth';
 import { stripe, assertStripeConfigured } from '@/lib/stripe';
 import { getOrCreateStripeCustomer } from '@/lib/stripe-customer';
-import { canAccessStudentFeatures } from '@/lib/student-access';
+import {
+  canAccessStudentFeatures,
+  getStudentSpaceBasePath,
+} from '@/lib/student-access';
 
 export async function POST() {
   try {
@@ -29,24 +32,17 @@ export async function POST() {
 
     const portal = await stripe.billingPortal.sessions.create({
       customer: customerId,
-      return_url: `${appUrl}/student/paiements`,
+      configuration: process.env.STRIPE_PORTAL_CONFIGURATION_ID || undefined,
+      return_url: `${appUrl}${getStudentSpaceBasePath(user.role)}/paiements`,
       locale: 'fr',
     });
 
     return NextResponse.json({ url: portal.url });
-  } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'Unknown error';
-    console.error('[payments/portal] error', error);
-    // Hint UX : le Customer Portal doit être activé une fois dans le Dashboard Stripe
-    if (message.includes('No configuration provided')) {
-      return NextResponse.json(
-        {
-          error:
-            'Customer Portal non configuré. Active-le sur https://dashboard.stripe.com/test/settings/billing/portal',
-        },
-        { status: 500 }
-      );
-    }
-    return NextResponse.json({ error: message }, { status: 500 });
+  } catch {
+    console.error('[payments/portal] preparation failed');
+    return NextResponse.json(
+      { error: 'Le portail de paiement est temporairement indisponible.' },
+      { status: 503 }
+    );
   }
 }

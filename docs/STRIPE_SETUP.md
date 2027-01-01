@@ -1,223 +1,64 @@
-# 💳 Intégration Stripe – Guide complet
+# Configuration Stripe SikaSchool
 
-Cette intégration permet aux élèves (`STUDENT`) et parents (`PARENT` avec élève lié) d'acheter depuis la plateforme :
+L’application utilise Stripe Checkout hébergé pour les packs, séances et abonnements fixes en EUR. Le catalogue partagé `lib/payments-catalog.ts` fournit les prix affichés et les `price_data` du serveur. Aucun tarif n’est modifié par ce lot.
 
-- **Packs** de 4 ou 8 séances (paiement unique)
-- **Séances à l'unité** (paiement unique)
-- **Abonnement mensuel** (4 séances / mois, résiliable à tout moment)
+## Environnements
 
-L'expérience utilisateur utilise **Stripe Checkout** (page hébergée) et **Stripe Customer Portal**. Les moyens de paiement, taxes, factures et options du portail dépendent de la configuration du compte Stripe et doivent être vérifiés en mode test :
+| Cible | Mode et configuration |
+| --- | --- |
+| Local Docker | `STRIPE_MODE=test`, clé du sandbox, secret du listener local, configuration de portail de test |
+| Vercel Development | Mêmes réglages Stripe test que le poste local |
+| Vercel Preview | Site public uniquement : aucune variable Stripe, aucune API de paiement accessible |
+| Vercel Production | `STRIPE_MODE=live`, clé serveur live, secret du webhook live, portail live distinct |
 
-- Apple Pay / Google Pay / Link selon les moyens activés et les appareils éligibles
-- PCI-DSS géré par Stripe (aucun numéro de carte ne touche notre serveur)
-- 3D Secure natif
-- Factures PDF selon les options Checkout et la configuration du compte
-- Langue du portail selon sa configuration
+Le client serveur refuse une clé incompatible avec son mode, Stripe test dans Vercel Production et Stripe live avec une URL d’application ou une base locale. Le webhook vérifie la signature sur le corps brut puis refuse un événement dont `livemode` ne correspond pas au serveur, avant toute écriture métier.
 
----
+Versions : SDK Node Stripe **23.4.0**, API snapshot **2026-12-16.endive**, Stripe CLI Docker **1.57.0**. Lors d’une mise à jour SDK, aligner la version API du client et du webhook hébergé et rejouer les tests.
 
-## 1. Prérequis
+## Développement local
 
-- Un compte Stripe : <https://dashboard.stripe.com/register>
-- Le mode **Test** suffit pour développer — les cartes de test ne déclenchent aucun vrai prélèvement.
-- **Stripe CLI** pour tester les webhooks en local : <https://stripe.com/docs/stripe-cli>
-
----
-
-## 2. Configuration des variables d'environnement
-
-Ajoute dans `.env.local` (déjà préparé) les valeurs suivantes depuis le [Dashboard Stripe](https://dashboard.stripe.com/test/apikeys) :
+Dans `.env.local` uniquement, conserver les clés du sandbox et renseigner :
 
 ```dotenv
-STRIPE_SECRET_KEY=sk_test_XXXXXXXXXXXX
-NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_XXXXXXXXXXXX
-STRIPE_WEBHOOK_SECRET=whsec_XXXXXXXXXXXX      # rempli à l'étape 4
-NEXT_PUBLIC_APP_URL=http://localhost:3000
+STRIPE_MODE=test
+STRIPE_SECRET_KEY=replace-with-test-server-key
+STRIPE_WEBHOOK_SECRET=replace-with-local-listener-signing-secret
+STRIPE_PORTAL_CONFIGURATION_ID=replace-with-test-portal-id
 ```
 
-> **Important** : ne jamais commit `STRIPE_SECRET_KEY`. Il est déjà ignoré via `.gitignore` (`.env.local`).
+La clé publique Stripe.js n’est pas nécessaire au flux Checkout hébergé, qui redirige vers l’URL renvoyée par le serveur. Ne jamais placer la clé serveur dans une variable `NEXT_PUBLIC_`.
 
----
-
-## 3. Migration base de données
-
-Utiliser les migrations versionnées selon [le guide Supabase](../supabase/README.md).
-Ne pas recopier une portion de la baseline dans une base existante.
-La migration `20261114154431_stripe_atomic_credits.sql` doit être appliquée avant
-le nouveau webhook. Elle refuse les références de facture historiques dupliquées :
-les réconcilier avant migration, sans suppression automatique des paiements.
-Les paiements historiques déjà payés et sans référence de ledger fiable exigent
-aussi une réconciliation avant replay ; la RPC les bloque sans recréditer.
-Cette livraison a été testée sur la base locale seulement.
-
-Tables créées :
-
-| Table | Rôle |
-|---|---|
-| `payments` | Journal de tous les paiements (1 row = 1 checkout / 1 invoice) |
-| `student_credits` | Solde de séances disponibles par élève et par niveau |
-| `student_credit_ledger` | Audit (+ achat / − consommation) |
-| `subscriptions` | Projection des abonnements Stripe actifs |
-| `profiles.stripe_customer_id` | Association profil ↔ Stripe Customer |
-
----
-
-## 4. Webhook Stripe (obligatoire)
-
-Le webhook est **la source de vérité** : c'est lui qui crédite les packs et active les abonnements après paiement réussi. Sans webhook, aucun pack ne sera crédité.
-
-### En local (développement)
-
-```powershell
-# 1. Installer Stripe CLI : https://stripe.com/docs/stripe-cli
-stripe login
-
-# 2. Forwarder les événements vers ton app Next.js
-stripe listen --forward-to localhost:3000/api/webhooks/stripe
+```bash
+npm run stripe:listen
+npm run stripe:status
+npm run stripe:stop
 ```
 
-La commande affiche un `whsec_...`. Colle-le dans `.env.local` :
+Le wrapper refuse les clés live et les URL non locales, obtient le secret de signature sans l’afficher, met à jour `.env.local` et démarre le listener Docker. Son nom de périphérique est stable. Le conteneur ne reçoit que la clé Stripe de test. L’option de certificat concerne exclusivement le serveur Next.js local auto-signé, joint par `host.docker.internal:3000` ; aucun tunnel public n’est créé. Relancer Next.js si nécessaire après changement du secret.
 
-```dotenv
-STRIPE_WEBHOOK_SECRET=whsec_xxxxxxxxxxxxxxxxxxxxxxxx
-```
+Le portail utilise explicitement `STRIPE_PORTAL_CONFIGURATION_ID`, avec historique de factures, mise à jour du moyen de paiement et résiliation à la fin de période, sans changement de formule. Les retours restent dans l’espace élève ou famille du payeur. Les références `cus_demo_*` du seed sont remplacées idempotemment en test et refusées en live. Une association client non enregistrée en base fait échouer la préparation du paiement.
 
-Puis relance `npm run dev`.
+## Production
 
-### En production
+La connexion Stripe doit donner accès au **compte live SikaSchool** ; l’accès au seul sandbox ne suffit pas. Vérifier l’activation du compte et les éventuelles exigences Stripe avant d’annoncer un go-live.
 
-1. Dashboard Stripe → **Developers → Webhooks → Add endpoint**
-2. URL : `https://tondomaine.com/api/webhooks/stripe`
-3. Cocher ces événements :
-   - `checkout.session.completed`
-   - `invoice.paid`
-   - `invoice.payment_succeeded`
-   - `invoice.payment_failed`
-   - `customer.subscription.created`
-   - `customer.subscription.updated`
-   - `customer.subscription.deleted`
-   - `charge.refunded`
-4. Copier le **Signing secret** dans l'env de prod (`STRIPE_WEBHOOK_SECRET`).
+État constaté dans Brave le 1er janvier 2027 : le compte live `acct_1TPH7N5qjnKGayrV` est encore en onboarding. France et le type « Particulier / Entrepreneur individuel / Micro-entrepreneur / Auto-entrepreneur » ont été confirmés par le propriétaire. L'étape suivante demande l'identité et les coordonnées personnelles du représentant ; le propriétaire les complète directement dans Stripe, ainsi que les étapes bancaires et de sécurité. Aucune activation, clé live ou destination live n'est prétendue validée à ce stade.
 
----
+Créer une clé serveur avec les seules permissions nécessaires, la stocker comme variable sensible `STRIPE_SECRET_KEY` de **Production uniquement** dans Vercel et ne jamais la partager dans le chat. Le code utilise Customers et Checkout en écriture, Billing Portal en écriture, Invoices et Subscriptions en lecture. La configuration des webhooks et portails peut être faite séparément par l’opérateur ; la clé d’exécution n’a pas besoin de permissions de configuration ou de versement.
 
-## 5. Activer le Customer Portal
+Destination webhook : `https://sikaschool.com/api/webhooks/stripe`, événements snapshot alignés sur l’API ci-dessus :
 
-Une seule fois, côté Dashboard Stripe :
+- `checkout.session.completed`, `checkout.session.async_payment_succeeded`
+- `invoice.paid`, `invoice.payment_succeeded`, `invoice.payment_failed`
+- `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`
+- `charge.refunded`
 
-1. <https://dashboard.stripe.com/test/settings/billing/portal>
-2. Active les fonctions que tu veux proposer : mise à jour CB, téléchargement factures, résiliation d'abonnement
-3. Clique sur **Save**
+Stocker son secret dédié dans `STRIPE_WEBHOOK_SECRET` de Production. Configurer un portail live distinct et son identifiant dans `STRIPE_PORTAL_CONFIGURATION_ID`. Redéployer pour rendre les variables effectives. Ne jamais faire pointer un webhook de test vers la base de production.
 
-Sans cette étape, `/api/student/payments/portal` renverra une erreur.
+## Preuves et limites
 
----
+Le sandbox `acct_1TPH7c5SHhaSUru0` a été contrôlé le 1er janvier 2027 : portail créé, trois Checkout test (pack, séance, abonnement) préparés via l’API locale avec montants et métadonnées vérifiés, aucun crédit avant paiement, puis sessions expirées et compte de recette nettoyé. Un événement officiel de test Stripe a été reçu avec HTTP 200 via le listener. La recette HTTP signée synthétique vérifie également les signatures invalides, l’impayé, quatre replays et l’atomicité réelle Supabase. Rapports sans clés dans `artifacts/stripe-setup/`, ignorés par Git.
 
-## 6. Tester de bout en bout
+Le webhook est obligatoire et reste la source de vérité des crédits. Le retour navigateur ne crédite aucun achat. La RPC atomique est appliquée localement et en production ; aucun changement de schéma n’est nécessaire pour ce lot.
 
-1. Lance `npm run dev`
-2. Lance `stripe listen --forward-to localhost:3000/api/webhooks/stripe` (laisse tourner)
-3. Connecte-toi avec un compte `STUDENT`
-4. Va sur `/student/paiements` → onglet **Packs**
-5. Clique "Acheter maintenant" → tu es redirigé sur Stripe Checkout
-6. Utilise une carte de test :
-
-| Numéro | Scénario |
-|---|---|
-| `4242 4242 4242 4242` | Paiement réussi |
-| `4000 0025 0000 3155` | 3D Secure requis |
-| `4000 0000 0000 9995` | Paiement refusé |
-| `4000 0000 0000 0002` | Carte refusée (fonds insuffisants) |
-
-Date d'expiration : n'importe quelle date future. CVC : 3 chiffres au choix. Code postal : 42424.
-
-7. Après succès → redirection `/student/paiements/success` avec animation confetti
-8. Ton webhook CLI affiche `✔ checkout.session.completed`
-9. Retourne sur `/student/paiements` : ton solde de séances est crédité, la facture PDF est téléchargeable.
-
----
-
-## 7. Architecture rapide
-
-```
-Famille (STUDENT)
-    │
-    ├── /packs (page publique)          ─┐
-    ├── /student/paiements (dashboard)  ─┤  clique "Acheter"
-    │                                    │
-    ▼                                    ▼
-POST /api/student/payments/checkout  →  Stripe crée Checkout Session
-                                           │
-                                           ▼
-                             Famille paie sur checkout.stripe.com
-                                           │
-                                           ▼
-                            Stripe appelle POST /api/webhooks/stripe
-                                           │
-                                           ▼
-                     Crée/MAJ row payments + crédite student_credits
-                                           │
-                                           ▼
-                     Redirection /student/paiements/success
-```
-
----
-
-## 8. Catalogue des produits
-
-Les prix sont définis côté code dans `lib/stripe.ts` (source de vérité) et dupliqués dans `lib/payments-catalog.ts` pour les composants client.
-
-Pour modifier un prix ou ajouter un produit :
-
-1. Édite `lib/stripe.ts` (constante `PLANS`)
-2. Édite `lib/payments-catalog.ts` (constante `CLIENT_PLANS`)
-3. Relance `npm run dev`
-
-> 💡 **Pour la prod**, il est recommandé de migrer les `price_data` vers des **Stripe Prices** persistants (Dashboard → Products). Cela permet d'utiliser les promotions, les coupons avancés, et de conserver un historique propre côté Stripe.
-
----
-
-## 9. Checklist Go-Live
-
-- [ ] Compte Stripe activé (KYC validé)
-- [ ] Remplacer les clés `sk_test_` / `pk_test_` par les clés `sk_live_` / `pk_live_`
-- [ ] Créer le webhook en mode Live (`STRIPE_WEBHOOK_SECRET` dédié)
-- [ ] Activer le Customer Portal en mode Live
-- [ ] Renseigner les CGV et politique de remboursement dans le Dashboard Stripe
-- [ ] Configurer l'email d'envoi des reçus (Dashboard → Settings → Emails)
-- [ ] Tester un vrai paiement (puis rembourser) avec ta carte perso
-- [ ] Activer Radar (anti-fraude) avec les règles par défaut
-- [ ] Vérifier que `NEXT_PUBLIC_APP_URL` pointe vers le domaine de prod
-- [ ] Configurer Tax (TVA) si tu vends en UE et dépasses les seuils
-
----
-
-## 10. Endpoints API
-
-| Route | Méthode | Auth | Description |
-|---|---|---|---|
-| `/api/student/payments/checkout` | POST | STUDENT | Crée une Checkout Session pour un plan |
-| `/api/student/payments/portal` | POST | STUDENT | Ouvre le Customer Portal |
-| `/api/student/payments/overview` | GET | STUDENT | Renvoie crédits + historique + abonnement |
-| `/api/webhooks/stripe` | POST | Stripe (HMAC) | Réception des événements Stripe |
-
----
-
-## 11. Sécurité
-
-- ✅ Clé secrète jamais exposée côté client (seul `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` est public)
-- ✅ Signature du webhook vérifiée via `stripe.webhooks.constructEvent`
-- ✅ Idempotence garantie par les index UNIQUE sur `stripe_checkout_session` et `stripe_invoice_id`
-- ✅ Aucune information bancaire ne transite par notre backend
-- ✅ Tous les events webhooks sont loggés même si non traités
-
----
-
-## 12. Roadmap possible
-
-- **Stripe Connect** : redistribuer automatiquement la commission tuteur (mode `destination_charge`)
-- **Coupons & promotions** : activer `allow_promotion_codes: true` est déjà fait, il suffit de créer les codes dans le Dashboard
-- **Paiement en plusieurs fois** : intégrer Stripe Klarna ou Alma Pay in 4
-- **Virement SEPA** : activer `payment_method_types: ['card', 'sepa_debit']` dans la Checkout Session
-
-Bon dev ! 🚀
+**SK-001 reste ouvert** : configuration live à confirmer tant que le compte et ses secrets ne sont pas accessibles, recette complète succès/refus/renouvellement/résiliation, contrepassation des crédits remboursés, litiges et signaux de fraude, conditions commerciales et fiscalité restent à valider. Aucune taxe automatique n’est activée sans vérification des obligations et inscriptions applicables. Aucun paiement réel n’est réalisé pour tester l’intégration.

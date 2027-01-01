@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { stripe } from '@/lib/stripe';
+import { stripe, stripeMode } from '@/lib/stripe';
 import { processStripeEvent } from '@/lib/stripe-webhook';
 
 export const runtime = 'nodejs';
@@ -21,11 +21,23 @@ export async function POST(req: Request) {
   } catch {
     return NextResponse.json({ error: 'Invalid signature' }, { status: 400 });
   }
+  if (event.livemode !== (stripeMode === 'live')) {
+    return NextResponse.json(
+      { error: 'Event environment mismatch' },
+      { status: 400 }
+    );
+  }
   try {
     await processStripeEvent(event);
     return NextResponse.json({ received: true });
   } catch {
-    console.error('[stripe] processing failed', { eventId: event.id, type: event.type });
-    return NextResponse.json({ received: false, error: 'Processing failed' }, { status: 500 });
+    console.error('[stripe] processing failed', {
+      eventId: event.id,
+      type: event.type,
+    });
+    return NextResponse.json(
+      { received: false, error: 'Processing failed' },
+      { status: 500 }
+    );
   }
 }

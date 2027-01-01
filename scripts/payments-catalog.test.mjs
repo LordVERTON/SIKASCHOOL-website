@@ -168,6 +168,11 @@ test('Stripe Checkout consumes the public catalog without changing amounts or ID
     process: { env: { NODE_ENV: 'test' } },
     require: name => {
       if (name === './payments-catalog') return { CLIENT_PLANS };
+      if (name === './stripe-environment')
+        return {
+          resolveStripeEnvironment: () => ({ mode: 'test' }),
+          STRIPE_API_VERSION: '2026-12-16.endive',
+        };
       if (name === 'stripe') return {};
       throw new Error(`Unexpected dependency: ${name}`);
     },
