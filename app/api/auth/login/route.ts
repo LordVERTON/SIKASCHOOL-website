@@ -4,8 +4,8 @@ import { createClient } from '@supabase/supabase-js';
 import { signIn } from '@/auth';
 import { supabaseAdmin } from '@/lib/supabase';
 import {
-  clearLoginChallenge,
   createLoginChallenge,
+  createLoginProof,
   getSms2faPhone,
   isSms2faEnabled,
   sendTwilioSms,
@@ -87,24 +87,8 @@ export async function POST(request: NextRequest) {
     if (profile.is_active === false) {
       return NextResponse.json({ error: 'Compte désactivé' }, { status: 403 });
     }
+    let signInResult: unknown;
     if (await isSms2faEnabled(userId)) {
-      if (!isTwilioConfigured()) {
-        return NextResponse.json(
-          { error: '2FA activée mais Twilio non configuré côté serveur' },
-          { status: 500 }
-        );
-      }
-
-      const phone = await getSms2faPhone(userId);
-      if (!phone) {
-        return NextResponse.json(
-          {
-            error: '2FA activée mais aucun téléphone vérifié n’est disponible',
-          },
-          { status: 500 }
-        );
-      }
-
       const code =
         typeof body?.twoFactorCode === 'string'
           ? body.twoFactorCode.trim()
@@ -114,8 +98,32 @@ export async function POST(request: NextRequest) {
           ? body.twoFactorTicket.trim()
           : '';
 
-      if (!code || !ticket) {
+      if (!code && !ticket) {
+        if (!isTwilioConfigured()) {
+          return NextResponse.json(
+            { error: '2FA activée mais Twilio non configuré côté serveur' },
+            { status: 500 }
+          );
+        }
+
+        const phone = await getSms2faPhone(userId);
+        if (!phone) {
+          return NextResponse.json(
+            {
+              error:
+                '2FA activée mais aucun téléphone vérifié n’est disponible',
+            },
+            { status: 500 }
+          );
+        }
+
         const challenge = await createLoginChallenge(userId, phone);
+        if (!challenge.ok) {
+          return NextResponse.json(
+            { error: 'Trop de codes envoyés. Réessayez plus tard.' },
+            { status: 429 }
+          );
+        }
         const sms = await sendTwilioSms(
           phone,
           `SikaSchool: votre code de connexion est ${challenge.code}. Il expire dans 10 minutes.`
@@ -134,16 +142,37 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      if (!(await verifyLoginChallenge(userId, ticket, code))) {
+      if (
+        !code ||
+        !ticket ||
+        !(await verifyLoginChallenge(userId, ticket, code))
+      ) {
         return NextResponse.json(
           { error: 'Code de double authentification invalide ou expiré' },
           { status: 401 }
         );
       }
-      await clearLoginChallenge(userId);
+      const mfaProof = await createLoginProof(userId);
+      signInResult = await signIn('credentials', {
+        email,
+        password,
+        mfaProof,
+        redirect: false,
+      });
+    } else {
+      signInResult = await signIn('credentials', {
+        email,
+        password,
+        redirect: false,
+      });
     }
 
-    await signIn('credentials', { email, password, redirect: false });
+    if (typeof signInResult === 'string' && signInResult.includes('error=')) {
+      return NextResponse.json(
+        { error: 'Impossible de créer la session. Veuillez réessayer.' },
+        { status: 401 }
+      );
+    }
 
     return NextResponse.json({
       success: true,

@@ -340,6 +340,12 @@ export default function TutorProfile() {
         setTwoFactorError(data?.error || 'Code invalide.');
         return;
       }
+      if (data?.reloginRequired) {
+        setTwoFactorMessage('Reconnectez-vous pour finaliser l’activation.');
+        router.push('/auth/signin');
+        router.refresh();
+        return;
+      }
       setTwoFactorEnabled(true);
       setTwoFactorPhoneMasked(twoFactorPhoneInput);
       setTwoFactorMessage('Double authentification SMS activée avec succès');
@@ -996,6 +1002,11 @@ export default function TutorProfile() {
                       {twoFactorEnabled ? 'Désactiver' : 'Activer'}
                     </button>
                   </div>
+                  {twoFactorEnabled && twoFactorError && (
+                    <p className="text-xs text-red-600 dark:text-red-400">
+                      {twoFactorError}
+                    </p>
+                  )}
                   {!twilioConfigured && (
                     <p className="text-xs text-red-600 dark:text-red-400">
                       Twilio n&apos;est pas configuré sur le serveur. Ajoutez

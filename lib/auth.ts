@@ -8,6 +8,7 @@ export interface User {
   email: string;
   name: string;
   role: UserRole;
+  mfaAt?: number;
 }
 
 export async function getUserSession(): Promise<User | null> {
@@ -42,6 +43,7 @@ export async function getUserSession(): Promise<User | null> {
     email: user.email,
     name: user.name || user.email,
     role: profile.role,
+    ...(typeof user.mfaAt === 'number' ? { mfaAt: user.mfaAt } : {}),
   };
 }
 

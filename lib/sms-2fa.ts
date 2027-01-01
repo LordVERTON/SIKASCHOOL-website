@@ -1,29 +1,50 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { createHmac, randomBytes, randomInt } from 'node:crypto';
 import { CREDENTIAL_TYPES } from '@/lib/constants';
 import { supabaseAdmin } from '@/lib/supabase';
 
 const OTP_TTL_MS = 10 * 60 * 1000;
+const LOGIN_PROOF_TTL_MS = 60 * 1000;
+const MAX_VERIFY_ATTEMPTS = 5;
+const MAX_SENDS_PER_WINDOW = 5;
+const SEND_WINDOW_MS = 60 * 60 * 1000;
+
+export const MFA_REAUTH_MAX_AGE_MS = 10 * 60 * 1000;
 
 function getOtpSecret(): string {
-  return (
+  const secret =
     process.env.TWO_FA_OTP_SECRET ||
-    process.env.JWT_SECRET ||
-    process.env.NEXTAUTH_SECRET ||
-    'fallback-dev-secret'
-  );
+    process.env.AUTH_SECRET ||
+    process.env.NEXTAUTH_SECRET;
+  if (!secret || !secret.trim()) {
+    throw new Error('Secret de double authentification non configuré');
+  }
+  return secret;
+}
+
+function hashValue(scope: string, value: string): string {
+  return createHmac('sha256', getOtpSecret())
+    .update(`${scope}:${value}`)
+    .digest('hex');
 }
 
 function hashOtp(code: string): string {
-  return createHash('sha256').update(`${getOtpSecret()}:${code}`).digest('hex');
+  return hashValue('otp', code);
+}
+
+function hashProof(proof: string): string {
+  return hashValue('proof', proof);
 }
 
 export function generateOtpCode(): string {
-  const value = Math.floor(100000 + Math.random() * 900000);
-  return String(value);
+  return String(randomInt(0, 1_000_000)).padStart(6, '0');
 }
 
-export function generateTicket(): string {
-  return randomBytes(16).toString('hex');
+function generateTicket(): string {
+  return randomBytes(32).toString('hex');
+}
+
+function generateProofToken(): string {
+  return randomBytes(32).toString('base64url');
 }
 
 export function normalizePhone(input: string): string {
@@ -92,23 +113,25 @@ export async function sendTwilioSms(
 }
 
 export async function isSms2faEnabled(userId: string): Promise<boolean> {
-  const { data } = await (supabaseAdmin as any)
+  const { data, error } = await supabaseAdmin
     .from('user_security_challenges')
     .select('credential_value, is_active')
     .eq('user_id', userId)
     .eq('credential_type', CREDENTIAL_TYPES.SMS_2FA_ENABLED)
     .maybeSingle();
+  if (error) throw error;
 
   return Boolean(data?.is_active && data?.credential_value === 'true');
 }
 
 export async function getSms2faPhone(userId: string): Promise<string | null> {
-  const { data } = await (supabaseAdmin as any)
+  const { data, error } = await supabaseAdmin
     .from('user_security_challenges')
     .select('credential_value, is_active')
     .eq('user_id', userId)
     .eq('credential_type', CREDENTIAL_TYPES.SMS_2FA_PHONE)
     .maybeSingle();
+  if (error) throw error;
 
   if (!data?.is_active) return null;
   return typeof data.credential_value === 'string'
@@ -120,7 +143,7 @@ export async function saveSms2faPhone(
   userId: string,
   phone: string
 ): Promise<void> {
-  await (supabaseAdmin as any).from('user_security_challenges').upsert(
+  const { error } = await supabaseAdmin.from('user_security_challenges').upsert(
     {
       user_id: userId,
       credential_type: CREDENTIAL_TYPES.SMS_2FA_PHONE,
@@ -131,13 +154,31 @@ export async function saveSms2faPhone(
     },
     { onConflict: 'user_id,credential_type' }
   );
+  if (error) throw error;
+}
+
+async function deactivateChallenge(
+  userId: string,
+  credentialType: string
+): Promise<void> {
+  const { error } = await supabaseAdmin
+    .from('user_security_challenges')
+    .update({ is_active: false, updated_at: new Date().toISOString() })
+    .eq('user_id', userId)
+    .eq('credential_type', credentialType);
+  if (error) throw error;
 }
 
 export async function setSms2faEnabled(
   userId: string,
   enabled: boolean
 ): Promise<void> {
-  await (supabaseAdmin as any).from('user_security_challenges').upsert(
+  // A factor change must not leave an old login code or proof usable.
+  await deactivateChallenge(userId, CREDENTIAL_TYPES.SMS_2FA_LOGIN);
+  await deactivateChallenge(userId, CREDENTIAL_TYPES.SMS_2FA_PROOF);
+  await deactivateChallenge(userId, CREDENTIAL_TYPES.SMS_2FA_SETUP);
+
+  const { error } = await supabaseAdmin.from('user_security_challenges').upsert(
     {
       user_id: userId,
       credential_type: CREDENTIAL_TYPES.SMS_2FA_ENABLED,
@@ -148,26 +189,65 @@ export async function setSms2faEnabled(
     },
     { onConflict: 'user_id,credential_type' }
   );
+  if (error) throw error;
 }
+
+async function issueChallenge(
+  userId: string,
+  credentialType: string,
+  payload: Record<string, unknown>,
+  ttlMs: number
+): Promise<boolean> {
+  const { data, error } = await supabaseAdmin.rpc('issue_sms_mfa_challenge', {
+    p_user_id: userId,
+    p_credential_type: credentialType,
+    p_payload: payload,
+    p_expires_at: new Date(Date.now() + ttlMs).toISOString(),
+    p_window_ms: SEND_WINDOW_MS,
+    p_max_sends: MAX_SENDS_PER_WINDOW,
+  });
+  if (error) throw error;
+  return data === true;
+}
+
+type IssueResult =
+  | { ok: true; code: string; ticket: string }
+  | { ok: false; reason: 'too_many_requests' };
 
 export async function createSetupCode(
   userId: string,
   phone: string
-): Promise<string> {
+): Promise<{ ok: true; code: string } | { ok: false }> {
   const code = generateOtpCode();
-  const expiresAt = new Date(Date.now() + OTP_TTL_MS).toISOString();
-  await (supabaseAdmin as any).from('user_security_challenges').upsert(
-    {
-      user_id: userId,
-      credential_type: CREDENTIAL_TYPES.SMS_2FA_SETUP,
-      credential_value: JSON.stringify({ codeHash: hashOtp(code), phone }),
-      is_active: true,
-      expires_at: expiresAt,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: 'user_id,credential_type' }
+  const issued = await issueChallenge(
+    userId,
+    CREDENTIAL_TYPES.SMS_2FA_SETUP,
+    { codeHash: hashOtp(code), phone: normalizePhone(phone) },
+    OTP_TTL_MS
   );
-  return code;
+  return issued ? { ok: true, code } : { ok: false };
+}
+
+async function verifyAndConsumeChallenge(
+  userId: string,
+  credentialType: string,
+  codeHash: string,
+  ticket: string | null,
+  phone: string | null
+): Promise<boolean> {
+  const { data, error } = await supabaseAdmin.rpc(
+    'verify_and_consume_sms_mfa',
+    {
+      p_user_id: userId,
+      p_credential_type: credentialType,
+      p_ticket: ticket,
+      p_phone: phone,
+      p_code_hash: codeHash,
+      p_max_attempts: MAX_VERIFY_ATTEMPTS,
+    }
+  );
+  if (error) throw error;
+  return data === 'ok';
 }
 
 export async function verifySetupCode(
@@ -175,56 +255,35 @@ export async function verifySetupCode(
   phone: string,
   code: string
 ): Promise<boolean> {
-  const { data } = await (supabaseAdmin as any)
-    .from('user_security_challenges')
-    .select('credential_value, expires_at, is_active')
-    .eq('user_id', userId)
-    .eq('credential_type', CREDENTIAL_TYPES.SMS_2FA_SETUP)
-    .maybeSingle();
-
-  if (!data?.is_active) return false;
-  if (data.expires_at && new Date(data.expires_at).getTime() < Date.now())
-    return false;
-
-  let parsed: any = null;
-  try {
-    parsed = JSON.parse(data.credential_value || '{}');
-  } catch {
-    return false;
-  }
-
-  if (!parsed?.codeHash || !parsed?.phone) return false;
-  if (normalizePhone(parsed.phone) !== normalizePhone(phone)) return false;
-  return parsed.codeHash === hashOtp(code);
+  if (!code || !/^\d{6}$/.test(code)) return false;
+  return verifyAndConsumeChallenge(
+    userId,
+    CREDENTIAL_TYPES.SMS_2FA_SETUP,
+    hashOtp(code),
+    null,
+    normalizePhone(phone)
+  );
 }
 
 export async function clearSetupCode(userId: string): Promise<void> {
-  await (supabaseAdmin as any)
-    .from('user_security_challenges')
-    .update({ is_active: false, updated_at: new Date().toISOString() })
-    .eq('user_id', userId)
-    .eq('credential_type', CREDENTIAL_TYPES.SMS_2FA_SETUP);
+  await deactivateChallenge(userId, CREDENTIAL_TYPES.SMS_2FA_SETUP);
 }
 
 export async function createLoginChallenge(
   userId: string,
   _phone: string
-): Promise<{ ticket: string; code: string }> {
+): Promise<IssueResult> {
   const code = generateOtpCode();
   const ticket = generateTicket();
-  const expiresAt = new Date(Date.now() + OTP_TTL_MS).toISOString();
-  await (supabaseAdmin as any).from('user_security_challenges').upsert(
-    {
-      user_id: userId,
-      credential_type: CREDENTIAL_TYPES.SMS_2FA_LOGIN,
-      credential_value: JSON.stringify({ ticket, codeHash: hashOtp(code) }),
-      is_active: true,
-      expires_at: expiresAt,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: 'user_id,credential_type' }
+  const issued = await issueChallenge(
+    userId,
+    CREDENTIAL_TYPES.SMS_2FA_LOGIN,
+    { ticket, codeHash: hashOtp(code) },
+    OTP_TTL_MS
   );
-  return { ticket, code };
+  return issued
+    ? { ok: true, code, ticket }
+    : { ok: false, reason: 'too_many_requests' };
 }
 
 export async function verifyLoginChallenge(
@@ -232,33 +291,60 @@ export async function verifyLoginChallenge(
   ticket: string,
   code: string
 ): Promise<boolean> {
-  const { data } = await (supabaseAdmin as any)
-    .from('user_security_challenges')
-    .select('credential_value, expires_at, is_active')
-    .eq('user_id', userId)
-    .eq('credential_type', CREDENTIAL_TYPES.SMS_2FA_LOGIN)
-    .maybeSingle();
-
-  if (!data?.is_active) return false;
-  if (data.expires_at && new Date(data.expires_at).getTime() < Date.now())
-    return false;
-
-  let parsed: any = null;
-  try {
-    parsed = JSON.parse(data.credential_value || '{}');
-  } catch {
-    return false;
-  }
-
-  if (!parsed?.ticket || !parsed?.codeHash) return false;
-  if (parsed.ticket !== ticket) return false;
-  return parsed.codeHash === hashOtp(code);
+  if (!ticket || !code || !/^\d{6}$/.test(code)) return false;
+  return verifyAndConsumeChallenge(
+    userId,
+    CREDENTIAL_TYPES.SMS_2FA_LOGIN,
+    hashOtp(code),
+    ticket,
+    null
+  );
 }
 
-export async function clearLoginChallenge(userId: string): Promise<void> {
-  await (supabaseAdmin as any)
-    .from('user_security_challenges')
-    .update({ is_active: false, updated_at: new Date().toISOString() })
-    .eq('user_id', userId)
-    .eq('credential_type', CREDENTIAL_TYPES.SMS_2FA_LOGIN);
+/** Short-lived, single-use proof that the SMS challenge was completed. */
+export async function createLoginProof(userId: string): Promise<string> {
+  const proof = generateProofToken();
+  const now = Date.now();
+  const { error } = await supabaseAdmin.from('user_security_challenges').upsert(
+    {
+      user_id: userId,
+      credential_type: CREDENTIAL_TYPES.SMS_2FA_PROOF,
+      credential_value: JSON.stringify({
+        codeHash: hashProof(proof),
+        attempts: 0,
+      }),
+      is_active: true,
+      last_used_at: null,
+      expires_at: new Date(now + LOGIN_PROOF_TTL_MS).toISOString(),
+      updated_at: new Date(now).toISOString(),
+    },
+    { onConflict: 'user_id,credential_type' }
+  );
+  if (error) throw error;
+  return proof;
+}
+
+export async function consumeLoginProof(
+  userId: string,
+  proof: string
+): Promise<boolean> {
+  if (!proof || proof.length < 32) return false;
+  return verifyAndConsumeChallenge(
+    userId,
+    CREDENTIAL_TYPES.SMS_2FA_PROOF,
+    hashProof(proof),
+    null,
+    null
+  );
+}
+
+export function hasRecentMfa(
+  user: { mfaAt?: number },
+  now = Date.now()
+): boolean {
+  if (typeof user.mfaAt !== 'number' || !Number.isFinite(user.mfaAt)) {
+    return false;
+  }
+  const age = now - user.mfaAt;
+  return age >= 0 && age <= MFA_REAUTH_MAX_AGE_MS;
 }

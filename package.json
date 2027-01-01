@@ -22,6 +22,7 @@
     "test": "node --test scripts/*.test.mjs",
     "test:db": "node scripts/stripe-credits.integration.mjs",
     "test:access-db": "node scripts/access-control.integration.mjs",
+    "test:mfa-db": "node scripts/mfa-migration.integration.mjs",
     "supabase:check-parity": "node scripts/check-db-schema-parity.mjs",
     "test:webhook-local": "node scripts/stripe-webhook.integration.mjs",
     "test:browser": "node scripts/verify-roadmap-2026-11.mjs",

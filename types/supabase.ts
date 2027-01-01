@@ -1293,9 +1293,31 @@ export type Database = {
           tutor_name: string;
         }[];
       };
+      issue_sms_mfa_challenge: {
+        Args: {
+          p_credential_type: string;
+          p_expires_at: string;
+          p_max_sends: number;
+          p_payload: Record<string, unknown>;
+          p_user_id: string;
+          p_window_ms: number;
+        };
+        Returns: boolean;
+      };
       revoke_user_sessions: {
         Args: { p_user_id: string };
         Returns: number;
+      };
+      verify_and_consume_sms_mfa: {
+        Args: {
+          p_code_hash: string;
+          p_credential_type: string;
+          p_max_attempts: number;
+          p_phone: string | null;
+          p_ticket: string | null;
+          p_user_id: string;
+        };
+        Returns: string;
       };
     };
     Enums: {

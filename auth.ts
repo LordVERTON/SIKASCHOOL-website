@@ -3,6 +3,7 @@ import Credentials from 'next-auth/providers/credentials';
 import { createClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { supabaseAdmin } from '@/lib/supabase';
+import { consumeLoginProof, isSms2faEnabled } from '@/lib/sms-2fa';
 import {
   PUBLIC_ROUTES,
   PROTECTED_ROUTES,
@@ -17,6 +18,7 @@ const credentialsSchema = z.object({
     .email()
     .transform(value => value.toLowerCase()),
   password: z.string().min(1),
+  mfaProof: z.string().min(1).max(512).optional(),
 });
 
 function isPublicPath(pathname: string): boolean {
@@ -35,6 +37,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       credentials: {
         email: { label: 'E-mail', type: 'email' },
         password: { label: 'Mot de passe', type: 'password' },
+        mfaProof: { label: 'Preuve MFA', type: 'text' },
       },
       async authorize(input) {
         const parsed = credentialsSchema.safeParse(input);
@@ -65,6 +68,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         if (profileError || !profile?.is_active) return null;
 
+        let mfaAt: number | undefined;
+        if (await isSms2faEnabled(data.user.id)) {
+          const proof = parsed.data.mfaProof?.trim();
+          if (!proof) return null;
+          if (!(await consumeLoginProof(data.user.id, proof))) return null;
+          mfaAt = Date.now();
+        }
+
         return {
           id: data.user.id,
           email: data.user.email,
@@ -74,6 +85,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             typeof profile.session_version === 'number'
               ? profile.session_version
               : 0,
+          mfaAt,
         };
       },
     }),
@@ -84,6 +96,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.id = user.id;
         token.role = user.role;
         token.sessionVersion = user.sessionVersion;
+        token.mfaAt = user.mfaAt;
       }
       return token;
     },
@@ -93,6 +106,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         session.user.role = token.role as UserRole;
         session.user.sessionVersion = token.sessionVersion as
           number | undefined;
+        session.user.mfaAt = token.mfaAt as number | undefined;
       }
       return session;
     },

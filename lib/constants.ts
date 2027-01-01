@@ -58,12 +58,13 @@ export const PROTECTED_ROUTES = {
   '/admin': USER_ROLES.ADMIN,
 } as const;
 
-// Types des challenges SMS temporaires encore utilisés par la 2FA optionnelle.
+// Types des challenges SMS de la double authentification.
 export const CREDENTIAL_TYPES = {
   SMS_2FA_ENABLED: 'sms_2fa_enabled',
   SMS_2FA_PHONE: 'sms_2fa_phone',
   SMS_2FA_SETUP: 'sms_2fa_setup',
   SMS_2FA_LOGIN: 'sms_2fa_login',
+  SMS_2FA_PROOF: 'sms_2fa_proof',
 } as const;
 
 // Messages d'erreur

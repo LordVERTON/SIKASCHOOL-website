@@ -402,18 +402,33 @@ try {
     'PASS: failed initial notification rolls back conversation, participants and message'
   );
 
-  assert.equal(
-    await sql(
+  for (const table of [
+    'messages',
+    'message_threads',
+    'message_thread_participants',
+    'profiles',
+    'students',
+    'user_settings',
+    'user_security_challenges',
+  ])
+    await assert.rejects(
+      sql(asUser(tutor, `SELECT count(*) FROM public.${table}`)),
+      /permission denied/
+    );
+  await assert.rejects(
+    sql(
       asUser(
         tutor,
         `SELECT count(*) FROM public.messages WHERE thread_id = '${thread}'`
       )
     ),
-    '1'
+    /permission denied/
   );
   assert.equal(
-    await sql(asUser(outsider, `SELECT count(*) FROM public.messages`)),
-    '0'
+    await sql(
+      `SET ROLE service_role; SELECT count(*) FROM public.messages WHERE thread_id = '${thread}'`
+    ),
+    '1'
   );
   await sql(
     `UPDATE public.profiles SET is_active = false WHERE id = '${tutor}'`
@@ -423,9 +438,9 @@ try {
     'message_threads',
     'message_thread_participants',
   ])
-    assert.equal(
-      await sql(asUser(tutor, `SELECT count(*) FROM public.${table}`)),
-      '0'
+    await assert.rejects(
+      sql(asUser(tutor, `SELECT count(*) FROM public.${table}`)),
+      /permission denied/
     );
   await assert.rejects(sql(createThread()), /Message identity refused/);
   await assert.rejects(

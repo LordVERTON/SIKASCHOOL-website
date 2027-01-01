@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import LogoutAllDevices from '@/components/Auth/LogoutAllDevices';
 
@@ -95,6 +95,7 @@ function getPasswordLastUpdateTooltip(value?: string | null): string {
 }
 
 export default function StudentProfile() {
+  const router = useRouter();
   const pathname = usePathname();
   const isFamily = pathname?.startsWith('/family');
   const [profile, setProfile] = useState<StudentProfileData | null>(null);
@@ -240,6 +241,12 @@ export default function StudentProfile() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setTwoFactorError(data?.error || 'Code invalide.');
+        return;
+      }
+      if (data?.reloginRequired) {
+        setTwoFactorMessage('Reconnectez-vous pour finaliser l’activation.');
+        router.push('/auth/signin');
+        router.refresh();
         return;
       }
       setTwoFactorEnabled(true);
@@ -884,6 +891,11 @@ export default function StudentProfile() {
                       {twoFactorEnabled ? 'Désactiver' : 'Activer'}
                     </button>
                   </div>
+                  {twoFactorEnabled && twoFactorError && (
+                    <p className="text-xs text-red-600 dark:text-red-400">
+                      {twoFactorError}
+                    </p>
+                  )}
                   {!twilioConfigured && (
                     <p className="text-xs text-red-600 dark:text-red-400">
                       Twilio n&apos;est pas configuré sur le serveur. Ajoutez

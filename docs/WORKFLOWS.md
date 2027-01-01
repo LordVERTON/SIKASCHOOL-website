@@ -97,7 +97,7 @@ Les critères de recette paiement sont centralisés dans `roadmap.md` sous TECH-
 
 ### État actuel
 
-Les identités et mots de passe sont gérés par Supabase Auth dans `auth.users`. Auth.js fournit la session HttpOnly aux pages et routes Next.js ; les rôles métier proviennent de `public.profiles`. Parent → élève effectif est résolu dans `lib/student-access.ts`. Les routes API conservent leurs contrôles de rôle et de propriété.
+Les identités et mots de passe sont gérés par Supabase Auth dans `auth.users`. Auth.js fournit la session HttpOnly aux pages et routes Next.js ; les rôles métier proviennent de `public.profiles`. Parent → élève effectif est résolu dans `lib/student-access.ts`. Les routes API conservent leurs contrôles de rôle et de propriété. Le niveau d'assurance des routes API est la session Auth.js dont `session_version` correspond au profil ; si la 2FA SMS est activée, le JWT porte aussi `mfaAt`, posé uniquement après un code SMS valide et une preuve de connexion à usage unique consommée par Auth.js. Le navigateur n'ouvre plus de session Supabase directe avec le mot de passe et aucun jeton Supabase direct n'est accepté par les routes API (TECH-015). Les migrations `20270101230000_harden_sms_mfa_consumption.sql` et `20270101240000_close_direct_supabase_data_access.sql` doivent être appliquées avant la mise en service ; la seconde retire à `authenticated` tout accès aux tables, séquences, fonctions et schéma `public`.
 
 ### Workflow recommandé
 

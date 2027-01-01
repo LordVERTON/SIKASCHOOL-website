@@ -150,6 +150,10 @@ test('Auth.js carries the profile session generation into the JWT and session', 
         }),
       },
     },
+    '@/lib/sms-2fa': {
+      isSms2faEnabled: async () => false,
+      consumeLoginProof: async () => false,
+    },
     '@/lib/constants': {
       PUBLIC_ROUTES: [],
       PROTECTED_ROUTES: {},
