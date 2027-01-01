@@ -16,6 +16,7 @@ test('logout-all texts exist and are translated in FR and EN', () => {
   for (const language of ['fr', 'en']) {
     const labels = translations[language].auth.logoutAll;
     for (const key of [
+      'label',
       'button',
       'description',
       'confirmTitle',
@@ -45,6 +46,14 @@ test('logout-all texts exist and are translated in FR and EN', () => {
     /autres appareils/i
   );
   assert.match(translations.en.auth.logoutAll.button, /all devices/i);
+  assert.notEqual(
+    translations.fr.auth.logoutAll.label,
+    translations.fr.auth.logoutAll.button
+  );
+  assert.notEqual(
+    translations.en.auth.logoutAll.label,
+    translations.en.auth.logoutAll.button
+  );
   assert.match(
     translations.en.auth.logoutAll.confirmMessage,
     /all your sessions will be closed/i

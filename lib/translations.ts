@@ -172,6 +172,7 @@ export interface Translations {
       signInLink: string;
     };
     logoutAll: {
+      label: string;
       button: string;
       description: string;
       confirmTitle: string;
@@ -355,6 +356,7 @@ export const translations: Record<Language, Translations> = {
         signInLink: 'Se connecter',
       },
       logoutAll: {
+        label: 'Sessions actives',
         button: 'Se déconnecter de tous les appareils',
         description:
           'Ferme toutes vos sessions, y compris sur vos autres appareils.',
@@ -536,6 +538,7 @@ export const translations: Record<Language, Translations> = {
         signInLink: 'Sign In',
       },
       logoutAll: {
+        label: 'Active sessions',
         button: 'Sign out of all devices',
         description: 'Closes every session, including on your other devices.',
         confirmTitle: 'Sign out of all devices?',

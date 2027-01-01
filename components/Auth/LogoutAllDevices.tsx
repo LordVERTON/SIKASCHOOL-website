@@ -49,7 +49,7 @@ export default function LogoutAllDevices() {
       <div className="flex items-center justify-between gap-4">
         <div>
           <label className="text-sm font-medium text-black dark:text-white">
-            {labels.button}
+            {labels.label}
           </label>
           <p className="text-waterloo dark:text-manatee text-xs">
             {labels.description}
