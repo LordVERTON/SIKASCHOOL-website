@@ -3,11 +3,14 @@ import { getUserSession } from '@/lib/auth';
 import { supabaseAdmin } from '@/lib/supabase';
 import { canAccessAdminFeatures } from '@/lib/admin-permissions';
 import { syncSessionParticipants } from '@/lib/session-participants';
+import { originGuard } from '@/lib/api-access';
 
 export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ sessionId: string }> }
 ) {
+  const originError = originGuard(request);
+  if (originError) return originError;
   try {
     // Vérifier l'authentification et les permissions admin
     const user = await getUserSession();
@@ -192,6 +195,8 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ sessionId: string }> }
 ) {
+  const originError = originGuard(request);
+  if (originError) return originError;
   try {
     // Vérifier l'authentification et les permissions admin
     const user = await getUserSession();

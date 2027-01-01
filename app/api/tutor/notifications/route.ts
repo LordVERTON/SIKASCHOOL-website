@@ -5,6 +5,7 @@ import { canAccessTutorFeatures } from '@/lib/admin-permissions';
 import { decideSessionRequest } from '@/lib/session-decisions';
 import { attachNotificationSessions } from '@/lib/notification-sessions';
 import { publishUserMercureUpdate } from '@/lib/mercure';
+import { originGuard } from '@/lib/api-access';
 
 // GET tutor notifications
 export async function GET() {
@@ -53,6 +54,8 @@ export async function GET() {
 
 // PATCH respond to a notification (confirm/decline)
 export async function PATCH(request: NextRequest) {
+  const originError = originGuard(request);
+  if (originError) return originError;
   try {
     const user = await getUserSession();
     if (!user || !canAccessTutorFeatures(user)) {

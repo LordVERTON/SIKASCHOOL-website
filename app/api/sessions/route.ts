@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getUserSession } from '@/lib/auth';
+import { originGuard } from '@/lib/api-access';
 import { supabaseAdmin } from '@/lib/supabase';
 import { sendTutorNewBookingRequestEmail } from '@/lib/registration-emails';
 import { publishUserMercureUpdate } from '@/lib/mercure';
@@ -24,6 +25,8 @@ const CreateSessionSchema = z
   });
 
 export async function POST(req: NextRequest) {
+  const originError = originGuard(req);
+  if (originError) return originError;
   try {
     const user = await getUserSession();
     if (!user) {

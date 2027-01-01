@@ -10,6 +10,7 @@
  */
 
 import { NextResponse } from 'next/server';
+import { originGuard } from '@/lib/api-access';
 import { getUserSession } from '@/lib/auth';
 import { stripe, assertStripeConfigured } from '@/lib/stripe';
 import { getOrCreateStripeCustomer } from '@/lib/stripe-customer';
@@ -18,7 +19,9 @@ import {
   getStudentSpaceBasePath,
 } from '@/lib/student-access';
 
-export async function POST() {
+export async function POST(request: Request) {
+  const originError = originGuard(request);
+  if (originError) return originError;
   try {
     const user = await getUserSession();
     if (!canAccessStudentFeatures(user)) {

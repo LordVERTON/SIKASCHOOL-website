@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getUserSession } from '@/lib/auth';
+import { originGuard } from '@/lib/api-access';
 import { supabaseAdmin } from '@/lib/supabase';
 import {
   sendStudentSessionCancelledEmail,
@@ -28,6 +29,8 @@ type UserRow = {
 };
 
 export async function PATCH(request: NextRequest) {
+  const originError = originGuard(request);
+  if (originError) return originError;
   try {
     const user = await getUserSession();
     if (!user) {

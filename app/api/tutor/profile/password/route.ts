@@ -1,9 +1,12 @@
 import { NextResponse } from 'next/server';
 import { getUserSession } from '@/lib/auth';
+import { originGuard } from '@/lib/api-access';
 import { canAccessTutorFeatures } from '@/lib/admin-permissions';
 import { updateUserPassword, verifyUserPassword } from '@/lib/user-management';
 
 export async function PATCH(request: Request) {
+  const originError = originGuard(request);
+  if (originError) return originError;
   const user = await getUserSession();
   if (!user || !canAccessTutorFeatures(user)) {
     return NextResponse.json({ error: 'Non autorisé' }, { status: 401 });

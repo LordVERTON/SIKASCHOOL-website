@@ -4,6 +4,7 @@ import { getUserSession } from '@/lib/auth';
 import { supabaseAdmin } from '@/lib/supabase';
 import { canAccessAdminFeatures } from '@/lib/admin-permissions';
 import { createApplicationUser } from '@/lib/user-management';
+import { originGuard } from '@/lib/api-access';
 import type { UserRole } from '@/lib/constants';
 
 export async function GET() {
@@ -25,6 +26,8 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const originError = originGuard(request);
+  if (originError) return originError;
   const admin = await getUserSession();
   if (!admin || !canAccessAdminFeatures(admin)) {
     return NextResponse.json({ error: 'Non autorisé' }, { status: 401 });

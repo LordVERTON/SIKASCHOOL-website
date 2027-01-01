@@ -129,6 +129,14 @@ function fixture({
     },
     '@/lib/admin-permissions': { canAccessTutorFeatures: () => true },
   };
+  mocks['@/lib/api-access'] = loadModule(
+    'lib/api-access.ts',
+    {
+      'server-only': {},
+      '@/lib/auth': { getUserSession: async () => null },
+    },
+    { URL }
+  );
   mocks['@/lib/session-participants'] = loadModule(
     'lib/session-participants.ts',
     mocks
@@ -155,7 +163,10 @@ function fixture({
 const request = body =>
   new Request('https://sikaschool.example/api/test', {
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      Origin: 'https://sikaschool.example',
+      'Content-Type': 'application/json',
+    },
     body: JSON.stringify(body),
   });
 const serialized = api =>

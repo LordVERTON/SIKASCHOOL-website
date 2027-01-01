@@ -2,8 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin as supabase } from '@/lib/supabase';
 import { getUserSession } from '@/lib/auth';
 import { canAccessAdminFeatures } from '@/lib/admin-permissions';
+import { originGuard } from '@/lib/api-access';
 
 export async function DELETE(request: NextRequest) {
+  const originError = originGuard(request);
+  if (originError) return originError;
   try {
     const user = await getUserSession();
     if (!user || !canAccessAdminFeatures(user)) {

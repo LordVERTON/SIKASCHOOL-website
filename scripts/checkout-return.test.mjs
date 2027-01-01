@@ -8,6 +8,14 @@ for (const role of ['STUDENT', 'PARENT', 'TUTOR', 'ADMIN', null]) {
     const route = loadModule(
       'app/api/student/payments/checkout/route.ts',
       {
+        '@/lib/api-access': loadModule(
+          'lib/api-access.ts',
+          {
+            'server-only': {},
+            '@/lib/auth': { getUserSession: async () => null },
+          },
+          { URL }
+        ),
         '@/lib/auth': {
           getUserSession: async () =>
             role
@@ -56,6 +64,7 @@ for (const role of ['STUDENT', 'PARENT', 'TUTOR', 'ADMIN', null]) {
     const response = await route.POST(
       new Request('https://example.test/api/student/payments/checkout', {
         method: 'POST',
+        headers: { Origin: 'https://example.test' },
         body: JSON.stringify({ planId: 'test' }),
       })
     );

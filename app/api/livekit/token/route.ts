@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createLiveKitToken } from '@/lib/livekit';
 import { getUserSession } from '@/lib/auth';
+import { originGuard } from '@/lib/api-access';
 import {
   buildClassRoomName,
   resolveLiveClassMembership,
@@ -15,6 +16,8 @@ const BodySchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  const originError = originGuard(req);
+  if (originError) return originError;
   try {
     const body = await req.json().catch(() => ({}));
     const parsed = BodySchema.safeParse(body);

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getUserSession } from '@/lib/auth';
+import { originGuard } from '@/lib/api-access';
 import { canAccessTutorFeatures } from '@/lib/admin-permissions';
 import {
   clearSetupCode,
@@ -31,6 +32,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const originError = originGuard(request);
+  if (originError) return originError;
   try {
     const user = await getUserSession();
     if (!user || !canAccessTutorFeatures(user)) {

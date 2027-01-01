@@ -157,6 +157,14 @@ for (const role of ['STUDENT', 'PARENT'])
     const route = loadModule(
       'app/api/student/payments/portal/route.ts',
       {
+        '@/lib/api-access': loadModule(
+          'lib/api-access.ts',
+          {
+            'server-only': {},
+            '@/lib/auth': { getUserSession: async () => null },
+          },
+          { URL }
+        ),
         '@/lib/auth': { getUserSession: async () => ({ id: 'payer', role }) },
         '@/lib/student-access': {
           canAccessStudentFeatures: () => true,
@@ -189,7 +197,17 @@ for (const role of ['STUDENT', 'PARENT'])
         },
       }
     );
-    assert.equal((await route.POST()).status, 200);
+    assert.equal(
+      (
+        await route.POST(
+          new Request('https://app.example/api/student/payments/portal', {
+            method: 'POST',
+            headers: { Origin: 'https://app.example' },
+          })
+        )
+      ).status,
+      200
+    );
     assert.equal(payload.configuration, 'bpc_test');
     assert.equal(
       payload.return_url,

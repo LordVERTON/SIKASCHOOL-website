@@ -130,6 +130,14 @@ function setup(path, names, { role = 'TUTOR', missingProfile = false } = {}) {
       sendTutorSessionCancelledEmail: captureEmail('tutor-cancellation'),
     },
   };
+  mocks['@/lib/api-access'] = loadModule(
+    'lib/api-access.ts',
+    {
+      'server-only': {},
+      '@/lib/auth': { getUserSession: async () => null },
+    },
+    { URL }
+  );
   mocks['@/lib/session-decisions'] = loadModule(
     'lib/session-decisions.ts',
     mocks
@@ -145,7 +153,10 @@ function setup(path, names, { role = 'TUTOR', missingProfile = false } = {}) {
 const request = body =>
   new Request('https://sikaschool.example/api/test', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      Origin: 'https://sikaschool.example',
+      'Content-Type': 'application/json',
+    },
     body: JSON.stringify(body),
   });
 const cases = [

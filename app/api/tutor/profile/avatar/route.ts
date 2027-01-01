@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getUserSession } from '@/lib/auth';
+import { originGuard } from '@/lib/api-access';
 import { canAccessTutorFeatures } from '@/lib/admin-permissions';
 import { supabaseAdmin } from '@/lib/supabase';
 
@@ -31,6 +32,8 @@ async function ensureAvatarBucket() {
 }
 
 export async function POST(request: Request) {
+  const originError = originGuard(request);
+  if (originError) return originError;
   try {
     const user = await getUserSession();
     if (!user || !canAccessTutorFeatures(user)) {

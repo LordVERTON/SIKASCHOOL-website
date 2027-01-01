@@ -731,3 +731,141 @@ test('Profile authorization errors fail closed and unknown persisted roles never
     else assert.equal(await api.getUserSession(), null);
   }
 });
+
+const guardedCookieRoutes = [
+  [
+    'app/api/tutor/profile/avatar/route.ts',
+    'POST',
+    '/api/tutor/profile/avatar',
+  ],
+  [
+    'app/api/admin/users/route.ts',
+    'POST',
+    '/api/admin/users',
+    { email: 'new@example.test', role: 'STUDENT' },
+  ],
+  [
+    'app/api/student/payments/checkout/route.ts',
+    'POST',
+    '/api/student/payments/checkout',
+    { planId: 'test' },
+  ],
+  [
+    'app/api/sessions/cancel/route.ts',
+    'PATCH',
+    '/api/sessions/cancel',
+    { sessionId: id(99) },
+  ],
+  ['app/api/tutor/profile/route.ts', 'DELETE', '/api/tutor/profile'],
+];
+
+function guardedFixture() {
+  const api = fixture({ role: 'ADMIN', accountId: admin });
+  Object.assign(api.mocks, {
+    '@/lib/admin-permissions': loadModule('lib/admin-permissions.ts'),
+    '@/lib/stripe': {
+      assertStripeConfigured() {},
+      getPlan: () => null,
+      stripe: {},
+    },
+    '@/lib/stripe-customer': {
+      getOrCreateStripeCustomer: async () => 'cus_test',
+    },
+    '@/lib/registration-emails': {
+      sendStudentSessionCancelledEmail: async () => {},
+      sendTutorSessionCancelledEmail: async () => {},
+    },
+    '@/lib/session-participants': {
+      getSessionParticipantsMap: async () => ({ participantsMap: new Map() }),
+      mergeSessionStudentIds: session => [session.student_id],
+      syncSessionParticipants: async () => ({ error: null }),
+    },
+    '@/lib/user-management': {
+      createApplicationUser: async () => ({}),
+      setUserActive: async () => {},
+    },
+    '@/lib/tutor-subjects': { TUTOR_SUBJECTS: [] },
+  });
+  return api;
+}
+
+for (const [path, method, routePath, body] of guardedCookieRoutes) {
+  for (const headers of [
+    {},
+    { Origin: 'https://evil.example' },
+    { Origin: 'null' },
+    {
+      Origin: 'https://other.sikaschool.example',
+      'Sec-Fetch-Site': 'same-site',
+    },
+    { 'Sec-Fetch-Site': 'cross-site' },
+  ]) {
+    test(`${path} ${method} rejects cross-origin/missing origin ${JSON.stringify(headers)}`, async () => {
+      const api = guardedFixture();
+      const response = await api.route(path)[method](
+        new Request(origin + routePath, {
+          method,
+          headers: {
+            ...(body === undefined
+              ? {}
+              : { 'Content-Type': 'application/json' }),
+            ...headers,
+          },
+          ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+        })
+      );
+      assert.equal(response.status, 403);
+      assert.equal(api.calls.length, 0);
+      assert.equal(api.writes.length, 0);
+    });
+  }
+  test(`${path} ${method} accepts same-origin before authorization`, async () => {
+    const api = guardedFixture();
+    const response = await api.route(path)[method](
+      new Request(origin + routePath, {
+        method,
+        headers: {
+          Origin: origin,
+          ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+        },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      })
+    );
+    assert.notEqual(response.status, 403);
+  });
+}
+
+test('Logout mutation rejects cross-origin before signOut', async () => {
+  let signOuts = 0;
+  const route = loadModule('app/api/auth/logout/route.ts', {
+    '@/auth': {
+      signOut: async () => {
+        signOuts++;
+      },
+    },
+    '@/lib/api-access': loadModule(
+      'lib/api-access.ts',
+      {
+        'server-only': {},
+        '@/lib/auth': { getUserSession: async () => null },
+      },
+      { URL }
+    ),
+  });
+  const denied = await route.POST(
+    new Request(origin + '/api/auth/logout', {
+      method: 'POST',
+      headers: { Origin: 'https://evil.example' },
+    })
+  );
+  assert.equal(denied.status, 403);
+  assert.equal(signOuts, 0);
+  const allowed = await route.POST(
+    new Request(origin + '/api/auth/logout', {
+      method: 'POST',
+      headers: { Origin: origin },
+    })
+  );
+  assert.equal(allowed.status, 200);
+  assert.equal(signOuts, 1);
+});

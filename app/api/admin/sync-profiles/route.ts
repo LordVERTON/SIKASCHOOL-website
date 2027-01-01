@@ -2,8 +2,11 @@ import { NextResponse } from 'next/server';
 import { getUserSession } from '@/lib/auth';
 import { supabaseAdmin } from '@/lib/supabase';
 import { canAccessAdminFeatures } from '@/lib/admin-permissions';
+import { originGuard } from '@/lib/api-access';
 
-export async function POST() {
+export async function POST(request: Request) {
+  const originError = originGuard(request);
+  if (originError) return originError;
   try {
     // Vérifier l'authentification et les permissions admin
     const user = await getUserSession();

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getUserSession } from '@/lib/auth';
+import { originGuard } from '@/lib/api-access';
 import { supabaseAdmin } from '@/lib/supabase';
 import { canAccessTutorFeatures } from '@/lib/admin-permissions';
 import { TUTOR_SUBJECTS } from '@/lib/tutor-subjects';
@@ -136,6 +137,8 @@ export async function GET() {
 }
 
 export async function PATCH(request: Request) {
+  const originError = originGuard(request);
+  if (originError) return originError;
   try {
     const user = await getUserSession();
     if (!user || !canAccessTutorFeatures(user)) {
@@ -322,7 +325,9 @@ export async function PATCH(request: Request) {
   }
 }
 
-export async function DELETE() {
+export async function DELETE(request: Request) {
+  const originError = originGuard(request);
+  if (originError) return originError;
   try {
     const user = await getUserSession();
     if (!user || !canAccessTutorFeatures(user)) {

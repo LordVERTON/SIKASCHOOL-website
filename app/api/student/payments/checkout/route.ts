@@ -12,6 +12,7 @@
 import { NextResponse } from 'next/server';
 import type Stripe from 'stripe';
 import { randomBytes } from 'node:crypto';
+import { originGuard } from '@/lib/api-access';
 import { getUserSession } from '@/lib/auth';
 import { stripe, assertStripeConfigured, getPlan } from '@/lib/stripe';
 import { getOrCreateStripeCustomer } from '@/lib/stripe-customer';
@@ -22,6 +23,8 @@ import {
 } from '@/lib/student-access';
 
 export async function POST(req: Request) {
+  const originError = originGuard(req);
+  if (originError) return originError;
   try {
     const user = await getUserSession();
     if (!canAccessStudentFeatures(user)) {

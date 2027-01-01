@@ -2,11 +2,14 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getUserSession } from '@/lib/auth';
 import { canAccessAdminFeatures } from '@/lib/admin-permissions';
 import { supabaseAdmin } from '@/lib/supabase';
+import { originGuard } from '@/lib/api-access';
 
 export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ reviewId: string }> }
 ) {
+  const originError = originGuard(request);
+  if (originError) return originError;
   try {
     const user = await getUserSession();
     if (!user || !canAccessAdminFeatures(user)) {
@@ -49,9 +52,11 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ reviewId: string }> }
 ) {
+  const originError = originGuard(request);
+  if (originError) return originError;
   try {
     const user = await getUserSession();
     if (!user || !canAccessAdminFeatures(user)) {

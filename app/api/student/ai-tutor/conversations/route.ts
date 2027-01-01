@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { originGuard } from '@/lib/api-access';
 import { getUserSession } from '@/lib/auth';
 import { supabaseAdmin } from '@/lib/supabase';
 import {
@@ -53,6 +54,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const originError = originGuard(request);
+  if (originError) return originError;
   try {
     const user = await getUserSession();
     if (!canAccessStudentFeatures(user)) {

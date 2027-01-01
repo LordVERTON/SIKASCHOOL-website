@@ -41,6 +41,19 @@ export async function requireApiUser(
   return user;
 }
 
+/**
+ * Guard for cookie-authenticated mutations. Returns a 403 response when the
+ * request does not prove it comes from the same origin; otherwise null.
+ */
+export function originGuard(request: Request): Response | null {
+  try {
+    requireSameOrigin(request);
+    return null;
+  } catch (error) {
+    return accessErrorResponse(error);
+  }
+}
+
 export function accessErrorResponse(error: unknown): Response {
   return Response.json(
     {

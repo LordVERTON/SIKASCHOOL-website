@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { originGuard } from '@/lib/api-access';
 import { getUserSession } from '@/lib/auth';
 import { supabaseAdmin } from '@/lib/supabase';
 import {
@@ -103,6 +104,8 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ conversationId: string }> }
 ) {
+  const originError = originGuard(request);
+  if (originError) return originError;
   try {
     const user = await getUserSession();
     if (!canAccessStudentFeatures(user)) {
@@ -309,6 +312,8 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ conversationId: string }> }
 ) {
+  const originError = originGuard(request);
+  if (originError) return originError;
   try {
     const user = await getUserSession();
     if (!canAccessStudentFeatures(user)) {
@@ -361,9 +366,11 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ conversationId: string }> }
 ) {
+  const originError = originGuard(request);
+  if (originError) return originError;
   try {
     const user = await getUserSession();
     if (!canAccessStudentFeatures(user)) {

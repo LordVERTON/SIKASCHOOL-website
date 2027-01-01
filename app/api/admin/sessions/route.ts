@@ -3,6 +3,7 @@ import { getUserSession } from '@/lib/auth';
 import { supabaseAdmin } from '@/lib/supabase';
 import { canAccessAdminFeatures } from '@/lib/admin-permissions';
 import { syncSessionParticipants } from '@/lib/session-participants';
+import { originGuard } from '@/lib/api-access';
 
 export async function GET() {
   try {
@@ -121,6 +122,8 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const originError = originGuard(request);
+  if (originError) return originError;
   try {
     const user = await getUserSession();
     if (!user || !canAccessAdminFeatures(user)) {

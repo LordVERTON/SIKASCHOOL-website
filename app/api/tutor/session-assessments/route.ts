@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getUserSession } from '@/lib/auth';
+import { originGuard } from '@/lib/api-access';
 import { supabaseAdmin } from '@/lib/supabase';
 
 const AssessmentSchema = z.object({
@@ -18,6 +19,8 @@ const AssessmentSchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
+  const originError = originGuard(request);
+  if (originError) return originError;
   try {
     const user = await getUserSession();
     if (!user || user.role !== 'TUTOR') {

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { originGuard } from '@/lib/api-access';
 import { attachNotificationSessions } from '@/lib/notification-sessions';
 import { getUserSession } from '@/lib/auth';
 import { isSupabaseUnreachableError, supabaseAdmin } from '@/lib/supabase';
@@ -79,6 +80,8 @@ export async function GET() {
 }
 
 export async function PATCH(request: NextRequest) {
+  const originError = originGuard(request);
+  if (originError) return originError;
   try {
     // Vérifier l'authentification
     const user = await getUserSession();

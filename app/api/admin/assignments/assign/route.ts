@@ -3,8 +3,11 @@ import { supabaseAdmin as supabase } from '@/lib/supabase';
 import { getUserSession } from '@/lib/auth';
 import { canAccessAdminFeatures } from '@/lib/admin-permissions';
 import { sendStudentTutorAssignmentEmail } from '@/lib/registration-emails';
+import { originGuard } from '@/lib/api-access';
 
 export async function POST(request: NextRequest) {
+  const originError = originGuard(request);
+  if (originError) return originError;
   try {
     const user = await getUserSession();
     if (!user || !canAccessAdminFeatures(user)) {
