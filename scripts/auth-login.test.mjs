@@ -8,11 +8,28 @@ const require = createRequire(import.meta.url);
 const ts = require('typescript');
 const { NextRequest } = require('next/server');
 const code = ts.transpileModule(
-  readFileSync(new URL('../app/api/auth/login/route.ts', import.meta.url), 'utf8'),
-  { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } },
+  readFileSync(
+    new URL('../app/api/auth/login/route.ts', import.meta.url),
+    'utf8'
+  ),
+  {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2020,
+    },
+  }
 ).outputText;
 
-function setup({ profile = { first_name: 'Test', last_name: 'User', role: 'TUTOR', is_active: true }, profileError = null, authError = null } = {}) {
+function setup({
+  profile = {
+    first_name: 'Test',
+    last_name: 'User',
+    role: 'TUTOR',
+    is_active: true,
+  },
+  profileError = null,
+  authError = null,
+} = {}) {
   const calls = { profile: 0, signIn: 0, twoFactor: 0, logs: [] };
   const route = { exports: {} };
   const user = { id: 'test-user-id', email: 'test@example.com' };
@@ -21,39 +38,78 @@ function setup({ profile = { first_name: 'Test', last_name: 'User', role: 'TUTOR
     process: { env: {} },
     console: { error: (...args) => calls.logs.push(args) },
     require: name => {
-      if (name === 'next-auth') return { AuthError: class AuthError extends Error {} };
-      if (name === '@supabase/supabase-js') return {
-        createClient: () => ({ auth: { signInWithPassword: async () => ({ data: { user }, error: authError }) } }),
-      };
-      if (name === '@/auth') return { signIn: async () => { calls.signIn++; } };
-      if (name === '@/lib/supabase') return {
-        supabaseAdmin: {
-          from: table => {
-            assert.equal(table, 'profiles');
-            calls.profile++;
-            return { select: () => ({ eq: (column, id) => {
-              assert.equal(column, 'id');
-              assert.equal(id, user.id);
-              return { maybeSingle: async () => ({ data: profile, error: profileError }) };
-            } }) };
+      if (name === 'next-auth')
+        return { AuthError: class AuthError extends Error {} };
+      if (name === '@supabase/supabase-js')
+        return {
+          createClient: () => ({
+            auth: {
+              signInWithPassword: async () => ({
+                data: { user },
+                error: authError,
+              }),
+            },
+          }),
+        };
+      if (name === '@/auth')
+        return {
+          signIn: async () => {
+            calls.signIn++;
           },
-        },
-      };
-      if (name === '@/lib/sms-2fa') return { isSms2faEnabled: async () => { calls.twoFactor++; return false; } };
+        };
+      if (name === '@/lib/supabase')
+        return {
+          supabaseAdmin: {
+            from: table => {
+              assert.equal(table, 'profiles');
+              calls.profile++;
+              return {
+                select: () => ({
+                  eq: (column, id) => {
+                    assert.equal(column, 'id');
+                    assert.equal(id, user.id);
+                    return {
+                      maybeSingle: async () => ({
+                        data: profile,
+                        error: profileError,
+                      }),
+                    };
+                  },
+                }),
+              };
+            },
+          },
+        };
+      if (name === '@/lib/sms-2fa')
+        return {
+          isSms2faEnabled: async () => {
+            calls.twoFactor++;
+            return false;
+          },
+        };
       return require(name);
     },
   });
   return {
     calls,
-    post: () => route.exports.POST(new NextRequest('https://sikaschool.example/api/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({ email: user.email, password: 'example-password' }),
-    })),
+    post: () =>
+      route.exports.POST(
+        new NextRequest('https://sikaschool.example/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({
+            email: user.email,
+            password: 'example-password',
+          }),
+        })
+      ),
   };
 }
 
 for (const error of [
-  { code: 'PGRST205', message: 'Could not find the table public.profiles in the schema cache' },
+  {
+    code: 'PGRST205',
+    message: 'Could not find the table public.profiles in the schema cache',
+  },
   { code: '42501', message: 'permission denied for table profiles' },
   { message: 'fetch failed' },
 ]) {
@@ -73,7 +129,10 @@ for (const profile of [null, { is_active: null }]) {
     const api = setup({ profile });
     const response = await api.post();
     assert.equal(response.status, 403);
-    assert.match((await response.json()).error, /Profil utilisateur indisponible/);
+    assert.match(
+      (await response.json()).error,
+      /Profil utilisateur indisponible/
+    );
     assert.equal(api.calls.signIn, 0);
     assert.equal(api.calls.twoFactor, 0);
   });

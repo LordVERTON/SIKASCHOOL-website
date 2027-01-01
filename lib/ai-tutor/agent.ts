@@ -65,7 +65,7 @@ function buildModel() {
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) {
     throw new Error(
-      "OPENAI_API_KEY manquante. Ajoute-la dans .env.local pour activer Sika AI."
+      'OPENAI_API_KEY manquante. Ajoute-la dans .env.local pour activer Sika AI.'
     );
   }
   return new ChatOpenAI({
@@ -81,7 +81,7 @@ function buildModel() {
  * images (vision) quand nécessaire.
  */
 function toLangchainMessage(msg: StoredMessage): BaseMessage | null {
-  const images = (msg.images || []).filter((a) => a?.url);
+  const images = (msg.images || []).filter(a => a?.url);
   const hasImages = images.length > 0;
 
   if (msg.role === 'system') {
@@ -95,14 +95,17 @@ function toLangchainMessage(msg: StoredMessage): BaseMessage | null {
     // Format multimodal : content = tableau de blocs texte + image_url.
     const parts: Array<
       | { type: 'text'; text: string }
-      | { type: 'image_url'; image_url: { url: string; detail?: 'auto' | 'low' | 'high' } }
+      | {
+          type: 'image_url';
+          image_url: { url: string; detail?: 'auto' | 'low' | 'high' };
+        }
     > = [];
     if (msg.content?.trim()) {
       parts.push({ type: 'text', text: msg.content });
     } else {
       parts.push({
         type: 'text',
-        text: "Voici une ou plusieurs images. Analyse-les et aide-moi.",
+        text: 'Voici une ou plusieurs images. Analyse-les et aide-moi.',
       });
     }
     for (const img of images) {
@@ -126,7 +129,9 @@ function toLangchainMessage(msg: StoredMessage): BaseMessage | null {
 /**
  * Exécute un tour de conversation avec l'agent et renvoie la réponse finale.
  */
-export async function runSikaAgent(opts: RunAgentOptions): Promise<RunAgentResult> {
+export async function runSikaAgent(
+  opts: RunAgentOptions
+): Promise<RunAgentResult> {
   const model = buildModel();
 
   const agent = createReactAgent({
@@ -163,21 +168,26 @@ export async function runSikaAgent(opts: RunAgentOptions): Promise<RunAgentResul
   const finalMessages: BaseMessage[] = (result as any).messages || [];
   const lastAi = [...finalMessages]
     .reverse()
-    .find((m) => m instanceof AIMessage) as AIMessage | undefined;
+    .find(m => m instanceof AIMessage) as AIMessage | undefined;
 
   const finalContent = extractText(lastAi?.content);
 
   const toolCalls: { name: string; args: unknown }[] = [];
   for (const m of finalMessages) {
     if (m instanceof AIMessage && Array.isArray((m as any).tool_calls)) {
-      for (const tc of (m as any).tool_calls as Array<{ name: string; args: unknown }>) {
+      for (const tc of (m as any).tool_calls as Array<{
+        name: string;
+        args: unknown;
+      }>) {
         toolCalls.push({ name: tc.name, args: tc.args });
       }
     }
   }
 
   return {
-    content: finalContent || "Désolé, je n'ai pas pu formuler de réponse. Reformule ta question ?",
+    content:
+      finalContent ||
+      "Désolé, je n'ai pas pu formuler de réponse. Reformule ta question ?",
     toolCalls,
     model: DEFAULT_MODEL,
   };

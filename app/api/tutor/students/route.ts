@@ -15,7 +15,8 @@ export async function GET() {
     // Récupérer les étudiants attribués à ce tuteur via les assignations
     const { data: assignments, error: assignmentsError } = await supabaseAdmin
       .from('tutor_student_assignments')
-      .select(`
+      .select(
+        `
         id,
         student_id,
         assigned_at,
@@ -39,18 +40,25 @@ export async function GET() {
             postal_code
           )
         )
-      `)
+      `
+      )
       .eq('tutor_id', tutorId)
       .eq('is_active', true)
       .order('assigned_at', { ascending: false });
 
     if (assignmentsError) {
-      console.error('Erreur lors de la récupération des étudiants attribués:', assignmentsError);
-      return NextResponse.json({ error: 'Erreur lors de la récupération des étudiants' }, { status: 500 });
+      console.error(
+        'Erreur lors de la récupération des étudiants attribués:',
+        assignmentsError
+      );
+      return NextResponse.json(
+        { error: 'Erreur lors de la récupération des étudiants' },
+        { status: 500 }
+      );
     }
 
     // Transformer les données pour l'affichage
-    const assignedStudents = (assignments || []).flatMap((assignment) => {
+    const assignedStudents = (assignments || []).flatMap(assignment => {
       const student = assignment.student;
       if (!student) return [];
 
@@ -63,19 +71,24 @@ export async function GET() {
         try {
           intakeDetails = JSON.parse(studentProfile.learning_style);
         } catch (parseErr) {
-          console.warn('Impossible de parser les informations d\'inscription (tuteur):', parseErr);
+          console.warn(
+            "Impossible de parser les informations d'inscription (tuteur):",
+            parseErr
+          );
         }
       }
 
       const preferredSubject = intakeDetails?.subject || '';
-      const goalSummary = intakeDetails?.goalSummary || studentProfile?.academic_goals || '';
+      const goalSummary =
+        intakeDetails?.goalSummary || studentProfile?.academic_goals || '';
 
       return {
         id: student.id,
         name: `${student.first_name || ''} ${student.last_name || ''}`.trim(),
         email: student.email,
         avatar_url: student.avatar_url || '/images/user/user-01.png',
-        level: studentProfile?.grade_level || intakeDetails?.level || 'Débutant',
+        level:
+          studentProfile?.grade_level || intakeDetails?.level || 'Débutant',
         bio: '',
         academic_goals: studentProfile?.academic_goals || goalSummary || '',
         preferredSubject,
@@ -83,20 +96,25 @@ export async function GET() {
         notes: assignment.notes || '',
         assignmentId: assignment.id,
         intake: intakeDetails,
-        phone: studentProfile?.phone || student.phone || intakeDetails?.phone || '',
-        postalCode: studentProfile?.postal_code || student.postal_code || intakeDetails?.zip || '',
+        phone:
+          studentProfile?.phone || student.phone || intakeDetails?.phone || '',
+        postalCode:
+          studentProfile?.postal_code ||
+          student.postal_code ||
+          intakeDetails?.zip ||
+          '',
       };
     });
 
-    return NextResponse.json({ 
+    return NextResponse.json({
       students: assignedStudents,
-      count: assignedStudents.length 
+      count: assignedStudents.length,
     });
-
   } catch (error) {
     console.error('❌ Erreur API élèves tuteur:', error);
-    return NextResponse.json({ error: 'Erreur interne du serveur' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Erreur interne du serveur' },
+      { status: 500 }
+    );
   }
 }
-
-

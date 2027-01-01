@@ -16,17 +16,20 @@ export interface ImageConfig {
 /**
  * Generates a blur data URL for image placeholders
  */
-export function generateBlurDataURL(width: number = 10, height: number = 10): string {
+export function generateBlurDataURL(
+  width: number = 10,
+  height: number = 10
+): string {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
-  
+
   if (ctx) {
     ctx.fillStyle = '#f3f4f6';
     ctx.fillRect(0, 0, width, height);
   }
-  
+
   return canvas.toDataURL();
 }
 
@@ -40,14 +43,15 @@ export function validateImageSrc(src: string): boolean {
 
   // Check for valid image extensions
   const validExtensions = ['.jpg', '.jpeg', '.png', '.webp', '.avif', '.svg'];
-  const hasValidExtension = validExtensions.some(ext => 
+  const hasValidExtension = validExtensions.some(ext =>
     src.toLowerCase().endsWith(ext)
   );
 
   // Check for valid protocols
-  const isValidProtocol = src.startsWith('/') || 
-                         src.startsWith('https://') || 
-                         src.startsWith('data:');
+  const isValidProtocol =
+    src.startsWith('/') ||
+    src.startsWith('https://') ||
+    src.startsWith('data:');
 
   return hasValidExtension && isValidProtocol;
 }

@@ -18,16 +18,25 @@ export async function PATCH(
     const { is_active } = await request.json();
 
     if (typeof is_active !== 'boolean') {
-      return NextResponse.json({ error: 'is_active doit être un booléen' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'is_active doit être un booléen' },
+        { status: 400 }
+      );
     }
     await setUserActive(userId, is_active);
 
-    return NextResponse.json({ 
-      success: true, 
-      message: `Utilisateur ${is_active ? 'activé' : 'désactivé'} avec succès`
+    return NextResponse.json({
+      success: true,
+      message: `Utilisateur ${is_active ? 'activé' : 'désactivé'} avec succès`,
     });
   } catch (error) {
-    console.error('Erreur dans /api/admin/users/[userId]/toggle-status:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    console.error(
+      'Erreur dans /api/admin/users/[userId]/toggle-status:',
+      error
+    );
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    );
   }
 }

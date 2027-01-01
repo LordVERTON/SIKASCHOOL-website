@@ -93,7 +93,9 @@ export default function LeadCaptureModal({
   const [firstSessionSlots, setFirstSessionSlots] = useState<
     FirstSessionSlot[]
   >([]);
-  const [firstSessionTutors, setFirstSessionTutors] = useState<FirstSessionTutor[]>([]);
+  const [firstSessionTutors, setFirstSessionTutors] = useState<
+    FirstSessionTutor[]
+  >([]);
   const [selectedTutorId, setSelectedTutorId] = useState('');
   const [slotsLoading, setSlotsLoading] = useState(true);
   const [slotsError, setSlotsError] = useState<string | null>(null);
@@ -202,7 +204,15 @@ export default function LeadCaptureModal({
       }
     })();
     return () => controller.abort();
-  }, [isOpen, step, subject, selectedTutorId, slotsVersion, bookingConfirmed, fr]);
+  }, [
+    isOpen,
+    step,
+    subject,
+    selectedTutorId,
+    slotsVersion,
+    bookingConfirmed,
+    fr,
+  ]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -703,7 +713,10 @@ export default function LeadCaptureModal({
             <>
               {firstSessionTutors.length > 0 && (
                 <div className="mb-6">
-                  <label htmlFor="lead-tutor" className="mb-2 block font-semibold">
+                  <label
+                    htmlFor="lead-tutor"
+                    className="mb-2 block font-semibold"
+                  >
                     {fr ? 'Tuteur' : 'Tutor'}
                   </label>
                   <select
@@ -716,9 +729,13 @@ export default function LeadCaptureModal({
                       setSelectedTutorId(event.target.value);
                     }}
                   >
-                    <option value="">{fr ? 'Tous les tuteurs' : 'All tutors'}</option>
+                    <option value="">
+                      {fr ? 'Tous les tuteurs' : 'All tutors'}
+                    </option>
                     {firstSessionTutors.map(tutor => (
-                      <option key={tutor.id} value={tutor.id}>{tutor.name}</option>
+                      <option key={tutor.id} value={tutor.id}>
+                        {tutor.name}
+                      </option>
                     ))}
                   </select>
                 </div>

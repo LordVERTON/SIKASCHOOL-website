@@ -17,11 +17,18 @@ export async function getUserSession(): Promise<User | null> {
 
   // JWT roles can remain valid for days. Recheck revocation and role changes
   // before an API/service grants access using the service-role database client.
-  const { data: profile, error } = await supabaseAdmin.from('profiles')
-    .select('role, is_active').eq('id', user.id)
-    .abortSignal(AbortSignal.timeout(5000)).maybeSingle();
+  const { data: profile, error } = await supabaseAdmin
+    .from('profiles')
+    .select('role, is_active')
+    .eq('id', user.id)
+    .abortSignal(AbortSignal.timeout(5000))
+    .maybeSingle();
   if (error) throw new Error('Authorization temporarily unavailable');
-  if (!profile?.is_active || !['ADMIN', 'TUTOR', 'STUDENT', 'PARENT'].includes(profile.role)) return null;
+  if (
+    !profile?.is_active ||
+    !['ADMIN', 'TUTOR', 'STUDENT', 'PARENT'].includes(profile.role)
+  )
+    return null;
 
   return {
     id: user.id,

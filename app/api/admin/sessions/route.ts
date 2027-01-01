@@ -15,7 +15,8 @@ export async function GET() {
     // IN_PROGRESS, COMPLETED, CANCELLED, and future statuses.
     const { data: sessions, error: sessionsError } = await supabaseAdmin
       .from('sessions')
-      .select(`
+      .select(
+        `
         id,
         student_id,
         tutor_id,
@@ -29,14 +30,18 @@ export async function GET() {
         student_rating,
         created_at,
         updated_at
-      `)
+      `
+      )
       .order('started_at', { ascending: false });
 
     if (sessionsError) {
-      console.error('Erreur lors de la récupération des sessions:', sessionsError);
+      console.error(
+        'Erreur lors de la récupération des sessions:',
+        sessionsError
+      );
       return NextResponse.json(
         { error: 'Failed to fetch sessions', details: sessionsError.message },
-        { status: 500 },
+        { status: 500 }
       );
     }
 
@@ -59,10 +64,13 @@ export async function GET() {
         .in('id', userIds);
 
       if (usersError) {
-        console.error('Erreur lors de la récupération des utilisateurs:', usersError);
+        console.error(
+          'Erreur lors de la récupération des utilisateurs:',
+          usersError
+        );
         return NextResponse.json(
           { error: 'Failed to fetch users', details: usersError.message },
-          { status: 500 },
+          { status: 500 }
         );
       }
 
@@ -79,8 +87,13 @@ export async function GET() {
         id: session.id,
         student_id: session.student_id,
         tutor_id: session.tutor_id,
-        student_name: student ? `${student.first_name || ''} ${student.last_name || ''}`.trim() || 'N/A' : 'N/A',
-        tutor_name: tutor ? `${tutor.first_name || ''} ${tutor.last_name || ''}`.trim() || 'N/A' : 'N/A',
+        student_name: student
+          ? `${student.first_name || ''} ${student.last_name || ''}`.trim() ||
+            'N/A'
+          : 'N/A',
+        tutor_name: tutor
+          ? `${tutor.first_name || ''} ${tutor.last_name || ''}`.trim() || 'N/A'
+          : 'N/A',
         subject: session.subject || 'N/A',
         level: session.level || 'N/A',
         type: session.session_type || 'N/A',
@@ -102,7 +115,7 @@ export async function GET() {
         error: 'Internal server error',
         details: error instanceof Error ? error.message : 'Unknown error',
       },
-      { status: 500 },
+      { status: 500 }
     );
   }
 }
@@ -114,8 +127,17 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { student_id, tutor_id, subject, level, type, status, duration_minutes, student_rating, started_at } =
-      await request.json();
+    const {
+      student_id,
+      tutor_id,
+      subject,
+      level,
+      type,
+      status,
+      duration_minutes,
+      student_rating,
+      started_at,
+    } = await request.json();
 
     const { data: student, error: studentError } = await supabaseAdmin
       .from('profiles')
@@ -139,7 +161,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Tutor not found' }, { status: 400 });
     }
 
-    const { data: newSession, error: sessionError } = await (supabaseAdmin as any)
+    const { data: newSession, error: sessionError } = await (
+      supabaseAdmin as any
+    )
       .from('sessions')
       .insert({
         student_id,
@@ -157,13 +181,25 @@ export async function POST(request: NextRequest) {
 
     if (sessionError) {
       console.error('Erreur lors de la création de la session:', sessionError);
-      return NextResponse.json({ error: 'Failed to create session' }, { status: 500 });
+      return NextResponse.json(
+        { error: 'Failed to create session' },
+        { status: 500 }
+      );
     }
 
-    const { error: participantSyncError } = await syncSessionParticipants(newSession.id, [student_id]);
+    const { error: participantSyncError } = await syncSessionParticipants(
+      newSession.id,
+      [student_id]
+    );
     if (participantSyncError) {
-      console.error('Erreur lors de la synchronisation des participants:', participantSyncError);
-      return NextResponse.json({ error: 'Failed to attach session participants' }, { status: 500 });
+      console.error(
+        'Erreur lors de la synchronisation des participants:',
+        participantSyncError
+      );
+      return NextResponse.json(
+        { error: 'Failed to attach session participants' },
+        { status: 500 }
+      );
     }
 
     return NextResponse.json({
@@ -172,6 +208,9 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     console.error('Erreur dans POST /api/admin/sessions:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    );
   }
 }

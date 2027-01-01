@@ -84,6 +84,9 @@ export async function GET(request: NextRequest) {
     });
   } catch (error) {
     console.error('[resend-health] unexpected error:', error);
-    return NextResponse.json({ ok: false, error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json(
+      { ok: false, error: 'Internal server error' },
+      { status: 500 }
+    );
   }
 }

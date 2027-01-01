@@ -1,9 +1,12 @@
-"use client";
+'use client';
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { SESSION_UPDATE_EVENT, SESSION_UPDATE_CHANNEL } from '@/lib/session-events';
-import { useAuth } from "@/hooks/useAuth";
-import { mercureUserTopic, useMercure } from "@/hooks/useMercure";
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  SESSION_UPDATE_EVENT,
+  SESSION_UPDATE_CHANNEL,
+} from '@/lib/session-events';
+import { useAuth } from '@/hooks/useAuth';
+import { mercureUserTopic, useMercure } from '@/hooks/useMercure';
 
 /**
  * Hook pour recuperer le nombre de notifications non lues en temps reel.
@@ -28,8 +31,8 @@ export function useUnreadNotifications() {
     const timeoutId = window.setTimeout(() => controller.abort(), 10_000);
 
     try {
-      const response = await fetch("/api/student/notifications", {
-        credentials: "include",
+      const response = await fetch('/api/student/notifications', {
+        credentials: 'include',
         signal: controller.signal,
       });
       if (!response.ok) {
@@ -42,21 +45,24 @@ export function useUnreadNotifications() {
         return;
       }
       const notifications: Array<{ isRead: boolean }> = await response.json();
-      setUnreadCount(notifications.filter((n) => !n.isRead).length);
+      setUnreadCount(notifications.filter(n => !n.isRead).length);
     } catch (err) {
-      if (err instanceof DOMException && err.name === "AbortError") {
+      if (err instanceof DOMException && err.name === 'AbortError') {
         return;
       }
 
       if (err instanceof TypeError) {
         console.warn(
-          "[useUnreadNotifications] Reseau temporairement indisponible pour /api/student/notifications"
+          '[useUnreadNotifications] Reseau temporairement indisponible pour /api/student/notifications'
         );
         setUnreadCount(0);
         return;
       }
 
-      console.error("Erreur lors du chargement du nombre de notifications:", err);
+      console.error(
+        'Erreur lors du chargement du nombre de notifications:',
+        err
+      );
       setUnreadCount(0);
     } finally {
       window.clearTimeout(timeoutId);
@@ -78,10 +84,15 @@ export function useUnreadNotifications() {
 
     fetchRef.current();
     const interval = window.setInterval(() => fetchRef.current(), 30_000);
-    const refresh = () => { void fetchRef.current(); };
+    const refresh = () => {
+      void fetchRef.current();
+    };
     window.addEventListener(SESSION_UPDATE_EVENT, refresh);
     window.addEventListener('focus', refresh);
-    const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(SESSION_UPDATE_CHANNEL) : null;
+    const channel =
+      typeof BroadcastChannel !== 'undefined'
+        ? new BroadcastChannel(SESSION_UPDATE_CHANNEL)
+        : null;
     if (channel) channel.onmessage = refresh;
 
     return () => {
@@ -96,13 +107,13 @@ export function useUnreadNotifications() {
   useMercure({
     enabled: !!user && !authLoading,
     topics: [user?.id ? mercureUserTopic(user.id) : null],
-    onMessage: (event) => {
+    onMessage: event => {
       try {
         const payload = JSON.parse(event.data) as { type?: string };
         if (
-          payload.type === "notification" ||
-          payload.type === "message" ||
-          payload.type === "session"
+          payload.type === 'notification' ||
+          payload.type === 'message' ||
+          payload.type === 'session'
         ) {
           fetchRef.current();
         }

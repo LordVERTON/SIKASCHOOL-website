@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { useState, useEffect } from 'react';
 
@@ -15,15 +15,17 @@ interface CreateSessionModalProps {
   onSuccess: () => void;
 }
 
-const HOURS = Array.from({ length: 24 }, (_, index) => String(index).padStart(2, '0'));
+const HOURS = Array.from({ length: 24 }, (_, index) =>
+  String(index).padStart(2, '0')
+);
 const QUARTER_HOURS = ['00', '15', '30', '45'];
 
-export default function CreateSessionModal({ 
-  date, 
-  tutors, 
+export default function CreateSessionModal({
+  date,
+  tutors,
   preselectedTutorId,
-  onClose, 
-  onSuccess 
+  onClose,
+  onSuccess,
 }: CreateSessionModalProps) {
   const [selectedTutor, setSelectedTutor] = useState('');
   const [subject, setSubject] = useState('');
@@ -56,7 +58,7 @@ export default function CreateSessionModal({
 
     try {
       const startedAt = `${sessionDate}T${sessionTime}:00`;
-      
+
       const response = await fetch('/api/sessions', {
         method: 'POST',
         headers: {
@@ -78,7 +80,7 @@ export default function CreateSessionModal({
         const errorData = await response.json();
         setError(errorData.error || 'Erreur lors de la création de la séance');
       }
-      } catch {
+    } catch {
       setError('Erreur de connexion');
     } finally {
       setLoading(false);
@@ -86,26 +88,38 @@ export default function CreateSessionModal({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={onClose} onTouchMove={(e) => e.preventDefault()}>
-      <div className="bg-white dark:bg-blacksection rounded-lg p-6 w-full max-w-md max-h-[80vh] overflow-y-auto overscroll-contain" style={{ WebkitOverflowScrolling: 'touch' }} onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold text-black dark:text-white">Demander une séance</h3>
-          <button className="text-waterloo dark:text-manatee" onClick={onClose}>✕</button>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+      onClick={onClose}
+      onTouchMove={e => e.preventDefault()}
+    >
+      <div
+        className="dark:bg-blacksection max-h-[80vh] w-full max-w-md overflow-y-auto overscroll-contain rounded-lg bg-white p-6"
+        style={{ WebkitOverflowScrolling: 'touch' }}
+        onClick={e => e.stopPropagation()}
+      >
+        <div className="mb-4 flex items-center justify-between">
+          <h3 className="text-lg font-semibold text-black dark:text-white">
+            Demander une séance
+          </h3>
+          <button className="text-waterloo dark:text-manatee" onClick={onClose}>
+            ✕
+          </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-black dark:text-white mb-2">
+            <label className="mb-2 block text-sm font-medium text-black dark:text-white">
               Tuteur
             </label>
             <select
               value={selectedTutor}
-              onChange={(e) => setSelectedTutor(e.target.value)}
-              className="w-full p-3 border border-stroke rounded-lg focus:outline-none focus:ring-2 focus:ring-primary dark:border-strokedark dark:bg-blacksection"
+              onChange={e => setSelectedTutor(e.target.value)}
+              className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 focus:ring-2 focus:outline-none"
               required
             >
               <option value="">Sélectionner un tuteur</option>
-              {tutors.map((tutor) => (
+              {tutors.map(tutor => (
                 <option key={tutor.id} value={tutor.id}>
                   {tutor.name}
                 </option>
@@ -114,27 +128,27 @@ export default function CreateSessionModal({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-black dark:text-white mb-2">
+            <label className="mb-2 block text-sm font-medium text-black dark:text-white">
               Matière
             </label>
             <input
               type="text"
               value={subject}
-              onChange={(e) => setSubject(e.target.value)}
-              className="w-full p-3 border border-stroke rounded-lg focus:outline-none focus:ring-2 focus:ring-primary dark:border-strokedark dark:bg-blacksection"
+              onChange={e => setSubject(e.target.value)}
+              className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 focus:ring-2 focus:outline-none"
               placeholder="Ex: Mathématiques, Physique..."
               required
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-black dark:text-white mb-2">
+            <label className="mb-2 block text-sm font-medium text-black dark:text-white">
               Durée (minutes)
             </label>
             <select
               value={duration}
-              onChange={(e) => setDuration(Number(e.target.value))}
-              className="w-full p-3 border border-stroke rounded-lg focus:outline-none focus:ring-2 focus:ring-primary dark:border-strokedark dark:bg-blacksection"
+              onChange={e => setDuration(Number(e.target.value))}
+              className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 focus:ring-2 focus:outline-none"
             >
               <option value={30}>30 minutes</option>
               <option value={60}>1 heure</option>
@@ -144,73 +158,77 @@ export default function CreateSessionModal({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-black dark:text-white mb-2">
+            <label className="mb-2 block text-sm font-medium text-black dark:text-white">
               Date
             </label>
             <input
               type="date"
               value={sessionDate}
-              onChange={(e) => setSessionDate(e.target.value)}
-              className="w-full p-3 border border-stroke rounded-lg focus:outline-none focus:ring-2 focus:ring-primary dark:border-strokedark dark:bg-blacksection"
+              onChange={e => setSessionDate(e.target.value)}
+              className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 focus:ring-2 focus:outline-none"
               required
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-black dark:text-white mb-2">
+            <label className="mb-2 block text-sm font-medium text-black dark:text-white">
               Heure
             </label>
             <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
               <select
                 value={sessionTime.split(':')[0] || ''}
-                onChange={(e) => {
+                onChange={e => {
                   const minutes = sessionTime.split(':')[1] || '00';
                   setSessionTime(`${e.target.value}:${minutes}`);
                 }}
-                className="w-full p-3 border border-stroke rounded-lg focus:outline-none focus:ring-2 focus:ring-primary dark:border-strokedark dark:bg-blacksection"
+                className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 focus:ring-2 focus:outline-none"
                 required
                 aria-label="Heure"
               >
                 <option value="">HH</option>
-                {HOURS.map((hour) => (
-                  <option key={hour} value={hour}>{hour}</option>
+                {HOURS.map(hour => (
+                  <option key={hour} value={hour}>
+                    {hour}
+                  </option>
                 ))}
               </select>
-              <span className="text-lg font-semibold text-black dark:text-white">:</span>
+              <span className="text-lg font-semibold text-black dark:text-white">
+                :
+              </span>
               <select
                 value={sessionTime.split(':')[1] || ''}
-                onChange={(e) => {
+                onChange={e => {
                   const hour = sessionTime.split(':')[0] || '08';
                   setSessionTime(`${hour}:${e.target.value}`);
                 }}
-                className="w-full p-3 border border-stroke rounded-lg focus:outline-none focus:ring-2 focus:ring-primary dark:border-strokedark dark:bg-blacksection"
+                className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 focus:ring-2 focus:outline-none"
                 required
                 aria-label="Minutes"
               >
                 <option value="">MM</option>
-                {QUARTER_HOURS.map((minutes) => (
-                  <option key={minutes} value={minutes}>{minutes}</option>
+                {QUARTER_HOURS.map(minutes => (
+                  <option key={minutes} value={minutes}>
+                    {minutes}
+                  </option>
                 ))}
               </select>
             </div>
           </div>
 
-          {error && (
-            <div className="text-red-600 text-sm">{error}</div>
-          )}
+          {error && <div className="text-sm text-red-600">{error}</div>}
 
           <div className="flex gap-3 pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2 border border-stroke text-black dark:text-white rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition"
+              className="border-stroke flex-1 rounded-lg border px-4 py-2 text-black transition hover:bg-gray-50 dark:text-white dark:hover:bg-gray-800"
             >
               Annuler
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 px-4 py-2 bg-primary text-white rounded-lg hover:opacity-90 transition disabled:opacity-50"
+              className="bg-primary flex-1 rounded-lg px-4 py-2 text-white transition hover:opacity-90 disabled:opacity-50"
             >
               {loading ? 'Création...' : 'Demander la séance'}
             </button>

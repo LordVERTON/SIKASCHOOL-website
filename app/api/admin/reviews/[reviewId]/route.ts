@@ -29,13 +29,22 @@ export async function PATCH(
 
     if (error) {
       console.error('Erreur modération review admin:', error);
-      return NextResponse.json({ error: 'Impossible de modifier le commentaire' }, { status: 500 });
+      return NextResponse.json(
+        { error: 'Impossible de modifier le commentaire' },
+        { status: 500 }
+      );
     }
 
-    return NextResponse.json({ review, message: isApproved ? 'Commentaire publié' : 'Commentaire masqué' });
+    return NextResponse.json({
+      review,
+      message: isApproved ? 'Commentaire publié' : 'Commentaire masqué',
+    });
   } catch (error) {
     console.error('Erreur API modération review admin:', error);
-    return NextResponse.json({ error: 'Erreur interne du serveur' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Erreur interne du serveur' },
+      { status: 500 }
+    );
   }
 }
 
@@ -57,12 +66,21 @@ export async function DELETE(
 
     if (error) {
       console.error('Erreur suppression review admin:', error);
-      return NextResponse.json({ error: 'Impossible de supprimer le commentaire' }, { status: 500 });
+      return NextResponse.json(
+        { error: 'Impossible de supprimer le commentaire' },
+        { status: 500 }
+      );
     }
 
-    return NextResponse.json({ success: true, message: 'Commentaire supprimé' });
+    return NextResponse.json({
+      success: true,
+      message: 'Commentaire supprimé',
+    });
   } catch (error) {
     console.error('Erreur API suppression review admin:', error);
-    return NextResponse.json({ error: 'Erreur interne du serveur' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Erreur interne du serveur' },
+      { status: 500 }
+    );
   }
 }

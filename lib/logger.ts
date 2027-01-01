@@ -19,7 +19,11 @@ interface LogEntry {
 class Logger {
   private isDevelopment = process.env.NODE_ENV === 'development';
 
-  private formatMessage(level: LogLevel, message: string, context?: Record<string, unknown>): LogEntry {
+  private formatMessage(
+    level: LogLevel,
+    message: string,
+    context?: Record<string, unknown>
+  ): LogEntry {
     return {
       level,
       message,
@@ -28,14 +32,18 @@ class Logger {
     };
   }
 
-  private sanitizeContext(context: Record<string, unknown>): Record<string, unknown> {
+  private sanitizeContext(
+    context: Record<string, unknown>
+  ): Record<string, unknown> {
     const sanitized: Record<string, unknown> = {};
-    
+
     for (const [key, value] of Object.entries(context)) {
       // Remove sensitive data
-      if (key.toLowerCase().includes('password') || 
-          key.toLowerCase().includes('token') ||
-          key.toLowerCase().includes('secret')) {
+      if (
+        key.toLowerCase().includes('password') ||
+        key.toLowerCase().includes('token') ||
+        key.toLowerCase().includes('secret')
+      ) {
         sanitized[key] = '[REDACTED]';
       } else if (typeof value === 'string' && value.length > 1000) {
         sanitized[key] = value.substring(0, 1000) + '...';
@@ -43,13 +51,17 @@ class Logger {
         sanitized[key] = value;
       }
     }
-    
+
     return sanitized;
   }
 
-  private log(level: LogLevel, message: string, context?: Record<string, unknown>): void {
+  private log(
+    level: LogLevel,
+    message: string,
+    context?: Record<string, unknown>
+  ): void {
     const logEntry = this.formatMessage(level, message, context);
-    
+
     if (this.isDevelopment) {
       if (level === LogLevel.ERROR) {
         console.error(logEntry);

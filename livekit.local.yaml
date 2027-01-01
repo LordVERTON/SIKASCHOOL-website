@@ -2,7 +2,7 @@
 # outside this machine.
 port: 7880
 bind_addresses:
-  - "0.0.0.0"
+  - '0.0.0.0'
 development: true
 
 rtc:

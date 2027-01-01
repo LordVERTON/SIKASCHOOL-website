@@ -11,7 +11,9 @@ const normalizeSubjectKey = (value: string) =>
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '');
 
-function mergeSubjects(...groups: Array<Array<string | null | undefined> | undefined>) {
+function mergeSubjects(
+  ...groups: Array<Array<string | null | undefined> | undefined>
+) {
   const subjects = new Map<string, string>();
 
   for (const group of groups) {
@@ -19,7 +21,10 @@ function mergeSubjects(...groups: Array<Array<string | null | undefined> | undef
       const subject = item?.trim();
       if (!subject) continue;
       const key = normalizeSubjectKey(subject);
-      if (['administration', 'support', 'administration et support'].includes(key)) continue;
+      if (
+        ['administration', 'support', 'administration et support'].includes(key)
+      )
+        continue;
       if (!subjects.has(key)) {
         subjects.set(key, subject);
       }
@@ -30,7 +35,8 @@ function mergeSubjects(...groups: Array<Array<string | null | undefined> | undef
 }
 
 export async function GET(request: NextRequest) {
-  const includeCatalog = request.nextUrl.searchParams.get('includeCatalog') === 'true';
+  const includeCatalog =
+    request.nextUrl.searchParams.get('includeCatalog') === 'true';
 
   try {
     // Follow the FK column: its target is users in the legacy schema and

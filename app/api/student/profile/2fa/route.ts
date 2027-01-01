@@ -49,12 +49,23 @@ export async function POST(request: Request) {
       const rawPhone = String(body.phone || '');
       const phone = normalizePhone(rawPhone);
       if (!phone || phone.length < 8) {
-        return NextResponse.json({ error: 'Numéro invalide. Utilisez un format international (+33...)' }, { status: 400 });
+        return NextResponse.json(
+          {
+            error: 'Numéro invalide. Utilisez un format international (+33...)',
+          },
+          { status: 400 }
+        );
       }
       const code = await createSetupCode(user.id, phone);
-      const sms = await sendTwilioSms(phone, `SikaSchool: votre code de vérification pour la double authentification est ${code}. Il expire dans 10 minutes.`);
+      const sms = await sendTwilioSms(
+        phone,
+        `SikaSchool: votre code de vérification pour la double authentification est ${code}. Il expire dans 10 minutes.`
+      );
       if (!sms.ok) {
-        return NextResponse.json({ error: sms.error || 'Erreur envoi SMS' }, { status: 502 });
+        return NextResponse.json(
+          { error: sms.error || 'Erreur envoi SMS' },
+          { status: 502 }
+        );
       }
       return NextResponse.json({ success: true, message: 'Code SMS envoyé' });
     }
@@ -68,19 +79,27 @@ export async function POST(request: Request) {
       }
       const valid = await verifySetupCode(user.id, phone, code);
       if (!valid) {
-        return NextResponse.json({ error: 'Code invalide ou expiré' }, { status: 400 });
+        return NextResponse.json(
+          { error: 'Code invalide ou expiré' },
+          { status: 400 }
+        );
       }
 
       await saveSms2faPhone(user.id, phone);
       await setSms2faEnabled(user.id, true);
       await clearSetupCode(user.id);
-      return NextResponse.json({ success: true, message: 'Double authentification SMS activée' });
+      return NextResponse.json({
+        success: true,
+        message: 'Double authentification SMS activée',
+      });
     }
 
     return NextResponse.json({ error: 'Action invalide' }, { status: 400 });
   } catch (error) {
     console.error('Erreur API 2FA student:', error);
-    return NextResponse.json({ error: 'Erreur interne du serveur' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Erreur interne du serveur' },
+      { status: 500 }
+    );
   }
 }
-

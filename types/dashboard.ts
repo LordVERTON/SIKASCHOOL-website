@@ -72,6 +72,10 @@ export interface StudentProfileRow {
   last_name: string;
   email: string;
   avatar_url: string | null;
-  students?: Array<{ grade_level?: string; academic_goals?: string; created_at?: string }> | null;
+  students?: Array<{
+    grade_level?: string;
+    academic_goals?: string;
+    created_at?: string;
+  }> | null;
   created_at?: string;
 }

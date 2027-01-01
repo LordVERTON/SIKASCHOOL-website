@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
@@ -38,7 +38,9 @@ export default function TutorsPage() {
   const [showAlert, setShowAlert] = useState(false);
   const [alertTitle, setAlertTitle] = useState('');
   const [alertMessage, setAlertMessage] = useState('');
-  const [alertType, setAlertType] = useState<'success' | 'error' | 'warning' | 'info'>('success');
+  const [alertType, setAlertType] = useState<
+    'success' | 'error' | 'warning' | 'info'
+  >('success');
   const [reviewTutor, setReviewTutor] = useState<Tutor | null>(null);
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewContent, setReviewContent] = useState('');
@@ -56,7 +58,10 @@ export default function TutorsPage() {
         setReviews(data.reviews || []);
       }
     } catch (error) {
-      console.warn('Erreur réseau lors de la récupération des commentaires:', error);
+      console.warn(
+        'Erreur réseau lors de la récupération des commentaires:',
+        error
+      );
     }
   };
 
@@ -64,9 +69,9 @@ export default function TutorsPage() {
     const fetchTutors = async () => {
       try {
         const response = await fetch('/api/student/assigned-tutors', {
-          credentials: 'include'
+          credentials: 'include',
         });
-        
+
         if (response.ok) {
           const data = await response.json();
           const tutorsData: Tutor[] = (data.tutors || []).map((tutor: any) => ({
@@ -79,19 +84,28 @@ export default function TutorsPage() {
             pricePerHour: Number(tutor.pricePerHour) || 0,
             bio: tutor.bio || 'Aucune biographie disponible',
             experience: Number(tutor.experienceYears ?? tutor.experience) || 0,
-            availability: Array.isArray(tutor.availability) && tutor.availability.length > 0 ? tutor.availability : ['Disponible sur demande'],
-            isAvailable: typeof tutor.isAvailable === 'boolean' ? tutor.isAvailable : true,
-            totalSessions: Number(tutor.totalSessions) || 0
+            availability:
+              Array.isArray(tutor.availability) && tutor.availability.length > 0
+                ? tutor.availability
+                : ['Disponible sur demande'],
+            isAvailable:
+              typeof tutor.isAvailable === 'boolean' ? tutor.isAvailable : true,
+            totalSessions: Number(tutor.totalSessions) || 0,
           }));
-          
+
           setTutors(tutorsData);
         } else {
           // Si l'API retourne une erreur, afficher un message informatif
-          console.warn('API assigned-tutors non disponible, utilisation des tuteurs de démonstration');
+          console.warn(
+            'API assigned-tutors non disponible, utilisation des tuteurs de démonstration'
+          );
           setTutors([]);
         }
       } catch (error) {
-        console.warn('Erreur réseau lors de la récupération des tuteurs attribués:', error);
+        console.warn(
+          'Erreur réseau lors de la récupération des tuteurs attribués:',
+          error
+        );
         setTutors([]);
       } finally {
         setLoading(false);
@@ -135,7 +149,9 @@ export default function TutorsPage() {
       setReviewRating(5);
       await fetchReviews();
       setAlertTitle('Commentaire envoyé');
-      setAlertMessage(data?.message || 'Votre commentaire sera publié après validation.');
+      setAlertMessage(
+        data?.message || 'Votre commentaire sera publié après validation.'
+      );
       setAlertType('success');
       setShowAlert(true);
     } catch {
@@ -152,15 +168,20 @@ export default function TutorsPage() {
     }
 
     try {
-      const response = await fetch(`/api/student/reviews?reviewId=${encodeURIComponent(reviewId)}`, {
-        method: 'DELETE',
-        credentials: 'include',
-      });
+      const response = await fetch(
+        `/api/student/reviews?reviewId=${encodeURIComponent(reviewId)}`,
+        {
+          method: 'DELETE',
+          credentials: 'include',
+        }
+      );
       const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
         setAlertTitle('Suppression impossible');
-        setAlertMessage(data?.error || 'Impossible de supprimer ce commentaire.');
+        setAlertMessage(
+          data?.error || 'Impossible de supprimer ce commentaire.'
+        );
         setAlertType('error');
         setShowAlert(true);
         return;
@@ -181,14 +202,14 @@ export default function TutorsPage() {
 
   if (loading) {
     return (
-      <main className="pb-20 pt-15 lg:pb-25 xl:pb-30">
-        <div className="mx-auto max-w-c-1315 px-4 md:px-8 xl:px-0">
+      <main className="pt-15 pb-20 lg:pb-25 xl:pb-30">
+        <div className="max-w-c-1315 mx-auto px-4 md:px-8 xl:px-0">
           <div className="animate-pulse">
-            <div className="h-8 bg-gray-200 rounded w-1/3 mb-4"></div>
-            <div className="h-4 bg-gray-200 rounded w-1/2 mb-8"></div>
+            <div className="mb-4 h-8 w-1/3 rounded bg-gray-200"></div>
+            <div className="mb-8 h-4 w-1/2 rounded bg-gray-200"></div>
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {[...Array(6)].map((_, i) => (
-                <div key={i} className="h-96 bg-gray-200 rounded-lg"></div>
+                <div key={i} className="h-96 rounded-lg bg-gray-200"></div>
               ))}
             </div>
           </div>
@@ -198,31 +219,32 @@ export default function TutorsPage() {
   }
 
   return (
-    <main className="pb-20 pt-15 lg:pb-25 xl:pb-30">
-      <div className="mx-auto max-w-c-1315 px-4 md:px-8 xl:px-0">
+    <main className="pt-15 pb-20 lg:pb-25 xl:pb-30">
+      <div className="max-w-c-1315 mx-auto px-4 md:px-8 xl:px-0">
         <div className="animate_top">
-          <h1 className="text-3xl font-bold text-black dark:text-white xl:text-sectiontitle3">
+          <h1 className="xl:text-sectiontitle3 text-3xl font-bold text-black dark:text-white">
             Mes tuteurs attribués
           </h1>
-          <p className="mt-4 text-para2 text-waterloo dark:text-manatee">
-            Voici les tuteurs qui vous ont été attribués par l'administration. Contactez-les pour planifier vos séances.
+          <p className="text-para2 text-waterloo dark:text-manatee mt-4">
+            Voici les tuteurs qui vous ont été attribués par l'administration.
+            Contactez-les pour planifier vos séances.
           </p>
         </div>
 
         {/* Liste des tuteurs */}
         <div className="mt-10 grid gap-7.5 md:grid-cols-2 lg:grid-cols-3">
-          {tutors.map((tutor) => (
+          {tutors.map(tutor => (
             <div
               key={tutor.id}
-              className="animate_top rounded-lg border border-stroke bg-white p-7.5 shadow-solid-10 dark:border-strokedark dark:bg-blacksection"
+              className="animate_top border-stroke shadow-solid-10 dark:border-strokedark dark:bg-blacksection rounded-lg border bg-white p-7.5"
             >
-              <div className="text-center mb-6">
+              <div className="mb-6 text-center">
                 <Image
                   src={tutor.avatar}
                   alt={tutor.name}
                   width={80}
                   height={80}
-                  className="w-20 h-20 rounded-full object-cover mx-auto mb-4"
+                  className="mx-auto mb-4 h-20 w-20 rounded-full object-cover"
                 />
                 <h3 className="mb-2 flex items-center justify-center gap-2 text-xl font-semibold text-black dark:text-white">
                   {tutor.name}
@@ -237,20 +259,20 @@ export default function TutorsPage() {
               </div>
 
               <div className="mb-6">
-                <p className="text-sm text-waterloo dark:text-manatee line-clamp-3">
+                <p className="text-waterloo dark:text-manatee line-clamp-3 text-sm">
                   {tutor.bio}
                 </p>
               </div>
 
               <div className="mb-6">
-                <h4 className="text-sm font-medium text-black dark:text-white mb-2">
+                <h4 className="mb-2 text-sm font-medium text-black dark:text-white">
                   Matières enseignées:
                 </h4>
                 <div className="flex flex-wrap gap-2">
-                  {(tutor.subjects || []).map((subject) => (
+                  {(tutor.subjects || []).map(subject => (
                     <span
                       key={subject}
-                      className="px-3 py-1 bg-primary/10 text-primary text-sm rounded-full"
+                      className="bg-primary/10 text-primary rounded-full px-3 py-1 text-sm"
                     >
                       {subject}
                     </span>
@@ -263,10 +285,10 @@ export default function TutorsPage() {
                   type="button"
                   disabled={!tutor.isAvailable}
                   onClick={() => setBookingTutorId(tutor.id)}
-                  className={`w-full py-2 px-4 rounded-lg text-center transition ${
+                  className={`w-full rounded-lg px-4 py-2 text-center transition ${
                     tutor.isAvailable
                       ? 'bg-primary text-white hover:opacity-90'
-                      : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                      : 'cursor-not-allowed bg-gray-300 text-gray-500'
                   }`}
                 >
                   {tutor.isAvailable ? 'Réserver' : 'Indisponible'}
@@ -279,7 +301,7 @@ export default function TutorsPage() {
                     setReviewContent('');
                     setReviewRating(5);
                   }}
-                  className="w-full rounded-lg border border-stroke px-4 py-2 text-center text-sm font-medium text-primary transition hover:bg-primary/5 dark:border-strokedark"
+                  className="border-stroke text-primary hover:bg-primary/5 dark:border-strokedark w-full rounded-lg border px-4 py-2 text-center text-sm font-medium transition"
                 >
                   Laisser un commentaire
                 </button>
@@ -289,37 +311,39 @@ export default function TutorsPage() {
         </div>
 
         {tutors.length === 0 && (
-          <div className="mt-10 animate_top rounded-lg border border-stroke bg-white p-7.5 shadow-solid-10 dark:border-strokedark dark:bg-blacksection text-center">
+          <div className="animate_top border-stroke shadow-solid-10 dark:border-strokedark dark:bg-blacksection mt-10 rounded-lg border bg-white p-7.5 text-center">
             <div className="py-12">
-              <div className="text-6xl mb-4">👨‍🏫</div>
-              <h3 className="text-xl font-semibold text-black dark:text-white mb-2">
+              <div className="mb-4 text-6xl">👨‍🏫</div>
+              <h3 className="mb-2 text-xl font-semibold text-black dark:text-white">
                 Aucun tuteur attribué
               </h3>
               <p className="text-waterloo dark:text-manatee mb-6">
-                Aucun tuteur ne vous a encore été attribué. Contactez l&apos;administration pour obtenir des tuteurs.
+                Aucun tuteur ne vous a encore été attribué. Contactez
+                l&apos;administration pour obtenir des tuteurs.
               </p>
             </div>
           </div>
         )}
 
         {reviews.length > 0 && (
-          <section className="mt-12 animate_top">
+          <section className="animate_top mt-12">
             <h2 className="text-2xl font-semibold text-black dark:text-white">
               Mes commentaires
             </h2>
             <div className="mt-5 grid gap-4 md:grid-cols-2">
-              {reviews.map((review) => (
+              {reviews.map(review => (
                 <article
                   key={review.id}
-                  className="rounded-lg border border-stroke bg-white p-5 shadow-solid-10 dark:border-strokedark dark:bg-blacksection"
+                  className="border-stroke shadow-solid-10 dark:border-strokedark dark:bg-blacksection rounded-lg border bg-white p-5"
                 >
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <p className="font-medium text-black dark:text-white">
                         {review.tutorName}
                       </p>
-                      <p className="text-sm text-waterloo dark:text-manatee">
-                        {new Date(review.createdAt).toLocaleDateString('fr-FR')} · {review.rating}/5
+                      <p className="text-waterloo dark:text-manatee text-sm">
+                        {new Date(review.createdAt).toLocaleDateString('fr-FR')}{' '}
+                        · {review.rating}/5
                       </p>
                     </div>
                     <span
@@ -332,7 +356,7 @@ export default function TutorsPage() {
                       {review.isApproved ? 'Publié' : 'En attente'}
                     </span>
                   </div>
-                  <p className="text-sm text-waterloo dark:text-manatee">
+                  <p className="text-waterloo dark:text-manatee text-sm">
                     {review.content}
                   </p>
                   <button
@@ -347,7 +371,6 @@ export default function TutorsPage() {
             </div>
           </section>
         )}
-
       </div>
 
       {bookingTutorId && (
@@ -358,7 +381,9 @@ export default function TutorsPage() {
           onSuccess={() => {
             setBookingTutorId(null);
             setAlertTitle('Séance demandée');
-            setAlertMessage('Votre demande de séance a bien été envoyée au tuteur.');
+            setAlertMessage(
+              'Votre demande de séance a bien été envoyée au tuteur.'
+            );
             setAlertType('success');
             setShowAlert(true);
           }}
@@ -367,12 +392,12 @@ export default function TutorsPage() {
 
       {reviewTutor && (
         <div className="fixed inset-0 z-999 flex items-center justify-center bg-black/50 px-4">
-          <div className="w-full max-w-lg rounded-lg bg-white p-6 shadow-solid-10 dark:bg-blacksection">
+          <div className="shadow-solid-10 dark:bg-blacksection w-full max-w-lg rounded-lg bg-white p-6">
             <div className="mb-5">
               <h2 className="text-xl font-semibold text-black dark:text-white">
                 Laisser un commentaire
               </h2>
-              <p className="mt-1 text-sm text-waterloo dark:text-manatee">
+              <p className="text-waterloo dark:text-manatee mt-1 text-sm">
                 Votre avis sur l'accompagnement avec {reviewTutor.name}.
               </p>
             </div>
@@ -381,7 +406,7 @@ export default function TutorsPage() {
               Note
             </label>
             <div className="mb-5 flex gap-2">
-              {[1, 2, 3, 4, 5].map((rating) => (
+              {[1, 2, 3, 4, 5].map(rating => (
                 <button
                   key={rating}
                   type="button"
@@ -402,14 +427,16 @@ export default function TutorsPage() {
             </label>
             <textarea
               value={reviewContent}
-              onChange={(event) => setReviewContent(event.target.value)}
+              onChange={event => setReviewContent(event.target.value)}
               rows={5}
               placeholder="Partagez votre expérience avec SikaSchool..."
-              className="w-full resize-none rounded-lg border border-stroke p-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary dark:border-strokedark dark:bg-blacksection"
+              className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full resize-none rounded-lg border p-3 text-sm focus:ring-2 focus:outline-none"
             />
 
             {reviewError && (
-              <p className="mt-3 text-sm text-red-600 dark:text-red-400">{reviewError}</p>
+              <p className="mt-3 text-sm text-red-600 dark:text-red-400">
+                {reviewError}
+              </p>
             )}
 
             <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
@@ -417,7 +444,7 @@ export default function TutorsPage() {
                 type="button"
                 onClick={() => setReviewTutor(null)}
                 disabled={reviewLoading}
-                className="rounded-lg border border-stroke px-5 py-2 text-sm font-medium text-waterloo transition hover:bg-gray-50 disabled:opacity-60 dark:border-strokedark dark:hover:bg-black/30"
+                className="border-stroke text-waterloo dark:border-strokedark rounded-lg border px-5 py-2 text-sm font-medium transition hover:bg-gray-50 disabled:opacity-60 dark:hover:bg-black/30"
               >
                 Annuler
               </button>
@@ -425,7 +452,7 @@ export default function TutorsPage() {
                 type="button"
                 onClick={handleReviewSubmit}
                 disabled={reviewLoading}
-                className="rounded-lg bg-primary px-5 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
+                className="bg-primary rounded-lg px-5 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
               >
                 {reviewLoading ? 'Envoi...' : 'Envoyer'}
               </button>

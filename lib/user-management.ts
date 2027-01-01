@@ -31,7 +31,8 @@ export async function createApplicationUser(input: {
     user_metadata: { first_name: firstName, last_name: lastName },
     app_metadata: { role: input.role },
   });
-  if (error || !data.user) throw error || new Error('Auth user creation failed');
+  if (error || !data.user)
+    throw error || new Error('Auth user creation failed');
 
   const { data: profile, error: profileError } = await supabaseAdmin
     .from('profiles')
@@ -54,17 +55,19 @@ export async function createApplicationUser(input: {
   }
 
   if (input.role === 'STUDENT') {
-    const { error: studentError } = await supabaseAdmin.from('students').insert({
-      user_id: data.user.id,
-      email,
-      phone: phone || null,
-      first_name: firstName,
-      last_name: lastName,
-      grade_level: 'Non spécifié',
-      academic_goals: 'Non spécifié',
-      is_active: true,
-      email_verified: true,
-    });
+    const { error: studentError } = await supabaseAdmin
+      .from('students')
+      .insert({
+        user_id: data.user.id,
+        email,
+        phone: phone || null,
+        first_name: firstName,
+        last_name: lastName,
+        grade_level: 'Non spécifié',
+        academic_goals: 'Non spécifié',
+        is_active: true,
+        email_verified: true,
+      });
     if (studentError) {
       await supabaseAdmin.auth.admin.deleteUser(data.user.id);
       throw studentError;
@@ -86,25 +89,48 @@ export async function createApplicationUser(input: {
   return profile as ApplicationUser;
 }
 
-export async function verifyUserPassword(email: string, password: string): Promise<boolean> {
+export async function verifyUserPassword(
+  email: string,
+  password: string
+): Promise<boolean> {
   const authClient = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } },
+    {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false,
+      },
+    }
   );
-  const { error } = await authClient.auth.signInWithPassword({ email, password });
+  const { error } = await authClient.auth.signInWithPassword({
+    email,
+    password,
+  });
   return !error;
 }
 
-export async function updateUserPassword(userId: string, password: string): Promise<void> {
-  const { error } = await supabaseAdmin.auth.admin.updateUserById(userId, { password });
+export async function updateUserPassword(
+  userId: string,
+  password: string
+): Promise<void> {
+  const { error } = await supabaseAdmin.auth.admin.updateUserById(userId, {
+    password,
+  });
   if (error) throw error;
 }
 
-export async function setUserActive(userId: string, active: boolean): Promise<void> {
-  const { error: authError } = await supabaseAdmin.auth.admin.updateUserById(userId, {
-    ban_duration: active ? 'none' : '876000h',
-  });
+export async function setUserActive(
+  userId: string,
+  active: boolean
+): Promise<void> {
+  const { error: authError } = await supabaseAdmin.auth.admin.updateUserById(
+    userId,
+    {
+      ban_duration: active ? 'none' : '876000h',
+    }
+  );
   if (authError) throw authError;
 
   const { error: profileError } = await supabaseAdmin

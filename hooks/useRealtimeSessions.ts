@@ -1,10 +1,13 @@
-"use client";
+'use client';
 
-import { useCallback, useEffect, useRef } from "react";
-import { SESSION_UPDATE_EVENT, SESSION_UPDATE_CHANNEL } from '@/lib/session-events';
-import { mercureUserTopic, useMercure } from "@/hooks/useMercure";
+import { useCallback, useEffect, useRef } from 'react';
+import {
+  SESSION_UPDATE_EVENT,
+  SESSION_UPDATE_CHANNEL,
+} from '@/lib/session-events';
+import { mercureUserTopic, useMercure } from '@/hooks/useMercure';
 
-type Role = "student" | "tutor";
+type Role = 'student' | 'tutor';
 
 type UseRealtimeSessionsParams = {
   userId?: string;
@@ -49,12 +52,17 @@ export function useRealtimeSessions({
 
   useEffect(() => {
     if (!enabled || !userId) return;
-    const refresh = () => { if (document.visibilityState !== 'hidden') onChangeRef.current(); };
+    const refresh = () => {
+      if (document.visibilityState !== 'hidden') onChangeRef.current();
+    };
     window.addEventListener(SESSION_UPDATE_EVENT, refresh);
     window.addEventListener('focus', refresh);
     document.addEventListener('visibilitychange', refresh);
     const interval = window.setInterval(refresh, 30_000);
-    const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(SESSION_UPDATE_CHANNEL) : null;
+    const channel =
+      typeof BroadcastChannel !== 'undefined'
+        ? new BroadcastChannel(SESSION_UPDATE_CHANNEL)
+        : null;
     if (channel) channel.onmessage = refresh;
     return () => {
       window.removeEventListener(SESSION_UPDATE_EVENT, refresh);
@@ -68,10 +76,10 @@ export function useRealtimeSessions({
   useMercure({
     enabled: enabled && !!userId,
     topics: [userId ? mercureUserTopic(userId) : null],
-    onMessage: (event) => {
+    onMessage: event => {
       try {
         const payload = JSON.parse(event.data) as { type?: string };
-        if (payload.type === "session" || payload.type === "notification") {
+        if (payload.type === 'session' || payload.type === 'notification') {
           scheduleChange();
         }
       } catch {

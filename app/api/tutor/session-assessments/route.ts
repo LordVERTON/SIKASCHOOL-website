@@ -14,7 +14,7 @@ const AssessmentSchema = z.object({
   comprehension: z.number().int().min(1).max(5),
   time_management: z.number().int().min(1).max(5),
   collaboration: z.number().int().min(1).max(5),
-  notes: z.string().max(2000).optional()
+  notes: z.string().max(2000).optional(),
 });
 
 export async function POST(request: NextRequest) {
@@ -31,9 +31,17 @@ export async function POST(request: NextRequest) {
     }
 
     const {
-      sessionId, studentId,
-      concentration, participation, preparation, improvement,
-      retention, comprehension, time_management, collaboration, notes
+      sessionId,
+      studentId,
+      concentration,
+      participation,
+      preparation,
+      improvement,
+      retention,
+      comprehension,
+      time_management,
+      collaboration,
+      notes,
     } = parsed.data;
 
     // Verify session ownership
@@ -47,45 +55,60 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Session not found' }, { status: 404 });
     }
     const sessionData = session as any;
-    if (sessionData.tutor_id !== user.id || sessionData.student_id !== studentId) {
+    if (
+      sessionData.tutor_id !== user.id ||
+      sessionData.student_id !== studentId
+    ) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
     // Upsert assessment
     const { data: upserted, error: upsertError } = await supabaseAdmin
       .from('session_assessments')
-      .upsert({
-        session_id: sessionId,
-        student_id: studentId,
-        tutor_id: user.id,
-        concentration,
-        participation,
-        preparation,
-        improvement,
-        retention,
-        comprehension,
-        time_management,
-        collaboration,
-        notes: notes || null
-      } as any, { onConflict: 'session_id' })
+      .upsert(
+        {
+          session_id: sessionId,
+          student_id: studentId,
+          tutor_id: user.id,
+          concentration,
+          participation,
+          preparation,
+          improvement,
+          retention,
+          comprehension,
+          time_management,
+          collaboration,
+          notes: notes || null,
+        } as any,
+        { onConflict: 'session_id' }
+      )
       .select()
       .single();
 
     if (upsertError) {
       console.error('Failed to upsert assessment', upsertError);
-      return NextResponse.json({ error: 'Failed to save assessment' }, { status: 500 });
+      return NextResponse.json(
+        { error: 'Failed to save assessment' },
+        { status: 500 }
+      );
     }
 
     // Optionally mark session as completed if not already
     await (supabaseAdmin as any)
       .from('sessions')
-      .update({ status: 'COMPLETED', ended_at: new Date().toISOString() } as any)
+      .update({
+        status: 'COMPLETED',
+        ended_at: new Date().toISOString(),
+      } as any)
       .eq('id', sessionId)
       .eq('status', 'IN_PROGRESS');
 
     return NextResponse.json({ assessment: upserted });
   } catch {
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    );
   }
 }
 
@@ -99,7 +122,10 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const studentId = searchParams.get('studentId');
     if (!studentId) {
-      return NextResponse.json({ error: 'studentId is required' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'studentId is required' },
+        { status: 400 }
+      );
     }
 
     // Ensure tutor has sessions with this student for access
@@ -110,7 +136,10 @@ export async function GET(request: NextRequest) {
       .eq('student_id', studentId);
 
     if (sessErr) {
-      return NextResponse.json({ error: 'Failed to verify access' }, { status: 500 });
+      return NextResponse.json(
+        { error: 'Failed to verify access' },
+        { status: 500 }
+      );
     }
 
     // Fetch assessments for this student authored by this tutor
@@ -122,12 +151,17 @@ export async function GET(request: NextRequest) {
       .order('created_at', { ascending: false });
 
     if (error) {
-      return NextResponse.json({ error: 'Failed to fetch assessments' }, { status: 500 });
+      return NextResponse.json(
+        { error: 'Failed to fetch assessments' },
+        { status: 500 }
+      );
     }
 
     return NextResponse.json({ assessments: assessments || [] });
   } catch {
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    );
   }
 }
-

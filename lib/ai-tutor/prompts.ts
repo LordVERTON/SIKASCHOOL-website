@@ -74,12 +74,7 @@ export function buildSystemPrompt(opts?: {
     ? `\n\nContexte de l'élève :\n- ${meta.join('\n- ')}`
     : '';
 
-  return [
-    SIKA_AI_IDENTITY,
-    SIKA_AI_PEDAGOGY,
-    SIKA_AI_TOOL_GUIDE,
-    metaBlock,
-  ]
+  return [SIKA_AI_IDENTITY, SIKA_AI_PEDAGOGY, SIKA_AI_TOOL_GUIDE, metaBlock]
     .filter(Boolean)
     .join('\n\n');
 }

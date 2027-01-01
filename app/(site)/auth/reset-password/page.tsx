@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
-import { Suspense } from "react";
-import ResetPasswordClient from "@/components/Auth/ResetPasswordClient";
+import type { Metadata } from 'next';
+import { Suspense } from 'react';
+import ResetPasswordClient from '@/components/Auth/ResetPasswordClient';
 
 export const metadata: Metadata = {
-  title: "Réinitialiser le mot de passe - SikaSchool",
-  description: "Choisissez un nouveau mot de passe pour votre compte SikaSchool.",
+  title: 'Réinitialiser le mot de passe - SikaSchool',
+  description:
+    'Choisissez un nouveau mot de passe pour votre compte SikaSchool.',
 };
 
 export default function ResetPasswordPage() {

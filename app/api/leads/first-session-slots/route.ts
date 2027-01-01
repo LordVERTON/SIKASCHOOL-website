@@ -47,7 +47,10 @@ const addMinutes = (date: Date, minutes: number) =>
 
 const overlaps = (slotStart: Date, slotEnd: Date, session: any) => {
   const sessionStart = new Date(session.started_at);
-  const sessionEnd = addMinutes(sessionStart, Number(session.duration_minutes || SLOT_DURATION_MINUTES));
+  const sessionEnd = addMinutes(
+    sessionStart,
+    Number(session.duration_minutes || SLOT_DURATION_MINUTES)
+  );
   return slotStart < sessionEnd && slotEnd > sessionStart;
 };
 
@@ -61,9 +64,10 @@ async function loadEligibleTutors(subject: string) {
 
   if (error) throw error;
 
-  return ((data || []) as SlotTutor[]).filter((tutor) =>
-    Array.isArray(tutor.subjects) &&
-    tutor.subjects.some((item) => normalizeSubject(item) === normalizedSubject)
+  return ((data || []) as SlotTutor[]).filter(
+    tutor =>
+      Array.isArray(tutor.subjects) &&
+      tutor.subjects.some(item => normalizeSubject(item) === normalizedSubject)
   );
 }
 
@@ -96,7 +100,10 @@ export async function GET(request: NextRequest) {
     const tutors = await loadEligibleTutors(parsed.data.subject);
     const tutorOptions = tutors.map(tutor => ({
       id: tutor.user_id,
-      name: [tutor.users?.first_name, tutor.users?.last_name].filter(Boolean).join(' ') || 'Tuteur SikaSchool',
+      name:
+        [tutor.users?.first_name, tutor.users?.last_name]
+          .filter(Boolean)
+          .join(' ') || 'Tuteur SikaSchool',
     }));
     const slotTutors = parsed.data.tutorId
       ? tutors.filter(tutor => tutor.user_id === parsed.data.tutorId)
@@ -107,7 +114,11 @@ export async function GET(request: NextRequest) {
     to.setDate(to.getDate() + MAX_DAYS);
     to.setHours(DAY_END_HOUR, 0, 0, 0);
 
-    const busySessions = await loadBusySessions(slotTutors.map((tutor) => tutor.user_id), from, to);
+    const busySessions = await loadBusySessions(
+      slotTutors.map(tutor => tutor.user_id),
+      from,
+      to
+    );
     const slots: any[] = [];
 
     for (let dayOffset = 0; dayOffset < MAX_DAYS; dayOffset += 1) {
@@ -124,9 +135,13 @@ export async function GET(request: NextRequest) {
 
         if (slotStart <= from) continue;
 
-        const availableTutors = slotTutors.filter((tutor) => {
-          const tutorBusySessions = busySessions.filter((session: any) => session.tutor_id === tutor.user_id);
-          return !tutorBusySessions.some((session: any) => overlaps(slotStart, slotEnd, session));
+        const availableTutors = slotTutors.filter(tutor => {
+          const tutorBusySessions = busySessions.filter(
+            (session: any) => session.tutor_id === tutor.user_id
+          );
+          return !tutorBusySessions.some((session: any) =>
+            overlaps(slotStart, slotEnd, session)
+          );
         });
 
         for (const availableTutor of availableTutors) {
@@ -152,7 +167,10 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ slots, tutors: tutorOptions });
   } catch (error) {
     console.error('[first-session-slots] GET error:', error);
-    return NextResponse.json({ error: 'Erreur chargement créneaux' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Erreur chargement créneaux' },
+      { status: 500 }
+    );
   }
 }
 
@@ -170,19 +188,33 @@ export async function POST(request: NextRequest) {
     const slotStart = new Date(startedAt);
     const slotEnd = addMinutes(slotStart, SLOT_DURATION_MINUTES);
 
-    if (Number.isNaN(slotStart.getTime()) || slotStart <= addMinutes(new Date(), 60)) {
-      return NextResponse.json({ error: 'Créneau invalide ou trop proche' }, { status: 400 });
+    if (
+      Number.isNaN(slotStart.getTime()) ||
+      slotStart <= addMinutes(new Date(), 60)
+    ) {
+      return NextResponse.json(
+        { error: 'Créneau invalide ou trop proche' },
+        { status: 400 }
+      );
     }
 
     const tutors = await loadEligibleTutors(subject);
-    const selectedTutor = tutors.find((tutor) => tutor.user_id === tutorId);
+    const selectedTutor = tutors.find(tutor => tutor.user_id === tutorId);
     if (!selectedTutor) {
-      return NextResponse.json({ error: 'Aucun tuteur disponible pour cette matière' }, { status: 404 });
+      return NextResponse.json(
+        { error: 'Aucun tuteur disponible pour cette matière' },
+        { status: 404 }
+      );
     }
 
     const busySessions = await loadBusySessions([tutorId], slotStart, slotEnd);
-    if (busySessions.some((session: any) => overlaps(slotStart, slotEnd, session))) {
-      return NextResponse.json({ error: 'Ce créneau vient d’être réservé' }, { status: 409 });
+    if (
+      busySessions.some((session: any) => overlaps(slotStart, slotEnd, session))
+    ) {
+      return NextResponse.json(
+        { error: 'Ce créneau vient d’être réservé' },
+        { status: 409 }
+      );
     }
 
     const { data: student, error: studentError } = await (supabaseAdmin as any)
@@ -193,23 +225,24 @@ export async function POST(request: NextRequest) {
       .single();
 
     if (studentError || !student) {
-      return NextResponse.json({ error: 'Compte élève introuvable' }, { status: 404 });
+      return NextResponse.json(
+        { error: 'Compte élève introuvable' },
+        { status: 404 }
+      );
     }
 
-    await (supabaseAdmin as any)
-      .from('tutor_student_assignments')
-      .upsert(
-        {
-          tutor_id: tutorId,
-          student_id: student.id,
-          is_active: true,
-          notes: isBackToSchoolOffer
-            ? `Assignation automatique — offre de rentrée −15 % (${subject})`
-            : `Assignation automatique après choix de première séance gratuite (${subject})`,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: 'tutor_id,student_id' }
-      );
+    await (supabaseAdmin as any).from('tutor_student_assignments').upsert(
+      {
+        tutor_id: tutorId,
+        student_id: student.id,
+        is_active: true,
+        notes: isBackToSchoolOffer
+          ? `Assignation automatique — offre de rentrée −15 % (${subject})`
+          : `Assignation automatique après choix de première séance gratuite (${subject})`,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'tutor_id,student_id' }
+    );
 
     const { data: session, error: sessionError } = await (supabaseAdmin as any)
       .from('sessions')
@@ -229,16 +262,29 @@ export async function POST(request: NextRequest) {
       .single();
 
     if (sessionError || !session) {
-      console.error('[first-session-slots] session insert error:', sessionError);
-      return NextResponse.json({ error: 'Impossible de réserver ce créneau' }, { status: 500 });
+      console.error(
+        '[first-session-slots] session insert error:',
+        sessionError
+      );
+      return NextResponse.json(
+        { error: 'Impossible de réserver ce créneau' },
+        { status: 500 }
+      );
     }
 
-    const { error: participantSyncError } = await syncSessionParticipants(session.id, [student.id]);
+    const { error: participantSyncError } = await syncSessionParticipants(
+      session.id,
+      [student.id]
+    );
     if (participantSyncError) {
-      console.error('[first-session-slots] participant sync error:', participantSyncError);
+      console.error(
+        '[first-session-slots] participant sync error:',
+        participantSyncError
+      );
     }
 
-    const studentName = student.first_name || student.last_name || student.email;
+    const studentName =
+      student.first_name || student.last_name || student.email;
     const tutorName =
       selectedTutor.users?.first_name ||
       selectedTutor.users?.last_name ||
@@ -248,7 +294,9 @@ export async function POST(request: NextRequest) {
       {
         user_id: tutorId,
         type: 'BOOKING',
-        title: isBackToSchoolOffer ? 'Demande offre de rentrée −15 %' : 'Première séance gratuite demandée',
+        title: isBackToSchoolOffer
+          ? 'Demande offre de rentrée −15 %'
+          : 'Première séance gratuite demandée',
         message: isBackToSchoolOffer
           ? `${studentName} souhaite profiter de l’offre de rentrée à −15 % en ${subject}, avec un premier créneau le ${slotStart.toLocaleDateString('fr-FR')} à ${slotStart.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}.`
           : `${studentName} a choisi une première séance gratuite de ${subject} le ${slotStart.toLocaleDateString('fr-FR')} à ${slotStart.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}.`,
@@ -300,6 +348,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: true, sessionId: session.id });
   } catch (error) {
     console.error('[first-session-slots] POST error:', error);
-    return NextResponse.json({ error: 'Erreur réservation créneau' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Erreur réservation créneau' },
+      { status: 500 }
+    );
   }
 }

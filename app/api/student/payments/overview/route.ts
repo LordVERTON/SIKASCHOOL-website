@@ -12,7 +12,10 @@
 import { NextResponse } from 'next/server';
 import { getUserSession } from '@/lib/auth';
 import { supabaseAdmin } from '@/lib/supabase';
-import { canAccessStudentFeatures, getEffectiveStudentAccess } from '@/lib/student-access';
+import {
+  canAccessStudentFeatures,
+  getEffectiveStudentAccess,
+} from '@/lib/student-access';
 
 export async function GET() {
   try {
@@ -23,7 +26,10 @@ export async function GET() {
 
     const access = await getEffectiveStudentAccess(user);
     if (!access) {
-      return NextResponse.json({ error: 'Aucun élève lié à ce compte parent' }, { status: 404 });
+      return NextResponse.json(
+        { error: 'Aucun élève lié à ce compte parent' },
+        { status: 404 }
+      );
     }
     const studentId = access.effectiveStudentId;
 

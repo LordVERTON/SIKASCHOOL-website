@@ -1,7 +1,9 @@
-import { homepageTestimonials } from "@/lib/homepage-testimonials";
-import { Testimonial } from "@/types/testimonial";
+import { homepageTestimonials } from '@/lib/homepage-testimonials';
+import { Testimonial } from '@/types/testimonial';
 
-const toTestimonial = (testimonial: (typeof homepageTestimonials)[number]): Testimonial => ({
+const toTestimonial = (
+  testimonial: (typeof homepageTestimonials)[number]
+): Testimonial => ({
   id: testimonial.id,
   name: testimonial.name,
   designation: testimonial.role,
@@ -13,4 +15,5 @@ export const getTestimonialData = (_t: any): Testimonial[] =>
   homepageTestimonials.map(toTestimonial);
 
 // Keep the original export for backward compatibility.
-export const testimonialData: Testimonial[] = homepageTestimonials.map(toTestimonial);
+export const testimonialData: Testimonial[] =
+  homepageTestimonials.map(toTestimonial);

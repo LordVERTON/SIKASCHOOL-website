@@ -1,4 +1,4 @@
-"use client";
+'use client';
 import { useId } from 'react';
 import Dialog from '@/components/Common/Dialog';
 import Button from '@/components/Common/Button';
@@ -22,7 +22,7 @@ export default function ConfirmationModal({
   message,
   confirmText = 'Confirmer',
   cancelText = 'Annuler',
-  type = 'warning'
+  type = 'warning',
 }: ConfirmationModalProps) {
   const titleId = useId();
   const messageId = useId();
@@ -46,21 +46,37 @@ export default function ConfirmationModal({
   };
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} labelledBy={titleId} describedBy={messageId} className="sika-dialog-compact">
-      <div className="bg-white dark:bg-blacksection rounded-lg p-6">
-        <h2 id={titleId} className="text-lg font-semibold text-black dark:text-white mb-4">{title}</h2>
-        <p id={messageId} className="text-sm text-waterloo dark:text-manatee mb-6">{message}</p>
-        <div className="flex flex-wrap gap-3 justify-end">
+    <Dialog
+      isOpen={isOpen}
+      onClose={onClose}
+      labelledBy={titleId}
+      describedBy={messageId}
+      className="sika-dialog-compact"
+    >
+      <div className="dark:bg-blacksection rounded-lg bg-white p-6">
+        <h2
+          id={titleId}
+          className="mb-4 text-lg font-semibold text-black dark:text-white"
+        >
+          {title}
+        </h2>
+        <p
+          id={messageId}
+          className="text-waterloo dark:text-manatee mb-6 text-sm"
+        >
+          {message}
+        </p>
+        <div className="flex flex-wrap justify-end gap-3">
           <Button
             variant="secondary"
             onClick={onClose}
-            className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+            className="rounded-md bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
           >
             {cancelText}
           </Button>
           <Button
             onClick={handleConfirm}
-            className={`px-4 py-2 text-sm font-medium rounded-md ${getButtonStyles()}`}
+            className={`rounded-md px-4 py-2 text-sm font-medium ${getButtonStyles()}`}
           >
             {confirmText}
           </Button>

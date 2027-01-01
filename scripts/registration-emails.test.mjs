@@ -16,16 +16,27 @@ function setup(provider, overrides = {}) {
     deliveries.push(payload);
     return { error: null };
   };
-  const emails = loadModule('lib/registration-emails.ts', {
-    nodemailer: {
-      __esModule: true,
-      default: { createTransport: () => ({ sendMail: capture }) },
+  const emails = loadModule(
+    'lib/registration-emails.ts',
+    {
+      nodemailer: {
+        __esModule: true,
+        default: { createTransport: () => ({ sendMail: capture }) },
+      },
+      resend: {
+        Resend: class {
+          emails = { send: capture };
+        },
+      },
+      '@/lib/constants': {
+        APP_CONFIG: {
+          NAME: 'SikaSchool',
+          SUPPORT_EMAIL: 'support@example.test',
+        },
+      },
     },
-    resend: { Resend: class { emails = { send: capture }; } },
-    '@/lib/constants': {
-      APP_CONFIG: { NAME: 'SikaSchool', SUPPORT_EMAIL: 'support@example.test' },
-    },
-  }, { process: { env } });
+    { process: { env } }
+  );
   return { emails, deliveries };
 }
 
@@ -55,7 +66,10 @@ const cases = [
   },
   {
     label: 'blank MAIL_FROM_EMAIL falls back to RESEND_FROM_EMAIL',
-    env: { MAIL_FROM_EMAIL: '  ', RESEND_FROM_EMAIL: 'Custom <team@example.test>' },
+    env: {
+      MAIL_FROM_EMAIL: '  ',
+      RESEND_FROM_EMAIL: 'Custom <team@example.test>',
+    },
     from: 'Custom <team@example.test>',
   },
 ];
@@ -74,7 +88,11 @@ for (const provider of ['smtp', 'resend']) {
       assert.equal(delivery.from, from);
       assert.equal(delivery.to, 'student@example.test');
       assert.match(delivery.subject, /SikaSchool/);
-      assert.ok(delivery.html.includes('https://sikaschool.com/auth/reset-password?token=test-token'));
+      assert.ok(
+        delivery.html.includes(
+          'https://sikaschool.com/auth/reset-password?token=test-token'
+        )
+      );
     });
   }
 }

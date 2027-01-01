@@ -12,7 +12,9 @@ export type LiveKitTokenParams = {
   ttlSeconds?: number;
 };
 
-function getRequiredEnvVar(key: 'LIVEKIT_API_KEY' | 'LIVEKIT_API_SECRET'): string {
+function getRequiredEnvVar(
+  key: 'LIVEKIT_API_KEY' | 'LIVEKIT_API_SECRET'
+): string {
   const value = process.env[key];
   if (!value) {
     throw new Error(`${key} is not defined`);
@@ -20,7 +22,9 @@ function getRequiredEnvVar(key: 'LIVEKIT_API_KEY' | 'LIVEKIT_API_SECRET'): strin
   return value;
 }
 
-export async function createLiveKitToken(params: LiveKitTokenParams): Promise<string> {
+export async function createLiveKitToken(
+  params: LiveKitTokenParams
+): Promise<string> {
   const {
     identity,
     name,

@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { useEffect, useState } from 'react';
 
@@ -47,22 +47,23 @@ export default function TutorDisponibilites() {
   };
 
   return (
-    <main className="pb-20 pt-15 lg:pb-25 xl:pb-30">
-      <div className="mx-auto max-w-c-1315 px-4 md:px-8 xl:px-0">
-        <h1 className="text-3xl font-bold text-black dark:text-white xl:text-sectiontitle3">
+    <main className="pt-15 pb-20 lg:pb-25 xl:pb-30">
+      <div className="max-w-c-1315 mx-auto px-4 md:px-8 xl:px-0">
+        <h1 className="xl:text-sectiontitle3 text-3xl font-bold text-black dark:text-white">
           Mes disponibilités
         </h1>
 
-        <div className="mt-4 flex flex-col gap-4 rounded-lg border border-stroke bg-white p-5 shadow-solid-10 dark:border-strokedark dark:bg-blacksection sm:flex-row sm:items-center sm:justify-between">
+        <div className="border-stroke shadow-solid-10 dark:border-strokedark dark:bg-blacksection mt-4 flex flex-col gap-4 rounded-lg border bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-para2 text-waterloo dark:text-manatee">
-              Votre statut est visible par les élèves assignés. La planification détaillée se fait depuis les calendriers élève et tuteur.
+              Votre statut est visible par les élèves assignés. La planification
+              détaillée se fait depuis les calendriers élève et tuteur.
             </p>
           </div>
 
           <div className="flex items-center gap-3">
             <button
-              onClick={() => setIsAvailable((value) => !value)}
+              onClick={() => setIsAvailable(value => !value)}
               className={`relative h-6 w-11 rounded-full transition ${isAvailable ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-600'}`}
               aria-pressed={isAvailable}
               aria-label="Changer le statut de disponibilité"
@@ -80,7 +81,7 @@ export default function TutorDisponibilites() {
         <div className="mt-6 text-right">
           <button
             onClick={handleSave}
-            className="rounded-md bg-primary px-4 py-2 font-medium text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+            className="bg-primary rounded-md px-4 py-2 font-medium text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
             disabled={saving}
           >
             {saving ? 'Enregistrement...' : 'Enregistrer'}

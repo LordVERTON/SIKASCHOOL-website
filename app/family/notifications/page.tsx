@@ -1,1 +1,1 @@
-export { default } from "../../student/notifications/page";
+export { default } from '../../student/notifications/page';

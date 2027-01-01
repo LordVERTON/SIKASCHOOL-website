@@ -19,12 +19,16 @@ export async function GET() {
     ] = await Promise.all([
       supabaseAdmin
         .from('profiles')
-        .select('id, email, first_name, last_name, avatar_url, timezone, language, created_at, postal_code, phone')
+        .select(
+          'id, email, first_name, last_name, avatar_url, timezone, language, created_at, postal_code, phone'
+        )
         .eq('id', userId)
         .single(),
       supabaseAdmin
         .from('students')
-        .select('grade_level, school_name, theme, notify_email, notify_push, notify_sms, phone, address, city, postal_code, country, date_of_birth, academic_goals, learning_style, parent_phone, parent_email')
+        .select(
+          'grade_level, school_name, theme, notify_email, notify_push, notify_sms, phone, address, city, postal_code, country, date_of_birth, academic_goals, learning_style, parent_phone, parent_email'
+        )
         .eq('user_id', userId)
         .single(),
       (supabaseAdmin as any)
@@ -33,12 +37,15 @@ export async function GET() {
         .eq('user_id', userId)
         .eq('type', 'PASSWORD')
         .order('created_at', { ascending: false })
-        .limit(20)
+        .limit(20),
     ]);
 
     if (userError) {
       console.error('Erreur utilisateur:', userError);
-      return NextResponse.json({ error: 'Utilisateur introuvable' }, { status: 404 });
+      return NextResponse.json(
+        { error: 'Utilisateur introuvable' },
+        { status: 404 }
+      );
     }
 
     if (studentError && studentError.code !== 'PGRST116') {
@@ -46,7 +53,10 @@ export async function GET() {
       console.error('Erreur étudiant:', studentError);
     }
     if (passwordNotificationsError) {
-      console.error('Erreur notifications mot de passe:', passwordNotificationsError);
+      console.error(
+        'Erreur notifications mot de passe:',
+        passwordNotificationsError
+      );
     }
 
     const u: any = userRow as any;
@@ -57,13 +67,18 @@ export async function GET() {
       try {
         intakeDetails = JSON.parse(s.learning_style);
       } catch (parseErr) {
-        console.warn('Impossible de parser les informations d\'inscription:', parseErr);
+        console.warn(
+          "Impossible de parser les informations d'inscription:",
+          parseErr
+        );
       }
     }
 
     const latestPasswordNotification = (passwordNotifications || [])[0] as any;
     const latestPasswordChange =
-      (passwordNotifications || []).find((item: any) => item?.data?.action === 'PASSWORD_CHANGED') ||
+      (passwordNotifications || []).find(
+        (item: any) => item?.data?.action === 'PASSWORD_CHANGED'
+      ) ||
       latestPasswordNotification ||
       null;
 
@@ -93,14 +108,17 @@ export async function GET() {
       notifications: {
         email: s.notify_email ?? true,
         push: s.notify_push ?? true,
-        sms: s.notify_sms ?? false
-      }
+        sms: s.notify_sms ?? false,
+      },
     };
 
     return NextResponse.json(profile);
   } catch (error) {
     console.error('❌ Erreur API profil étudiant:', error);
-    return NextResponse.json({ error: 'Erreur interne du serveur' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Erreur interne du serveur' },
+      { status: 500 }
+    );
   }
 }
 
@@ -113,8 +131,20 @@ export async function PATCH(request: Request) {
 
     const body = await request.json().catch(() => ({}));
     const updatableFields = [
-      'grade_level', 'school_name', 'phone', 'address', 'city', 'postal_code', 'country', 'date_of_birth',
-      'theme', 'notify_email', 'notify_push', 'notify_sms', 'timezone', 'language'
+      'grade_level',
+      'school_name',
+      'phone',
+      'address',
+      'city',
+      'postal_code',
+      'country',
+      'date_of_birth',
+      'theme',
+      'notify_email',
+      'notify_push',
+      'notify_sms',
+      'timezone',
+      'language',
     ];
 
     const payload: Record<string, any> = {};
@@ -125,7 +155,10 @@ export async function PATCH(request: Request) {
     }
 
     if (Object.keys(payload).length === 0) {
-      return NextResponse.json({ error: 'Aucun champ à mettre à jour' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Aucun champ à mettre à jour' },
+        { status: 400 }
+      );
     }
 
     const { error } = await (supabaseAdmin as any)
@@ -135,14 +168,18 @@ export async function PATCH(request: Request) {
 
     if (error) {
       console.error('Erreur mise à jour profil étudiant:', error);
-      return NextResponse.json({ error: 'Échec de la mise à jour' }, { status: 500 });
+      return NextResponse.json(
+        { error: 'Échec de la mise à jour' },
+        { status: 500 }
+      );
     }
 
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('❌ Erreur PATCH profil étudiant:', error);
-    return NextResponse.json({ error: 'Erreur interne du serveur' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Erreur interne du serveur' },
+      { status: 500 }
+    );
   }
 }
-
-

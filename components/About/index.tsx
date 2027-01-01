@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import { motion } from "framer-motion";
-import { useLanguage } from "@/context/LanguageContext";
+import { motion } from 'framer-motion';
+import { useLanguage } from '@/context/LanguageContext';
 
 const About = () => {
   const { t } = useLanguage();
@@ -10,7 +10,7 @@ const About = () => {
     <>
       {/* <!-- ===== About Start ===== --> */}
       <section className="overflow-hidden pb-20 lg:pb-25 xl:pb-30">
-        <div className="mx-auto max-w-c-1235 px-4 md:px-8 xl:px-0">
+        <div className="max-w-c-1235 mx-auto px-4 md:px-8 xl:px-0">
           <div className="flex items-center gap-8 lg:gap-32.5">
             <motion.div
               variants={{
@@ -30,53 +30,52 @@ const About = () => {
               viewport={{ once: true }}
               className="animate_right w-full"
             >
-              <span className="font-medium uppercase text-black dark:text-white">
+              <span className="font-medium text-black uppercase dark:text-white">
                 {t.about.title}
               </span>
-              <h2 className="relative mb-6 text-3xl font-bold text-black dark:text-white xl:text-hero">
-                {t.about.methods.understand.title}, {t.about.methods.progress.title},
-                <span className="relative inline-block before:absolute before:bottom-2.5 before:left-0 before:-z-1 before:h-3 before:w-full before:bg-titlebg dark:before:bg-titlebgdark">
+              <h2 className="xl:text-hero relative mb-6 text-3xl font-bold text-black dark:text-white">
+                {t.about.methods.understand.title},{' '}
+                {t.about.methods.progress.title},
+                <span className="before:bg-titlebg dark:before:bg-titlebgdark relative inline-block before:absolute before:bottom-2.5 before:left-0 before:-z-1 before:h-3 before:w-full">
                   {t.about.methods.succeed.title}
                 </span>
               </h2>
-              <p>
-                {t.about.qualifications}
-              </p>
+              <p>{t.about.qualifications}</p>
 
               <div className="mt-7.5 flex items-center gap-5">
-                <div className="flex h-15 w-15 items-center justify-center rounded-[50%] border border-stroke dark:border-strokedark dark:bg-blacksection">
+                <div className="border-stroke dark:border-strokedark dark:bg-blacksection flex h-15 w-15 items-center justify-center rounded-[50%] border">
                   <p className="text-metatitle2 font-semibold text-black dark:text-white">
                     01
                   </p>
                 </div>
                 <div className="w-3/4">
-                  <h3 className="mb-0.5 text-metatitle2 text-black dark:text-white">
+                  <h3 className="text-metatitle2 mb-0.5 text-black dark:text-white">
                     {t.about.methods.understand.title}
                   </h3>
                   <p>{t.about.methods.understand.description}</p>
                 </div>
               </div>
               <div className="mt-7.5 flex items-center gap-5">
-                <div className="flex h-15 w-15 items-center justify-center rounded-[50%] border border-stroke dark:border-strokedark dark:bg-blacksection">
+                <div className="border-stroke dark:border-strokedark dark:bg-blacksection flex h-15 w-15 items-center justify-center rounded-[50%] border">
                   <p className="text-metatitle2 font-semibold text-black dark:text-white">
                     02
                   </p>
                 </div>
                 <div className="w-3/4">
-                  <h3 className="mb-0.5 text-metatitle2 text-black dark:text-white">
+                  <h3 className="text-metatitle2 mb-0.5 text-black dark:text-white">
                     {t.about.methods.progress.title}
                   </h3>
                   <p>{t.about.methods.progress.description}</p>
                 </div>
               </div>
               <div className="mt-7.5 flex items-center gap-5">
-                <div className="flex h-15 w-15 items-center justify-center rounded-[50%] border border-stroke dark:border-strokedark dark:bg-blacksection">
+                <div className="border-stroke dark:border-strokedark dark:bg-blacksection flex h-15 w-15 items-center justify-center rounded-[50%] border">
                   <p className="text-metatitle2 font-semibold text-black dark:text-white">
                     03
                   </p>
                 </div>
                 <div className="w-3/4">
-                  <h3 className="mb-0.5 text-metatitle2 text-black dark:text-white">
+                  <h3 className="text-metatitle2 mb-0.5 text-black dark:text-white">
                     {t.about.methods.succeed.title}
                   </h3>
                   <p>{t.about.methods.succeed.description}</p>

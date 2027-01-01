@@ -21,12 +21,12 @@ export const solveHomeworkTool = tool(
       constraints ? `Contraintes : ${constraints}` : '',
       '',
       'Produit ensuite une résolution pédagogique respectant EXACTEMENT ce plan :',
-      '1. **Compréhension de l\'énoncé** (reformulation, données, inconnue).',
+      "1. **Compréhension de l'énoncé** (reformulation, données, inconnue).",
       '2. **Stratégie** (quelle notion / théorème / méthode choisir, pourquoi).',
       '3. **Résolution pas-à-pas** (étapes numérotées, calculs en LaTeX).',
       '4. **Vérification** (ordre de grandeur, cas limites, cohérence).',
       '5. **Réponse finale encadrée**.',
-      '6. **Conseil pédagogique** : une erreur classique à éviter + un exercice similaire pour s\'entraîner.',
+      "6. **Conseil pédagogique** : une erreur classique à éviter + un exercice similaire pour s'entraîner.",
     ]
       .filter(Boolean)
       .join('\n');
@@ -38,10 +38,14 @@ export const solveHomeworkTool = tool(
     schema: z.object({
       subject: z
         .string()
-        .describe('Matière concernée (Mathématiques, Physique, Chimie, SVT, Informatique, Français, ...).'),
+        .describe(
+          'Matière concernée (Mathématiques, Physique, Chimie, SVT, Informatique, Français, ...).'
+        ),
       statement: z
         .string()
-        .describe("Énoncé exact de l'exercice tel que fourni par l'élève (ou transcrit depuis une image)."),
+        .describe(
+          "Énoncé exact de l'exercice tel que fourni par l'élève (ou transcrit depuis une image)."
+        ),
       known_facts: z
         .string()
         .optional()
@@ -49,7 +53,9 @@ export const solveHomeworkTool = tool(
       constraints: z
         .string()
         .optional()
-        .describe("Contraintes spécifiques : méthode imposée, niveau scolaire, etc."),
+        .describe(
+          'Contraintes spécifiques : méthode imposée, niveau scolaire, etc.'
+        ),
     }),
   }
 );
@@ -68,7 +74,7 @@ export const correctStudentWorkTool = tool(
       '2. **Points positifs** (ce qui est juste ou bien présenté).',
       '3. **Erreurs identifiées** : pour chaque erreur -> citation + explication + correction.',
       '4. **Correction type complète** (démarche idéale en LaTeX si besoin).',
-      "5. **Conseils personnalisés** pour progresser (méthode, rédaction, rigueur).",
+      '5. **Conseils personnalisés** pour progresser (méthode, rédaction, rigueur).',
       '6. **Pour aller plus loin** : une ressource ou un exercice de ré-entraînement.',
     ]
       .filter(Boolean)
@@ -82,10 +88,14 @@ export const correctStudentWorkTool = tool(
       subject: z.string().describe('Matière concernée.'),
       original_exercise: z
         .string()
-        .describe("Énoncé de l'exercice (tel que fourni par l'élève ou transcrit depuis une image)."),
+        .describe(
+          "Énoncé de l'exercice (tel que fourni par l'élève ou transcrit depuis une image)."
+        ),
       student_answer: z
         .string()
-        .describe("Réponse / production de l'élève (transcrite si fournie en image)."),
+        .describe(
+          "Réponse / production de l'élève (transcrite si fournie en image)."
+        ),
       grading_criteria: z
         .string()
         .optional()
@@ -127,10 +137,16 @@ export const generateRevisionSheetTool = tool(
       "Génère une fiche de révision structurée et dense sur un thème donné, adaptée au niveau de l'élève.",
     schema: z.object({
       subject: z.string().describe('Matière concernée.'),
-      topic: z.string().describe('Thème précis de la fiche (ex: "Dérivées", "Second degré", "La Révolution française").'),
+      topic: z
+        .string()
+        .describe(
+          'Thème précis de la fiche (ex: "Dérivées", "Second degré", "La Révolution française").'
+        ),
       level: z
         .string()
-        .describe("Niveau scolaire (ex: '3ème', 'Seconde', 'Terminale Spé Maths', 'L1 Info')."),
+        .describe(
+          "Niveau scolaire (ex: '3ème', 'Seconde', 'Terminale Spé Maths', 'L1 Info')."
+        ),
       focus: z
         .string()
         .optional()
@@ -146,21 +162,23 @@ export const explainConceptTool = tool(
       `Matière : ${subject}`,
       `Niveau : ${level}`,
       `Concept : ${concept}`,
-      analogy_request ? `L'élève demande une analogie : ${analogy_request}` : '',
+      analogy_request
+        ? `L'élève demande une analogie : ${analogy_request}`
+        : '',
       '',
-      "Explique en suivant ce plan :",
+      'Explique en suivant ce plan :',
       '1. **Intuition** (phrase simple, analogie du quotidien).',
       '2. **Définition formelle** (précise, en LaTeX si maths/physique).',
       "3. **À quoi ça sert** (contextes d'utilisation, exemples concrets).",
-      "4. **Exemple illustratif** détaillé.",
+      '4. **Exemple illustratif** détaillé.',
       "5. **Confusions fréquentes** (ce que le concept n'est PAS).",
-      "6. **Mini quiz** de 2 questions pour auto-évaluation.",
+      '6. **Mini quiz** de 2 questions pour auto-évaluation.',
     ].join('\n');
   },
   {
     name: 'explain_concept',
     description:
-      "Explique un concept ou une notion en profondeur avec intuition, définition, exemples et pièges.",
+      'Explique un concept ou une notion en profondeur avec intuition, définition, exemples et pièges.',
     schema: z.object({
       subject: z.string().describe('Matière concernée.'),
       concept: z.string().describe('Concept à expliquer.'),

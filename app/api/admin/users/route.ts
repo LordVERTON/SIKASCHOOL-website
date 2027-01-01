@@ -16,7 +16,11 @@ export async function GET() {
     .from('profiles')
     .select('id, email, first_name, last_name, role, is_active, created_at')
     .order('created_at', { ascending: false });
-  if (error) return NextResponse.json({ error: 'Impossible de récupérer les utilisateurs' }, { status: 500 });
+  if (error)
+    return NextResponse.json(
+      { error: 'Impossible de récupérer les utilisateurs' },
+      { status: 500 }
+    );
   return NextResponse.json(data || []);
 }
 
@@ -52,7 +56,14 @@ export async function POST(request: NextRequest) {
     });
   } catch (error: any) {
     console.error('[admin/users]', error);
-    const status = /already|registered|exists|unique/i.test(String(error?.message || '')) ? 409 : 500;
-    return NextResponse.json({ error: 'Impossible de créer l’utilisateur' }, { status });
+    const status = /already|registered|exists|unique/i.test(
+      String(error?.message || '')
+    )
+      ? 409
+      : 500;
+    return NextResponse.json(
+      { error: 'Impossible de créer l’utilisateur' },
+      { status }
+    );
   }
 }

@@ -11,7 +11,6 @@ export async function POST() {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-
     // Récupérer tous les utilisateurs
     const { data: users, error: usersError } = await supabaseAdmin
       .from('profiles')
@@ -19,14 +18,24 @@ export async function POST() {
       .order('created_at', { ascending: false });
 
     if (usersError) {
-      return NextResponse.json({ error: 'Failed to fetch users' }, { status: 500 });
+      return NextResponse.json(
+        { error: 'Failed to fetch users' },
+        { status: 500 }
+      );
     }
 
-    const tutors = (users as any)?.filter((u: any) =>
-      u.role === 'TUTOR' ||
-      (u.role === 'ADMIN' && ['daniel.verton@sikaschool.com', 'ruudy.mbouza-bayonne@sikaschool.com'].includes(u.email))
-    ) || [];
-    const students = (users as any)?.filter((u: any) => u.role === 'STUDENT') || [];
+    const tutors =
+      (users as any)?.filter(
+        (u: any) =>
+          u.role === 'TUTOR' ||
+          (u.role === 'ADMIN' &&
+            [
+              'daniel.verton@sikaschool.com',
+              'ruudy.mbouza-bayonne@sikaschool.com',
+            ].includes(u.email))
+      ) || [];
+    const students =
+      (users as any)?.filter((u: any) => u.role === 'STUDENT') || [];
 
     let createdTutorProfiles = 0;
     let createdStudentProfiles = 0;
@@ -49,7 +58,7 @@ export async function POST() {
             bio: `Tuteur expérimenté - ${tutor.first_name} ${tutor.last_name}`,
             experience_years: Math.floor(Math.random() * 10) + 2,
             subjects: getTutorSubjects(tutor.email),
-            is_available: true
+            is_available: true,
           };
 
           const { error: insertError } = await supabaseAdmin
@@ -57,13 +66,16 @@ export async function POST() {
             .insert(tutorProfile as any);
 
           if (insertError) {
-            errors.push(`Erreur création profil tuteur ${tutor.first_name}: ${insertError.message}`);
+            errors.push(
+              `Erreur création profil tuteur ${tutor.first_name}: ${insertError.message}`
+            );
           } else {
             createdTutorProfiles++;
           }
         }
       } catch (error) {
-        const errorMessage = error instanceof Error ? error.message : 'Erreur inconnue';
+        const errorMessage =
+          error instanceof Error ? error.message : 'Erreur inconnue';
         errors.push(`Erreur pour tuteur ${tutor.first_name}: ${errorMessage}`);
       }
     }
@@ -83,7 +95,7 @@ export async function POST() {
           const studentProfile = {
             user_id: student.id,
             grade_level: getStudentLevel(student.email),
-            academic_goals: `Réussir en ${getStudentLevel(student.email)}`
+            academic_goals: `Réussir en ${getStudentLevel(student.email)}`,
           };
 
           const { error: insertError } = await supabaseAdmin
@@ -91,17 +103,21 @@ export async function POST() {
             .insert(studentProfile as any);
 
           if (insertError) {
-            errors.push(`Erreur création profil étudiant ${student.first_name}: ${insertError.message}`);
+            errors.push(
+              `Erreur création profil étudiant ${student.first_name}: ${insertError.message}`
+            );
           } else {
             createdStudentProfiles++;
           }
         }
       } catch (error) {
-        const errorMessage = error instanceof Error ? error.message : 'Erreur inconnue';
-        errors.push(`Erreur pour étudiant ${student.first_name}: ${errorMessage}`);
+        const errorMessage =
+          error instanceof Error ? error.message : 'Erreur inconnue';
+        errors.push(
+          `Erreur pour étudiant ${student.first_name}: ${errorMessage}`
+        );
       }
     }
-
 
     return NextResponse.json({
       message: 'Synchronisation des profils terminée',
@@ -110,24 +126,48 @@ export async function POST() {
       totalUsers: users?.length || 0,
       tutors: tutors.length,
       students: students.length,
-      errors: errors.length > 0 ? errors : null
+      errors: errors.length > 0 ? errors : null,
     });
-
   } catch {
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    );
   }
 }
 
 // Fonction pour déterminer les matières d'un tuteur basées sur son email
 function getTutorSubjects(email: string): string[] {
   const subjectsMap: Record<string, string[]> = {
-    'alix.tarrade@sikaschool.com': ['Français', 'Méthodologie', 'Droits', 'Anglais'],
+    'alix.tarrade@sikaschool.com': [
+      'Français',
+      'Méthodologie',
+      'Droits',
+      'Anglais',
+    ],
     'nolwen.verton@sikaschool.com': ['Mathématiques', 'Mécanique'],
-    'ruudy.mbouza-bayonne@sikaschool.com': ['Mécanique des fluides', 'Physique', 'Mathématiques', 'Anglais'],
-    'daniel.verton@sikaschool.com': ['Mathématiques', 'Physique', 'Informatique', 'Sciences de l\'ingénieur', 'Anglais'],
-    'vertondan@gmail.com': ['Mathématiques', 'Physique', 'Informatique', 'Sciences de l\'ingénieur', 'Anglais'],
+    'ruudy.mbouza-bayonne@sikaschool.com': [
+      'Mécanique des fluides',
+      'Physique',
+      'Mathématiques',
+      'Anglais',
+    ],
+    'daniel.verton@sikaschool.com': [
+      'Mathématiques',
+      'Physique',
+      'Informatique',
+      "Sciences de l'ingénieur",
+      'Anglais',
+    ],
+    'vertondan@gmail.com': [
+      'Mathématiques',
+      'Physique',
+      'Informatique',
+      "Sciences de l'ingénieur",
+      'Anglais',
+    ],
   };
-  
+
   return subjectsMap[email] || ['Mathématiques', 'Physique'];
 }
 
@@ -136,8 +176,8 @@ function getStudentLevel(email: string): string {
   const levelMap: Record<string, string> = {
     'liele.ghoma@sikaschool.com': 'CE2',
     'steve.kenfack@sikaschool.com': 'Supérieur',
-    'milly.koula@sikaschool.com': 'Supérieur'
+    'milly.koula@sikaschool.com': 'Supérieur',
   };
-  
+
   return levelMap[email] || 'Terminale';
 }

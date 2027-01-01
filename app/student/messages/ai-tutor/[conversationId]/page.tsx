@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useAuth } from "@/hooks/useAuth";
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useAuth } from '@/hooks/useAuth';
 
 interface AttachmentIn {
   kind: 'image';
@@ -17,7 +17,11 @@ interface AIMessage {
   role: 'user' | 'assistant' | 'system' | 'tool';
   content: string;
   images: AttachmentIn[];
-  metadata?: { model?: string; toolCalls?: { name: string }[]; error?: boolean };
+  metadata?: {
+    model?: string;
+    toolCalls?: { name: string }[];
+    error?: boolean;
+  };
   createdAt: string;
 }
 
@@ -66,10 +70,7 @@ function renderContent(content: string) {
   // Rendu Markdown simple : paragraphes, sauts de ligne, gras, code inline, code blocks, listes.
   // On reste volontairement minimal pour ne pas ajouter de dépendance.
   const escape = (s: string) =>
-    s
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
+    s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
   // Code blocks ```lang\n...\n```
   let html = escape(content).replace(
@@ -88,17 +89,26 @@ function renderContent(content: string) {
   html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 
   // Headings
-  html = html.replace(/^### (.+)$/gm, '<h3 class="text-base font-semibold mt-3 mb-1">$1</h3>');
-  html = html.replace(/^## (.+)$/gm, '<h2 class="text-lg font-semibold mt-4 mb-2">$1</h2>');
-  html = html.replace(/^# (.+)$/gm, '<h1 class="text-xl font-bold mt-4 mb-2">$1</h1>');
+  html = html.replace(
+    /^### (.+)$/gm,
+    '<h3 class="text-base font-semibold mt-3 mb-1">$1</h3>'
+  );
+  html = html.replace(
+    /^## (.+)$/gm,
+    '<h2 class="text-lg font-semibold mt-4 mb-2">$1</h2>'
+  );
+  html = html.replace(
+    /^# (.+)$/gm,
+    '<h1 class="text-xl font-bold mt-4 mb-2">$1</h1>'
+  );
 
   // Bullet lists
-  html = html.replace(/^(?:- (.+)(?:\n|$))+?/gm, (match) => {
+  html = html.replace(/^(?:- (.+)(?:\n|$))+?/gm, match => {
     const items = match
       .trim()
       .split(/\n/)
-      .map((l) => l.replace(/^-\s+/, ''))
-      .map((l) => `<li class="ml-5 list-disc">${l}</li>`) // inline class
+      .map(l => l.replace(/^-\s+/, ''))
+      .map(l => `<li class="ml-5 list-disc">${l}</li>`) // inline class
       .join('');
     return `<ul class="my-2">${items}</ul>`;
   });
@@ -129,16 +139,19 @@ export default function AITutorChatPage({
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    params.then((p) => setConversationId(p.conversationId));
+    params.then(p => setConversationId(p.conversationId));
   }, [params]);
 
   const loadConversation = useCallback(async () => {
     if (!conversationId) return;
     try {
       setLoading(true);
-      const res = await fetch(`/api/student/ai-tutor/conversations/${conversationId}`, {
-        credentials: 'include',
-      });
+      const res = await fetch(
+        `/api/student/ai-tutor/conversations/${conversationId}`,
+        {
+          credentials: 'include',
+        }
+      );
       if (res.ok) {
         const data = await res.json();
         setConversation(data.conversation);
@@ -174,17 +187,27 @@ export default function AITutorChatPage({
       }
       try {
         const url = await fileToResizedDataUrl(file);
-        next.push({ kind: 'image', url, mimeType: 'image/jpeg', name: file.name });
+        next.push({
+          kind: 'image',
+          url,
+          mimeType: 'image/jpeg',
+          name: file.name,
+        });
       } catch (e) {
         console.error('Erreur image:', e);
       }
     }
-    setPendingImages((prev) => [...prev, ...next].slice(0, 6));
+    setPendingImages(prev => [...prev, ...next].slice(0, 6));
   }, []);
 
   const handleSend = async (e?: React.FormEvent) => {
     e?.preventDefault();
-    if ((!input.trim() && pendingImages.length === 0) || sending || !conversationId) return;
+    if (
+      (!input.trim() && pendingImages.length === 0) ||
+      sending ||
+      !conversationId
+    )
+      return;
 
     const contentToSend = input.trim();
     const attachmentsToSend = pendingImages;
@@ -197,30 +220,36 @@ export default function AITutorChatPage({
       images: attachmentsToSend,
       createdAt: new Date().toISOString(),
     };
-    setMessages((prev) => [...prev, tempUserMsg]);
+    setMessages(prev => [...prev, tempUserMsg]);
     setInput('');
     setPendingImages([]);
     setSending(true);
     setError(null);
 
     try {
-      const res = await fetch(`/api/student/ai-tutor/conversations/${conversationId}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ content: contentToSend, attachments: attachmentsToSend }),
-      });
+      const res = await fetch(
+        `/api/student/ai-tutor/conversations/${conversationId}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            content: contentToSend,
+            attachments: attachmentsToSend,
+          }),
+        }
+      );
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         setError(data?.error || 'Erreur envoi');
         // Retirer le message temp si erreur
-        setMessages((prev) => prev.filter((m) => m.id !== tempUserMsg.id));
+        setMessages(prev => prev.filter(m => m.id !== tempUserMsg.id));
         return;
       }
       const data = await res.json();
       // Remplacer le temp + ajouter la réponse
-      setMessages((prev) => {
-        const withoutTemp = prev.filter((m) => m.id !== tempUserMsg.id);
+      setMessages(prev => {
+        const withoutTemp = prev.filter(m => m.id !== tempUserMsg.id);
         const updated = [...withoutTemp];
         if (data.userMessage) updated.push(data.userMessage);
         if (data.assistantMessage) updated.push(data.assistantMessage);
@@ -231,7 +260,7 @@ export default function AITutorChatPage({
     } catch (err) {
       console.error(err);
       setError('Erreur réseau');
-      setMessages((prev) => prev.filter((m) => m.id !== tempUserMsg.id));
+      setMessages(prev => prev.filter(m => m.id !== tempUserMsg.id));
     } finally {
       setSending(false);
     }
@@ -245,7 +274,7 @@ export default function AITutorChatPage({
       },
       {
         label: 'Aide-moi sur ce devoir',
-        text: "Aide-moi à résoudre ce devoir étape par étape (je veux comprendre).",
+        text: 'Aide-moi à résoudre ce devoir étape par étape (je veux comprendre).',
       },
       {
         label: 'Fiche de révision',
@@ -253,7 +282,7 @@ export default function AITutorChatPage({
       },
       {
         label: 'Explique un concept',
-        text: "Explique-moi ce concept avec intuition, exemple et pièges : ",
+        text: 'Explique-moi ce concept avec intuition, exemple et pièges : ',
       },
     ],
     []
@@ -262,8 +291,10 @@ export default function AITutorChatPage({
   if (loading && !conversation) {
     return (
       <div className="container mx-auto px-4 py-12 text-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-        <p className="mt-3 text-sm text-gray-500">Chargement de la discussion...</p>
+        <div className="border-primary mx-auto h-8 w-8 animate-spin rounded-full border-b-2"></div>
+        <p className="mt-3 text-sm text-gray-500">
+          Chargement de la discussion...
+        </p>
       </div>
     );
   }
@@ -272,7 +303,10 @@ export default function AITutorChatPage({
     return (
       <div className="container mx-auto px-4 py-12 text-center">
         <p className="text-red-600">{error}</p>
-        <Link href="/student/messages/ai-tutor" className="mt-4 inline-block text-primary">
+        <Link
+          href="/student/messages/ai-tutor"
+          className="text-primary mt-4 inline-block"
+        >
           ← Retour aux discussions
         </Link>
       </div>
@@ -280,11 +314,11 @@ export default function AITutorChatPage({
   }
 
   return (
-    <div className="container mx-auto px-4 py-6 max-w-3xl">
+    <div className="container mx-auto max-w-3xl px-4 py-6">
       <div className="mb-4 flex items-center justify-between">
         <Link
           href="/student/messages/ai-tutor"
-          className="text-primary hover:opacity-90 text-sm"
+          className="text-primary text-sm hover:opacity-90"
         >
           ← Toutes les discussions
         </Link>
@@ -305,19 +339,30 @@ export default function AITutorChatPage({
         </button>
       </div>
 
-      <div className="mb-4 rounded-lg border border-primary/30 bg-gradient-to-r from-primary/10 to-transparent p-4">
+      <div className="border-primary/30 from-primary/10 mb-4 rounded-lg border bg-gradient-to-r to-transparent p-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-gradient-to-br from-primary to-primary/70 rounded-full flex items-center justify-center">
-            <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+          <div className="from-primary to-primary/70 flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br">
+            <svg
+              className="h-5 w-5 text-white"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
+              />
             </svg>
           </div>
-          <div className="flex-1 min-w-0">
-            <h1 className="text-lg font-semibold text-gray-900 truncate">
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate text-lg font-semibold text-gray-900">
               {conversation?.title || 'Discussion avec Sika AI'}
             </h1>
             <p className="text-xs text-gray-600">
-              Sika AI · Tuteur IA permanent · Envoie du texte ou des photos d'exercices
+              Sika AI · Tuteur IA permanent · Envoie du texte ou des photos
+              d'exercices
             </p>
           </div>
         </div>
@@ -329,21 +374,22 @@ export default function AITutorChatPage({
         </div>
       )}
 
-      <div className="rounded-lg border border-gray-200 bg-white shadow-sm flex flex-col h-[70vh]">
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div className="flex h-[70vh] flex-col rounded-lg border border-gray-200 bg-white shadow-sm">
+        <div className="flex-1 space-y-4 overflow-y-auto p-4">
           {messages.length === 0 && (
-            <div className="text-center py-8">
-              <p className="text-gray-600 mb-4">
+            <div className="py-8 text-center">
+              <p className="mb-4 text-gray-600">
                 Bienvenue {user?.name ? user.name.split(' ')[0] : ''} !
-                Demande-moi ce que tu veux : aide sur un exercice, correction d'une copie
-                (envoie une photo), fiche de révision, explication de cours…
+                Demande-moi ce que tu veux : aide sur un exercice, correction
+                d'une copie (envoie une photo), fiche de révision, explication
+                de cours…
               </p>
               <div className="flex flex-wrap justify-center gap-2">
-                {quickPrompts.map((p) => (
+                {quickPrompts.map(p => (
                   <button
                     key={p.label}
                     onClick={() => setInput(p.text)}
-                    className="text-xs px-3 py-1.5 rounded-full border border-primary/40 text-primary hover:bg-primary/10"
+                    className="border-primary/40 text-primary hover:bg-primary/10 rounded-full border px-3 py-1.5 text-xs"
                   >
                     {p.label}
                   </button>
@@ -352,13 +398,13 @@ export default function AITutorChatPage({
             </div>
           )}
 
-          {messages.map((m) => (
+          {messages.map(m => (
             <div
               key={m.id}
               className={`flex gap-3 ${m.role === 'user' ? 'flex-row-reverse' : ''}`}
             >
               <div
-                className={`w-8 h-8 flex-shrink-0 rounded-full flex items-center justify-center text-xs font-semibold ${
+                className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
                   m.role === 'user'
                     ? 'bg-primary text-white'
                     : 'bg-primary/10 text-primary'
@@ -372,22 +418,22 @@ export default function AITutorChatPage({
                   m.role === 'user'
                     ? 'bg-primary text-white'
                     : m.metadata?.error
-                      ? 'bg-red-50 text-red-900 border border-red-200'
-                      : 'bg-gray-50 text-gray-900 border border-gray-200'
+                      ? 'border border-red-200 bg-red-50 text-red-900'
+                      : 'border border-gray-200 bg-gray-50 text-gray-900'
                 }`}
               >
                 {m.images && m.images.length > 0 && (
-                  <div className="flex flex-wrap gap-2 mb-2">
+                  <div className="mb-2 flex flex-wrap gap-2">
                     {m.images.map((img, i) => (
                       <div
                         key={i}
-                        className="relative w-24 h-24 rounded-md overflow-hidden border border-black/10"
+                        className="relative h-24 w-24 overflow-hidden rounded-md border border-black/10"
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={img.url}
                           alt={img.name || `image-${i}`}
-                          className="w-full h-full object-cover"
+                          className="h-full w-full object-cover"
                         />
                       </div>
                     ))}
@@ -398,12 +444,14 @@ export default function AITutorChatPage({
                     className={`prose prose-sm max-w-none ${
                       m.role === 'user' ? 'prose-invert' : ''
                     }`}
-                    dangerouslySetInnerHTML={{ __html: renderContent(m.content) }}
+                    dangerouslySetInnerHTML={{
+                      __html: renderContent(m.content),
+                    }}
                   />
                 )}
                 {m.metadata?.toolCalls && m.metadata.toolCalls.length > 0 && (
-                  <p className="text-[10px] mt-2 opacity-70">
-                    🛠 {m.metadata.toolCalls.map((t) => t.name).join(', ')}
+                  <p className="mt-2 text-[10px] opacity-70">
+                    🛠 {m.metadata.toolCalls.map(t => t.name).join(', ')}
                   </p>
                 )}
               </div>
@@ -412,15 +460,26 @@ export default function AITutorChatPage({
 
           {sending && (
             <div className="flex gap-3">
-              <div className="w-8 h-8 flex-shrink-0 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-semibold">
+              <div className="bg-primary/10 text-primary flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-xs font-semibold">
                 IA
               </div>
-              <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 text-sm text-gray-700">
+              <div className="rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm text-gray-700">
                 <span className="inline-flex items-center gap-1">
-                  <span className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                  <span className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                  <span className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
-                  <span className="ml-2 text-xs text-gray-500">Sika AI réfléchit…</span>
+                  <span
+                    className="bg-primary h-2 w-2 animate-bounce rounded-full"
+                    style={{ animationDelay: '0ms' }}
+                  />
+                  <span
+                    className="bg-primary h-2 w-2 animate-bounce rounded-full"
+                    style={{ animationDelay: '150ms' }}
+                  />
+                  <span
+                    className="bg-primary h-2 w-2 animate-bounce rounded-full"
+                    style={{ animationDelay: '300ms' }}
+                  />
+                  <span className="ml-2 text-xs text-gray-500">
+                    Sika AI réfléchit…
+                  </span>
                 </span>
               </div>
             </div>
@@ -431,21 +490,23 @@ export default function AITutorChatPage({
 
         <div className="border-t border-gray-200 p-3">
           {pendingImages.length > 0 && (
-            <div className="flex flex-wrap gap-2 mb-2">
+            <div className="mb-2 flex flex-wrap gap-2">
               {pendingImages.map((img, i) => (
                 <div key={i} className="relative">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={img.url}
                     alt={img.name || `image-${i}`}
-                    className="w-16 h-16 object-cover rounded border border-gray-200"
+                    className="h-16 w-16 rounded border border-gray-200 object-cover"
                   />
                   <button
                     type="button"
                     onClick={() =>
-                      setPendingImages((prev) => prev.filter((_, idx) => idx !== i))
+                      setPendingImages(prev =>
+                        prev.filter((_, idx) => idx !== i)
+                      )
                     }
-                    className="absolute -top-1 -right-1 w-5 h-5 bg-red-600 text-white rounded-full flex items-center justify-center text-xs"
+                    className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-xs text-white"
                     aria-label="Retirer"
                   >
                     ×
@@ -455,16 +516,26 @@ export default function AITutorChatPage({
             </div>
           )}
 
-          <form onSubmit={handleSend} className="flex gap-2 items-end">
+          <form onSubmit={handleSend} className="flex items-end gap-2">
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="p-2 border border-gray-200 rounded-md text-gray-600 hover:bg-gray-50"
+              className="rounded-md border border-gray-200 p-2 text-gray-600 hover:bg-gray-50"
               title="Ajouter une image (photo d'exercice)"
               aria-label="Ajouter une image"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              <svg
+                className="h-5 w-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                />
               </svg>
             </button>
             <input
@@ -473,15 +544,15 @@ export default function AITutorChatPage({
               accept="image/*"
               multiple
               className="hidden"
-              onChange={(e) => {
+              onChange={e => {
                 handleFiles(e.target.files);
                 if (e.target) e.target.value = '';
               }}
             />
             <textarea
               value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => {
+              onChange={e => setInput(e.target.value)}
+              onKeyDown={e => {
                 if (e.key === 'Enter' && !e.shiftKey) {
                   e.preventDefault();
                   handleSend();
@@ -489,19 +560,22 @@ export default function AITutorChatPage({
               }}
               rows={2}
               placeholder="Pose ta question, colle un énoncé ou envoie une photo d'exercice..."
-              className="flex-1 p-2 text-sm border border-gray-200 rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-primary"
+              className="focus:ring-primary flex-1 resize-none rounded-md border border-gray-200 p-2 text-sm focus:ring-2 focus:outline-none"
               disabled={sending}
             />
             <button
               type="submit"
-              disabled={sending || (!input.trim() && pendingImages.length === 0)}
-              className="px-4 py-2 bg-primary text-white rounded-md hover:opacity-90 disabled:opacity-50"
+              disabled={
+                sending || (!input.trim() && pendingImages.length === 0)
+              }
+              className="bg-primary rounded-md px-4 py-2 text-white hover:opacity-90 disabled:opacity-50"
             >
               {sending ? '...' : 'Envoyer'}
             </button>
           </form>
           <p className="mt-2 text-[11px] text-gray-400">
-            Entrée pour envoyer · Maj+Entrée pour saut de ligne · Jusqu'à 6 images par message
+            Entrée pour envoyer · Maj+Entrée pour saut de ligne · Jusqu'à 6
+            images par message
           </p>
         </div>
       </div>

@@ -2,7 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getUserSession } from '@/lib/auth';
 import { supabaseAdmin } from '@/lib/supabase';
 import { canAccessTutorFeatures } from '@/lib/admin-permissions';
-import { getSessionParticipantsMap, mergeSessionStudentIds } from '@/lib/session-participants';
+import {
+  getSessionParticipantsMap,
+  mergeSessionStudentIds,
+} from '@/lib/session-participants';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -20,7 +23,7 @@ export async function GET(req: NextRequest) {
     let fromDate: string | null = null;
     let toDate: string | null = null;
     if (month && /^\d{4}-\d{2}$/.test(month)) {
-      const [y, m] = month.split('-').map((v) => parseInt(v, 10));
+      const [y, m] = month.split('-').map(v => parseInt(v, 10));
       const start = new Date(y, m - 1, 1);
       const end = new Date(y, m, 0, 23, 59, 59, 999);
       fromDate = start.toISOString();
@@ -29,7 +32,9 @@ export async function GET(req: NextRequest) {
 
     let query: any = (supabaseAdmin as any)
       .from('sessions')
-      .select('id, student_id, subject, level, status, started_at, duration_minutes')
+      .select(
+        'id, student_id, subject, level, status, started_at, duration_minutes'
+      )
       .eq('tutor_id', user.id)
       .neq('status', 'CANCELLED')
       .order('started_at', { ascending: false });
@@ -43,9 +48,15 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'Failed to load' }, { status: 500 });
     }
 
-    const { participantsMap } = await getSessionParticipantsMap((sessions || []).map((s: any) => s.id));
+    const { participantsMap } = await getSessionParticipantsMap(
+      (sessions || []).map((s: any) => s.id)
+    );
     const studentIds = [
-      ...new Set((sessions || []).flatMap((s: any) => mergeSessionStudentIds(s, participantsMap))),
+      ...new Set(
+        (sessions || []).flatMap((s: any) =>
+          mergeSessionStudentIds(s, participantsMap)
+        )
+      ),
     ];
     let studentsMap = new Map<string, any>();
     if (studentIds.length > 0) {
@@ -58,9 +69,11 @@ export async function GET(req: NextRequest) {
 
     const items = (sessions || []).map((s: any) => {
       const studentNames = mergeSessionStudentIds(s, participantsMap)
-        .map((studentId) => studentsMap.get(studentId))
+        .map(studentId => studentsMap.get(studentId))
         .filter(Boolean)
-        .map((student: any) => `${student.first_name || ''} ${student.last_name || ''}`.trim())
+        .map((student: any) =>
+          `${student.first_name || ''} ${student.last_name || ''}`.trim()
+        )
         .filter(Boolean);
       return {
         id: s.id,
@@ -79,5 +92,3 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Server error' }, { status: 500 });
   }
 }
-
-

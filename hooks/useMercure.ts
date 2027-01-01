@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import { useEffect, useRef } from "react";
-import { mercureUserTopic, mercureThreadTopic } from "@/lib/mercure-topics";
+import { useEffect, useRef } from 'react';
+import { mercureUserTopic, mercureThreadTopic } from '@/lib/mercure-topics';
 
 type UseMercureOptions = {
   topics: Array<string | null | undefined>;
@@ -11,7 +11,11 @@ type UseMercureOptions = {
 
 export { mercureUserTopic, mercureThreadTopic };
 
-export function useMercure({ topics, enabled = true, onMessage }: UseMercureOptions) {
+export function useMercure({
+  topics,
+  enabled = true,
+  onMessage,
+}: UseMercureOptions) {
   const onMessageRef = useRef(onMessage);
   const topicsKey = topics.filter(Boolean).join('|');
 
@@ -21,20 +25,29 @@ export function useMercure({ topics, enabled = true, onMessage }: UseMercureOpti
 
   useEffect(() => {
     const hubUrl = process.env.NEXT_PUBLIC_MERCURE_URL;
-    const cleanTopics = Array.from(new Set(topicsKey.split('|').filter(Boolean)));
+    const cleanTopics = Array.from(
+      new Set(topicsKey.split('|').filter(Boolean))
+    );
 
-    if (!enabled || !hubUrl || cleanTopics.length === 0 || typeof EventSource === "undefined") {
+    if (
+      !enabled ||
+      !hubUrl ||
+      cleanTopics.length === 0 ||
+      typeof EventSource === 'undefined'
+    ) {
       return;
     }
 
     const url = new URL(hubUrl);
-    cleanTopics.forEach((topic) => url.searchParams.append("topic", topic));
+    cleanTopics.forEach(topic => url.searchParams.append('topic', topic));
 
     const source = new EventSource(url.toString(), { withCredentials: true });
-    source.onmessage = (event) => onMessageRef.current(event);
+    source.onmessage = event => onMessageRef.current(event);
     source.onerror = () => {
-      if (process.env.NODE_ENV === "development") {
-        console.warn("[mercure] Connexion SSE interrompue, reconnexion automatique du navigateur.");
+      if (process.env.NODE_ENV === 'development') {
+        console.warn(
+          '[mercure] Connexion SSE interrompue, reconnexion automatique du navigateur.'
+        );
       }
     };
 

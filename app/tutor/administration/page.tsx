@@ -1,5 +1,8 @@
-"use client";
-import { getSessionStatusLabel, getPaymentStatusLabel } from '@/lib/status-labels';
+'use client';
+import {
+  getSessionStatusLabel,
+  getPaymentStatusLabel,
+} from '@/lib/status-labels';
 export const dynamic = 'force-dynamic';
 
 import { useState, useEffect, useMemo, Suspense } from 'react';
@@ -74,11 +77,12 @@ interface Review {
   createdAt: string;
 }
 
-
 function AdministrationPageContent() {
   const { user, loading } = useAuth(['TUTOR', 'ADMIN']);
   const searchParams = useSearchParams();
-  const [activeTab, setActiveTab] = useState<'users' | 'sessions' | 'payments' | 'reviews' | 'assignments' | 'sync'>('users');
+  const [activeTab, setActiveTab] = useState<
+    'users' | 'sessions' | 'payments' | 'reviews' | 'assignments' | 'sync'
+  >('users');
   const [users, setUsers] = useState<User[]>([]);
   const [sessions, setSessions] = useState<Session[]>([]);
   const [payments, setPayments] = useState<Payment[]>([]);
@@ -90,7 +94,8 @@ function AdministrationPageContent() {
   const [showAssignmentModal, setShowAssignmentModal] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const [editingSession, setEditingSession] = useState<Session | null>(null);
-  const [selectedUserForAssignments, setSelectedUserForAssignments] = useState<User | null>(null);
+  const [selectedUserForAssignments, setSelectedUserForAssignments] =
+    useState<User | null>(null);
   const [userAssignments, setUserAssignments] = useState<any[]>([]);
   const [availableUsers, setAvailableUsers] = useState<any[]>([]);
 
@@ -117,22 +122,30 @@ function AdministrationPageContent() {
       if (response.ok) {
         const data = await response.json();
         setUserAssignments(data.assignments || []);
-        
+
         // Récupérer les utilisateurs disponibles pour l'assignation
         // Si l'utilisateur est un étudiant, on veut les tuteurs disponibles
         // Si l'utilisateur est un tuteur, on veut les étudiants disponibles
         const targetRole = user.role === 'STUDENT' ? 'TUTOR' : 'STUDENT';
-        const availableResponse = await fetch(`/api/admin/assignments/available-users?role=${targetRole}`);
+        const availableResponse = await fetch(
+          `/api/admin/assignments/available-users?role=${targetRole}`
+        );
         if (availableResponse.ok) {
           const availableData = await availableResponse.json();
           setAvailableUsers(availableData.users || []);
         } else {
           const errorData = await availableResponse.json();
-          console.error('Erreur lors de la récupération des utilisateurs disponibles:', errorData);
+          console.error(
+            'Erreur lors de la récupération des utilisateurs disponibles:',
+            errorData
+          );
         }
       } else {
         const errorData = await response.json();
-        console.error('Erreur lors de la récupération des assignations:', errorData);
+        console.error(
+          'Erreur lors de la récupération des assignations:',
+          errorData
+        );
       }
     } catch (error) {
       console.error('Erreur lors de la récupération des assignations:', error);
@@ -142,21 +155,26 @@ function AdministrationPageContent() {
   // Gérer les paramètres d'URL pour ouvrir directement l'onglet assignments avec un étudiant sélectionné
   useEffect(() => {
     if (!searchParams) return;
-    
+
     const tab = searchParams.get('tab');
     const studentId = searchParams.get('studentId');
-    
+
     if (tab === 'assignments') {
       setActiveTab('assignments');
     }
-    
+
     if (studentId && users.length > 0) {
-      const student = users.find(u => u.id === studentId && u.role === 'STUDENT');
+      const student = users.find(
+        u => u.id === studentId && u.role === 'STUDENT'
+      );
       if (student) {
         setSelectedUserForAssignments(student);
         // Appeler handleViewAssignments de manière asynchrone
         handleViewAssignments(student).catch(err => {
-          console.error('Erreur lors de la récupération des assignations:', err);
+          console.error(
+            'Erreur lors de la récupération des assignations:',
+            err
+          );
         });
       }
     }
@@ -197,7 +215,7 @@ function AdministrationPageContent() {
         const reviewsData = await reviewsResponse.json();
         setReviews(reviewsData.reviews || []);
       }
-      
+
       setDataLoaded(true);
     } catch (_error) {
       console.warn('Erreur lors du chargement des données:', _error);
@@ -207,12 +225,19 @@ function AdministrationPageContent() {
   };
 
   const handleResetPassword = async (userId: string) => {
-    if (askForConfirmation('Êtes-vous sûr de vouloir réinitialiser le mot de passe de cet utilisateur ?')) {
+    if (
+      askForConfirmation(
+        'Êtes-vous sûr de vouloir réinitialiser le mot de passe de cet utilisateur ?'
+      )
+    ) {
       try {
-        const response = await fetch(`/api/admin/users/${userId}/reset-password`, {
-          method: 'POST'
-        });
-        
+        const response = await fetch(
+          `/api/admin/users/${userId}/reset-password`,
+          {
+            method: 'POST',
+          }
+        );
+
         if (response.ok) {
           fetchData();
         }
@@ -222,7 +247,10 @@ function AdministrationPageContent() {
     }
   };
 
-  const handleModerateReview = async (reviewId: string, isApproved: boolean) => {
+  const handleModerateReview = async (
+    reviewId: string,
+    isApproved: boolean
+  ) => {
     try {
       const response = await fetch(`/api/admin/reviews/${reviewId}`, {
         method: 'PATCH',
@@ -258,16 +286,19 @@ function AdministrationPageContent() {
     }
   };
 
-  const handleToggleUserStatus = async (userId: string, currentStatus: boolean) => {
+  const handleToggleUserStatus = async (
+    userId: string,
+    currentStatus: boolean
+  ) => {
     try {
       const response = await fetch(`/api/admin/users/${userId}/toggle-status`, {
         method: 'PATCH',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ is_active: !currentStatus })
+        body: JSON.stringify({ is_active: !currentStatus }),
       });
-      
+
       if (response.ok) {
         fetchData();
       }
@@ -281,11 +312,11 @@ function AdministrationPageContent() {
       const response = await fetch('/api/admin/users', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
         },
-        body: JSON.stringify(userData)
+        body: JSON.stringify(userData),
       });
-      
+
       if (response.ok) {
         await response.json();
         setShowUserModal(false);
@@ -293,10 +324,10 @@ function AdministrationPageContent() {
       } else {
         const errorText = await response.text();
         console.warn('❌ Erreur API:', response.status, errorText);
-        
+
         try {
           const parsedError = JSON.parse(errorText);
-          console.warn('Détails de l\'erreur:', parsedError);
+          console.warn("Détails de l'erreur:", parsedError);
         } catch {
           // Ignore parse errors
         }
@@ -314,7 +345,10 @@ function AdministrationPageContent() {
     }
   };
 
-  const handleSaveSession = async (sessionId: string, sessionData: Partial<Session>) => {
+  const handleSaveSession = async (
+    sessionId: string,
+    sessionData: Partial<Session>
+  ) => {
     if (editingSession) {
       await handleUpdateSession(sessionId, sessionData);
     } else {
@@ -327,11 +361,11 @@ function AdministrationPageContent() {
       const response = await fetch(`/api/admin/users/${userId}`, {
         method: 'PUT',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
         },
-        body: JSON.stringify(userData)
+        body: JSON.stringify(userData),
       });
-      
+
       if (response.ok) {
         await response.json();
         setShowUserModal(false);
@@ -340,10 +374,10 @@ function AdministrationPageContent() {
       } else {
         const errorText = await response.text();
         console.warn('❌ Erreur API:', response.status, errorText);
-        
+
         try {
           const parsedError = JSON.parse(errorText);
-          console.warn('Détails de l\'erreur:', parsedError);
+          console.warn("Détails de l'erreur:", parsedError);
         } catch {
           // Ignore parse errors
         }
@@ -354,12 +388,16 @@ function AdministrationPageContent() {
   };
 
   const handleDeleteUser = async (userId: string) => {
-    if (askForConfirmation('Êtes-vous sûr de vouloir supprimer cet utilisateur ? Cette action est irréversible.')) {
+    if (
+      askForConfirmation(
+        'Êtes-vous sûr de vouloir supprimer cet utilisateur ? Cette action est irréversible.'
+      )
+    ) {
       try {
         const response = await fetch(`/api/admin/users/${userId}`, {
-          method: 'DELETE'
+          method: 'DELETE',
         });
-        
+
         if (response.ok) {
           fetchData();
         } else {
@@ -376,11 +414,11 @@ function AdministrationPageContent() {
       const response = await fetch('/api/admin/sessions', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
         },
-        body: JSON.stringify(sessionData)
+        body: JSON.stringify(sessionData),
       });
-      
+
       if (response.ok) {
         setShowSessionModal(false);
         fetchData();
@@ -392,16 +430,19 @@ function AdministrationPageContent() {
     }
   };
 
-  const handleUpdateSession = async (sessionId: string, sessionData: Partial<Session>) => {
+  const handleUpdateSession = async (
+    sessionId: string,
+    sessionData: Partial<Session>
+  ) => {
     try {
       const response = await fetch(`/api/admin/sessions/${sessionId}`, {
         method: 'PUT',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
         },
-        body: JSON.stringify(sessionData)
+        body: JSON.stringify(sessionData),
       });
-      
+
       if (response.ok) {
         setShowSessionModal(false);
         setEditingSession(null);
@@ -415,12 +456,16 @@ function AdministrationPageContent() {
   };
 
   const handleDeleteSession = async (sessionId: string) => {
-    if (askForConfirmation('Êtes-vous sûr de vouloir supprimer cette session ? Cette action est irréversible.')) {
+    if (
+      askForConfirmation(
+        'Êtes-vous sûr de vouloir supprimer cette session ? Cette action est irréversible.'
+      )
+    ) {
       try {
         const response = await fetch(`/api/admin/sessions/${sessionId}`, {
-          method: 'DELETE'
+          method: 'DELETE',
         });
-        
+
         if (response.ok) {
           fetchData();
         } else {
@@ -433,12 +478,16 @@ function AdministrationPageContent() {
   };
 
   const handleSyncProfiles = async () => {
-    if (askForConfirmation('Êtes-vous sûr de vouloir synchroniser les profils ? Cela créera les profils manquants.')) {
+    if (
+      askForConfirmation(
+        'Êtes-vous sûr de vouloir synchroniser les profils ? Cela créera les profils manquants.'
+      )
+    ) {
       try {
         const response = await fetch('/api/admin/sync-profiles', {
-          method: 'POST'
+          method: 'POST',
         });
-        
+
         if (response.ok) {
           await response.json();
           fetchData();
@@ -451,13 +500,18 @@ function AdministrationPageContent() {
     }
   };
 
-
   const handleAssignUser = async (targetUserId: string, notes?: string) => {
     if (!selectedUserForAssignments) return;
 
     try {
-      const tutorId = selectedUserForAssignments.role === 'TUTOR' ? selectedUserForAssignments.id : targetUserId;
-      const studentId = selectedUserForAssignments.role === 'STUDENT' ? selectedUserForAssignments.id : targetUserId;
+      const tutorId =
+        selectedUserForAssignments.role === 'TUTOR'
+          ? selectedUserForAssignments.id
+          : targetUserId;
+      const studentId =
+        selectedUserForAssignments.role === 'STUDENT'
+          ? selectedUserForAssignments.id
+          : targetUserId;
 
       const response = await fetch('/api/admin/assignments/assign', {
         method: 'POST',
@@ -465,32 +519,41 @@ function AdministrationPageContent() {
         body: JSON.stringify({
           tutorId,
           studentId,
-          notes
-        })
+          notes,
+        }),
       });
 
       if (response.ok) {
         // Recharger les assignations
         handleViewAssignments(selectedUserForAssignments);
-        } else {
-          const errorData = await response.json();
-          console.error(`Erreur: ${errorData.error}`);
-        }
-      } catch (error) {
-        console.error('Erreur lors de l\'assignation:', error);
+      } else {
+        const errorData = await response.json();
+        console.error(`Erreur: ${errorData.error}`);
       }
+    } catch (error) {
+      console.error("Erreur lors de l'assignation:", error);
+    }
   };
 
   const handleUnassignUser = async (targetUserId: string) => {
     if (!selectedUserForAssignments) return;
 
     try {
-      const tutorId = selectedUserForAssignments.role === 'TUTOR' ? selectedUserForAssignments.id : targetUserId;
-      const studentId = selectedUserForAssignments.role === 'STUDENT' ? selectedUserForAssignments.id : targetUserId;
+      const tutorId =
+        selectedUserForAssignments.role === 'TUTOR'
+          ? selectedUserForAssignments.id
+          : targetUserId;
+      const studentId =
+        selectedUserForAssignments.role === 'STUDENT'
+          ? selectedUserForAssignments.id
+          : targetUserId;
 
-      const response = await fetch(`/api/admin/assignments/unassign?tutorId=${tutorId}&studentId=${studentId}`, {
-        method: 'DELETE'
-      });
+      const response = await fetch(
+        `/api/admin/assignments/unassign?tutorId=${tutorId}&studentId=${studentId}`,
+        {
+          method: 'DELETE',
+        }
+      );
 
       if (response.ok) {
         // Recharger les assignations
@@ -506,10 +569,14 @@ function AdministrationPageContent() {
 
   if (loading || (user && isAdmin && !dataLoaded && loadingData)) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="flex min-h-screen items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-          <p>{loading ? 'Vérification de l\'authentification...' : 'Chargement des données d\'administration...'}</p>
+          <div className="border-primary mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-b-2"></div>
+          <p>
+            {loading
+              ? "Vérification de l'authentification..."
+              : "Chargement des données d'administration..."}
+          </p>
         </div>
       </div>
     );
@@ -517,12 +584,15 @@ function AdministrationPageContent() {
 
   if (!isAdmin) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="flex min-h-screen items-center justify-center">
         <div className="text-center">
-          <div className="text-red-500 text-6xl mb-4">🚫</div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Accès refusé</h1>
+          <div className="mb-4 text-6xl text-red-500">🚫</div>
+          <h1 className="mb-2 text-2xl font-bold text-gray-900 dark:text-white">
+            Accès refusé
+          </h1>
           <p className="text-gray-600 dark:text-gray-400">
-            Vous n'avez pas les permissions nécessaires pour accéder à cette section.
+            Vous n'avez pas les permissions nécessaires pour accéder à cette
+            section.
           </p>
         </div>
       </div>
@@ -532,7 +602,7 @@ function AdministrationPageContent() {
   return (
     <div className="p-6">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+        <h1 className="mb-2 text-3xl font-bold text-gray-900 dark:text-white">
           Administration de la plateforme
         </h1>
         <p className="text-gray-600 dark:text-gray-400">
@@ -549,17 +619,21 @@ function AdministrationPageContent() {
               { id: 'users', label: 'Utilisateurs', count: users.length },
               { id: 'sessions', label: 'Sessions', count: sessions.length },
               { id: 'payments', label: 'Paiements', count: payments.length },
-              { id: 'reviews', label: 'Commentaires', count: reviews.filter((review) => !review.isApproved).length },
+              {
+                id: 'reviews',
+                label: 'Commentaires',
+                count: reviews.filter(review => !review.isApproved).length,
+              },
               { id: 'assignments', label: 'Assignations', count: 0 },
-              { id: 'sync', label: 'Synchronisation', count: 0 }
-            ].map((tab) => (
+              { id: 'sync', label: 'Synchronisation', count: 0 },
+            ].map(tab => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as any)}
-                className={`py-2 px-1 border-b-2 font-medium text-sm ${
+                className={`border-b-2 px-1 py-2 text-sm font-medium ${
                   activeTab === tab.id
                     ? 'border-primary text-primary'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
+                    : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300'
                 }`}
               >
                 {tab.label} ({tab.count})
@@ -572,15 +646,15 @@ function AdministrationPageContent() {
       {/* Contenu des onglets */}
       {loadingData ? (
         <div className="flex items-center justify-center py-12">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+          <div className="border-primary h-8 w-8 animate-spin rounded-full border-b-2"></div>
           <span className="ml-2">Chargement des données...</span>
         </div>
       ) : (
         <>
           {/* Onglet Utilisateurs */}
           {activeTab === 'users' && (
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow">
-              <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
+            <div className="rounded-lg bg-white shadow dark:bg-gray-800">
+              <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4 dark:border-gray-700">
                 <h2 className="text-lg font-medium text-gray-900 dark:text-white">
                   Gestion des utilisateurs
                 </h2>
@@ -589,7 +663,7 @@ function AdministrationPageContent() {
                     setEditingUser(null);
                     setShowUserModal(true);
                   }}
-                  className="bg-primary text-white px-4 py-2 rounded-md hover:bg-primary/90 transition-colors"
+                  className="bg-primary hover:bg-primary/90 rounded-md px-4 py-2 text-white transition-colors"
                 >
                   + Ajouter un utilisateur
                 </button>
@@ -598,28 +672,28 @@ function AdministrationPageContent() {
                 <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                   <thead className="bg-gray-50 dark:bg-gray-700">
                     <tr>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-300">
                         Utilisateur
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-300">
                         Rôle
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-300">
                         Statut
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-300">
                         Date de création
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-300">
                         Profil
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-300">
                         Actions
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                    {users.map((user) => (
+                  <tbody className="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-800">
+                    {users.map(user => (
                       <tr key={user.id}>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div>
@@ -632,38 +706,46 @@ function AdministrationPageContent() {
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                            user.role === 'ADMIN' ? 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200' :
-                            user.role === 'TUTOR' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' :
-                            'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
-                          }`}>
+                          <span
+                            className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${
+                              user.role === 'ADMIN'
+                                ? 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
+                                : user.role === 'TUTOR'
+                                  ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200'
+                                  : 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
+                            }`}
+                          >
                             {user.role}
                           </span>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                            user.is_active 
-                              ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
-                              : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
-                          }`}>
+                          <span
+                            className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${
+                              user.is_active
+                                ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
+                                : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
+                            }`}
+                          >
                             {user.is_active ? 'Actif' : 'Inactif'}
                           </span>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                          {new Date(user.created_at).toLocaleDateString('fr-FR')}
+                        <td className="px-6 py-4 text-sm whitespace-nowrap text-gray-500 dark:text-gray-400">
+                          {new Date(user.created_at).toLocaleDateString(
+                            'fr-FR'
+                          )}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                        <td className="px-6 py-4 text-sm whitespace-nowrap text-gray-500 dark:text-gray-400">
                           {user.profile ? (
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                            <span className="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800 dark:bg-green-900 dark:text-green-200">
                               ✓ Complet
                             </span>
                           ) : (
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200">
+                            <span className="inline-flex items-center rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-medium text-red-800 dark:bg-red-900 dark:text-red-200">
                               ✗ Manquant
                             </span>
                           )}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+                        <td className="space-x-2 px-6 py-4 text-sm font-medium whitespace-nowrap">
                           <button
                             onClick={() => {
                               setEditingUser(user);
@@ -680,9 +762,11 @@ function AdministrationPageContent() {
                             Réinitialiser mot de passe
                           </button>
                           <button
-                            onClick={() => handleToggleUserStatus(user.id, user.is_active)}
+                            onClick={() =>
+                              handleToggleUserStatus(user.id, user.is_active)
+                            }
                             className={`${
-                              user.is_active 
+                              user.is_active
                                 ? 'text-yellow-600 hover:text-yellow-900 dark:text-yellow-400 dark:hover:text-yellow-300'
                                 : 'text-green-600 hover:text-green-900 dark:text-green-400 dark:hover:text-green-300'
                             }`}
@@ -706,8 +790,8 @@ function AdministrationPageContent() {
 
           {/* Onglet Sessions */}
           {activeTab === 'sessions' && (
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow">
-              <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
+            <div className="rounded-lg bg-white shadow dark:bg-gray-800">
+              <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4 dark:border-gray-700">
                 <h2 className="text-lg font-medium text-gray-900 dark:text-white">
                   Gestion des sessions
                 </h2>
@@ -716,7 +800,7 @@ function AdministrationPageContent() {
                     setEditingSession(null);
                     setShowSessionModal(true);
                   }}
-                  className="bg-primary text-white px-4 py-2 rounded-md hover:bg-primary/90 transition-colors"
+                  className="bg-primary hover:bg-primary/90 rounded-md px-4 py-2 text-white transition-colors"
                 >
                   + Ajouter une session
                 </button>
@@ -725,59 +809,67 @@ function AdministrationPageContent() {
                 <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                   <thead className="bg-gray-50 dark:bg-gray-700">
                     <tr>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-300">
                         Étudiant
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-300">
                         Tuteur
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-300">
                         Matière
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-300">
                         Statut
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-300">
                         Durée
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-300">
                         Note
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-300">
                         Actions
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                    {sessions.map((session) => (
+                  <tbody className="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-800">
+                    {sessions.map(session => (
                       <tr key={session.id}>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
+                        <td className="px-6 py-4 text-sm font-medium whitespace-nowrap text-gray-900 dark:text-white">
                           {session.student_name}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                        <td className="px-6 py-4 text-sm whitespace-nowrap text-gray-500 dark:text-gray-400">
                           {session.tutor_name}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                        <td className="px-6 py-4 text-sm whitespace-nowrap text-gray-500 dark:text-gray-400">
                           {session.subject} ({session.level})
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                            session.status === 'PENDING' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200' :
-                            session.status === 'COMPLETED' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' :
-                            session.status === 'IN_PROGRESS' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' :
-                            session.status === 'CANCELLED' ? 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200' :
-                            'bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200'
-                          }`}>
+                          <span
+                            className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${
+                              session.status === 'PENDING'
+                                ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'
+                                : session.status === 'COMPLETED'
+                                  ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
+                                  : session.status === 'IN_PROGRESS'
+                                    ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200'
+                                    : session.status === 'CANCELLED'
+                                      ? 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
+                                      : 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200'
+                            }`}
+                          >
                             {getSessionStatusLabel(session.status)}
                           </span>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                        <td className="px-6 py-4 text-sm whitespace-nowrap text-gray-500 dark:text-gray-400">
                           {formatMinutes(session.duration_minutes)}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                          {session.student_rating ? `${session.student_rating}/5` : '-'}
+                        <td className="px-6 py-4 text-sm whitespace-nowrap text-gray-500 dark:text-gray-400">
+                          {session.student_rating
+                            ? `${session.student_rating}/5`
+                            : '-'}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+                        <td className="space-x-2 px-6 py-4 text-sm font-medium whitespace-nowrap">
                           <button
                             onClick={() => {
                               setEditingSession(session);
@@ -804,8 +896,8 @@ function AdministrationPageContent() {
 
           {/* Onglet Paiements */}
           {activeTab === 'payments' && (
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow">
-              <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+            <div className="rounded-lg bg-white shadow dark:bg-gray-800">
+              <div className="border-b border-gray-200 px-6 py-4 dark:border-gray-700">
                 <h2 className="text-lg font-medium text-gray-900 dark:text-white">
                   Gestion des paiements
                 </h2>
@@ -814,36 +906,36 @@ function AdministrationPageContent() {
                 <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                   <thead className="bg-gray-50 dark:bg-gray-700">
                     <tr>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-300">
                         Étudiant
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-300">
                         Tuteur
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-300">
                         Montant total
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-300">
                         Commission tuteur
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-300">
                         Commission plateforme
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-300">
                         Statut
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-300">
                         Date de paiement
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                    {payments.map((payment) => (
+                  <tbody className="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-800">
+                    {payments.map(payment => (
                       <tr key={payment.id}>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
+                        <td className="px-6 py-4 text-sm font-medium whitespace-nowrap text-gray-900 dark:text-white">
                           {payment.student_name}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                        <td className="px-6 py-4 text-sm whitespace-nowrap text-gray-500 dark:text-gray-400">
                           {payment.tutor_name}
                         </td>
                         {/* <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
@@ -856,16 +948,24 @@ function AdministrationPageContent() {
                           {(payment.platform_commission_cents / 100).toFixed(2)} €
                         </td> */}
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                            payment.status === 'PAID' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' :
-                            payment.status === 'PENDING' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200' :
-                            'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
-                          }`}>
+                          <span
+                            className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${
+                              payment.status === 'PAID'
+                                ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
+                                : payment.status === 'PENDING'
+                                  ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'
+                                  : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
+                            }`}
+                          >
                             {getPaymentStatusLabel(payment.status)}
                           </span>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                          {payment.paid_at ? new Date(payment.paid_at).toLocaleDateString('fr-FR') : '-'}
+                        <td className="px-6 py-4 text-sm whitespace-nowrap text-gray-500 dark:text-gray-400">
+                          {payment.paid_at
+                            ? new Date(payment.paid_at).toLocaleDateString(
+                                'fr-FR'
+                              )
+                            : '-'}
                         </td>
                       </tr>
                     ))}
@@ -877,41 +977,42 @@ function AdministrationPageContent() {
 
           {/* Onglet Commentaires */}
           {activeTab === 'reviews' && (
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow">
-              <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+            <div className="rounded-lg bg-white shadow dark:bg-gray-800">
+              <div className="border-b border-gray-200 px-6 py-4 dark:border-gray-700">
                 <h2 className="text-lg font-medium text-gray-900 dark:text-white">
                   Modération des commentaires
                 </h2>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                  Publiez les commentaires validés ou retirez ceux qui ne doivent plus apparaître.
+                <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                  Publiez les commentaires validés ou retirez ceux qui ne
+                  doivent plus apparaître.
                 </p>
               </div>
               <div className="overflow-x-auto">
                 <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                   <thead className="bg-gray-50 dark:bg-gray-700">
                     <tr>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-300">
                         Auteur
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-300">
                         Tuteur
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-300">
                         Commentaire
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-300">
                         Statut
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-300">
                         Date
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-300">
                         Actions
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                    {reviews.map((review) => (
+                  <tbody className="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-800">
+                    {reviews.map(review => (
                       <tr key={review.id}>
                         <td className="px-6 py-4 align-top">
                           <div className="text-sm font-medium text-gray-900 dark:text-white">
@@ -933,20 +1034,29 @@ function AdministrationPageContent() {
                           </div>
                         </td>
                         <td className="px-6 py-4 align-top">
-                          <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                            review.isApproved
-                              ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
-                              : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'
-                          }`}>
+                          <span
+                            className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${
+                              review.isApproved
+                                ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
+                                : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'
+                            }`}
+                          >
                             {review.isApproved ? 'Publié' : 'En attente'}
                           </span>
                         </td>
                         <td className="px-6 py-4 align-top text-sm text-gray-500 dark:text-gray-400">
-                          {new Date(review.createdAt).toLocaleDateString('fr-FR')}
+                          {new Date(review.createdAt).toLocaleDateString(
+                            'fr-FR'
+                          )}
                         </td>
-                        <td className="px-6 py-4 align-top text-sm font-medium space-x-2">
+                        <td className="space-x-2 px-6 py-4 align-top text-sm font-medium">
                           <button
-                            onClick={() => handleModerateReview(review.id, !review.isApproved)}
+                            onClick={() =>
+                              handleModerateReview(
+                                review.id,
+                                !review.isApproved
+                              )
+                            }
                             className={`${
                               review.isApproved
                                 ? 'text-yellow-600 hover:text-yellow-900 dark:text-yellow-400 dark:hover:text-yellow-300'
@@ -966,7 +1076,10 @@ function AdministrationPageContent() {
                     ))}
                     {reviews.length === 0 && (
                       <tr>
-                        <td colSpan={6} className="px-6 py-8 text-center text-sm text-gray-500 dark:text-gray-400">
+                        <td
+                          colSpan={6}
+                          className="px-6 py-8 text-center text-sm text-gray-500 dark:text-gray-400"
+                        >
                           Aucun commentaire à modérer.
                         </td>
                       </tr>
@@ -979,12 +1092,12 @@ function AdministrationPageContent() {
 
           {/* Onglet Assignations */}
           {activeTab === 'assignments' && (
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow">
-              <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+            <div className="rounded-lg bg-white shadow dark:bg-gray-800">
+              <div className="border-b border-gray-200 px-6 py-4 dark:border-gray-700">
                 <h2 className="text-lg font-medium text-gray-900 dark:text-white">
                   Gestion des assignations tuteur-élève
                 </h2>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
                   Gérez les assignations entre tuteurs et étudiants
                 </p>
               </div>
@@ -993,60 +1106,66 @@ function AdministrationPageContent() {
                   <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                     <thead className="bg-gray-50 dark:bg-gray-700">
                       <tr>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                        <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-300">
                           Utilisateur
                         </th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                        <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-300">
                           Rôle
                         </th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                        <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-300">
                           E-mail
                         </th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                        <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-300">
                           Statut
                         </th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                        <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-300">
                           Actions
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                      {users.filter(u => u.role === 'TUTOR' || u.role === 'STUDENT').map((user) => (
-                        <tr key={user.id}>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
-                            {user.first_name} {user.last_name}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                            <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                              user.role === 'TUTOR' 
-                                ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200'
-                                : 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
-                            }`}>
-                              {user.role === 'TUTOR' ? 'Tuteur' : 'Étudiant'}
-                            </span>
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                            {user.email}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                            <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                              user.is_active 
-                                ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
-                                : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
-                            }`}>
-                              {user.is_active ? 'Actif' : 'Inactif'}
-                            </span>
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                            <button
-                              onClick={() => handleViewAssignments(user)}
-                              className="text-primary hover:text-primary-dark mr-3"
-                            >
-                              Gérer les assignations
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
+                    <tbody className="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-800">
+                      {users
+                        .filter(u => u.role === 'TUTOR' || u.role === 'STUDENT')
+                        .map(user => (
+                          <tr key={user.id}>
+                            <td className="px-6 py-4 text-sm font-medium whitespace-nowrap text-gray-900 dark:text-white">
+                              {user.first_name} {user.last_name}
+                            </td>
+                            <td className="px-6 py-4 text-sm whitespace-nowrap text-gray-500 dark:text-gray-400">
+                              <span
+                                className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${
+                                  user.role === 'TUTOR'
+                                    ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200'
+                                    : 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
+                                }`}
+                              >
+                                {user.role === 'TUTOR' ? 'Tuteur' : 'Étudiant'}
+                              </span>
+                            </td>
+                            <td className="px-6 py-4 text-sm whitespace-nowrap text-gray-500 dark:text-gray-400">
+                              {user.email}
+                            </td>
+                            <td className="px-6 py-4 text-sm whitespace-nowrap text-gray-500 dark:text-gray-400">
+                              <span
+                                className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${
+                                  user.is_active
+                                    ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
+                                    : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
+                                }`}
+                              >
+                                {user.is_active ? 'Actif' : 'Inactif'}
+                              </span>
+                            </td>
+                            <td className="px-6 py-4 text-sm font-medium whitespace-nowrap">
+                              <button
+                                onClick={() => handleViewAssignments(user)}
+                                className="text-primary hover:text-primary-dark mr-3"
+                              >
+                                Gérer les assignations
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
                     </tbody>
                   </table>
                 </div>
@@ -1056,106 +1175,145 @@ function AdministrationPageContent() {
 
           {/* Onglet Synchronisation */}
           {activeTab === 'sync' && (
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow">
-              <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+            <div className="rounded-lg bg-white shadow dark:bg-gray-800">
+              <div className="border-b border-gray-200 px-6 py-4 dark:border-gray-700">
                 <h2 className="text-lg font-medium text-gray-900 dark:text-white">
                   Synchronisation des profils
                 </h2>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
                   Synchronisez les profils des utilisateurs avec leurs rôles
                 </p>
               </div>
               <div className="p-6">
                 <div className="mb-6">
-                  <h3 className="text-md font-medium text-gray-900 dark:text-white mb-4">
+                  <h3 className="text-md mb-4 font-medium text-gray-900 dark:text-white">
                     État actuel des profils
                   </h3>
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                    <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
-                      <h4 className="font-medium text-blue-900 dark:text-blue-100 mb-2">👨‍🏫 Tuteurs</h4>
+
+                  <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div className="rounded-lg bg-blue-50 p-4 dark:bg-blue-900/20">
+                      <h4 className="mb-2 font-medium text-blue-900 dark:text-blue-100">
+                        👨‍🏫 Tuteurs
+                      </h4>
                       <div className="space-y-2">
-                        {users.filter(u => u.role === 'TUTOR').map(tutor => (
-                          <div key={tutor.id} className="flex items-center justify-between text-sm">
-                            <span className="text-blue-800 dark:text-blue-200">
-                              {tutor.first_name} {tutor.last_name}
-                            </span>
-                            <span className={`px-2 py-1 rounded-full text-xs ${
-                              tutor.profile 
-                                ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
-                                : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
-                            }`}>
-                              {tutor.profile ? 'Profil OK' : 'Profil manquant'}
-                            </span>
-                          </div>
-                        ))}
+                        {users
+                          .filter(u => u.role === 'TUTOR')
+                          .map(tutor => (
+                            <div
+                              key={tutor.id}
+                              className="flex items-center justify-between text-sm"
+                            >
+                              <span className="text-blue-800 dark:text-blue-200">
+                                {tutor.first_name} {tutor.last_name}
+                              </span>
+                              <span
+                                className={`rounded-full px-2 py-1 text-xs ${
+                                  tutor.profile
+                                    ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
+                                    : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
+                                }`}
+                              >
+                                {tutor.profile
+                                  ? 'Profil OK'
+                                  : 'Profil manquant'}
+                              </span>
+                            </div>
+                          ))}
                       </div>
                     </div>
 
-                    <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg">
-                      <h4 className="font-medium text-green-900 dark:text-green-100 mb-2">👨‍🎓 Étudiants</h4>
+                    <div className="rounded-lg bg-green-50 p-4 dark:bg-green-900/20">
+                      <h4 className="mb-2 font-medium text-green-900 dark:text-green-100">
+                        👨‍🎓 Étudiants
+                      </h4>
                       <div className="space-y-2">
-                        {users.filter(u => u.role === 'STUDENT').map(student => (
-                          <div key={student.id} className="flex items-center justify-between text-sm">
-                            <span className="text-green-800 dark:text-green-200">
-                              {student.first_name} {student.last_name}
-                            </span>
-                            <span className={`px-2 py-1 rounded-full text-xs ${
-                              student.profile 
-                                ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
-                                : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
-                            }`}>
-                              {student.profile ? 'Profil OK' : 'Profil manquant'}
-                            </span>
-                          </div>
-                        ))}
+                        {users
+                          .filter(u => u.role === 'STUDENT')
+                          .map(student => (
+                            <div
+                              key={student.id}
+                              className="flex items-center justify-between text-sm"
+                            >
+                              <span className="text-green-800 dark:text-green-200">
+                                {student.first_name} {student.last_name}
+                              </span>
+                              <span
+                                className={`rounded-full px-2 py-1 text-xs ${
+                                  student.profile
+                                    ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
+                                    : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
+                                }`}
+                              >
+                                {student.profile
+                                  ? 'Profil OK'
+                                  : 'Profil manquant'}
+                              </span>
+                            </div>
+                          ))}
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
-                  <h3 className="text-md font-medium text-gray-900 dark:text-white mb-4">
+                <div className="border-t border-gray-200 pt-6 dark:border-gray-700">
+                  <h3 className="text-md mb-4 font-medium text-gray-900 dark:text-white">
                     Actions de synchronisation
                   </h3>
-                  
+
                   <div className="space-y-4">
-                    <div className="bg-yellow-50 dark:bg-yellow-900/20 p-4 rounded-lg">
-                      <h4 className="font-medium text-yellow-900 dark:text-yellow-100 mb-2">
+                    <div className="rounded-lg bg-yellow-50 p-4 dark:bg-yellow-900/20">
+                      <h4 className="mb-2 font-medium text-yellow-900 dark:text-yellow-100">
                         🔄 Synchroniser les profils manquants
                       </h4>
-                      <p className="text-sm text-yellow-800 dark:text-yellow-200 mb-3">
-                        Cette action créera automatiquement les profils manquants pour tous les utilisateurs 
-                        qui n'ont pas encore de profil associé à leur rôle.
+                      <p className="mb-3 text-sm text-yellow-800 dark:text-yellow-200">
+                        Cette action créera automatiquement les profils
+                        manquants pour tous les utilisateurs qui n'ont pas
+                        encore de profil associé à leur rôle.
                       </p>
                       <button
                         onClick={handleSyncProfiles}
-                        className="bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded-md transition-colors"
+                        className="rounded-md bg-yellow-600 px-4 py-2 text-white transition-colors hover:bg-yellow-700"
                       >
                         Synchroniser maintenant
                       </button>
                     </div>
 
-                    <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
-                      <h4 className="font-medium text-blue-900 dark:text-blue-100 mb-2">
+                    <div className="rounded-lg bg-blue-50 p-4 dark:bg-blue-900/20">
+                      <h4 className="mb-2 font-medium text-blue-900 dark:text-blue-100">
                         📊 Statistiques
                       </h4>
                       <div className="grid grid-cols-2 gap-4 text-sm">
                         <div>
-                          <span className="text-blue-800 dark:text-blue-200">Total utilisateurs:</span>
-                          <span className="ml-2 font-medium">{users.length}</span>
+                          <span className="text-blue-800 dark:text-blue-200">
+                            Total utilisateurs:
+                          </span>
+                          <span className="ml-2 font-medium">
+                            {users.length}
+                          </span>
                         </div>
                         <div>
-                          <span className="text-blue-800 dark:text-blue-200">Tuteurs:</span>
-                          <span className="ml-2 font-medium">{users.filter(u => u.role === 'TUTOR').length}</span>
+                          <span className="text-blue-800 dark:text-blue-200">
+                            Tuteurs:
+                          </span>
+                          <span className="ml-2 font-medium">
+                            {users.filter(u => u.role === 'TUTOR').length}
+                          </span>
                         </div>
                         <div>
-                          <span className="text-blue-800 dark:text-blue-200">Étudiants:</span>
-                          <span className="ml-2 font-medium">{users.filter(u => u.role === 'STUDENT').length}</span>
+                          <span className="text-blue-800 dark:text-blue-200">
+                            Étudiants:
+                          </span>
+                          <span className="ml-2 font-medium">
+                            {users.filter(u => u.role === 'STUDENT').length}
+                          </span>
                         </div>
                         <div>
-                          <span className="text-blue-800 dark:text-blue-200">Profils complets:</span>
-                          <span className="ml-2 font-medium">{users.filter(u => u.profile).length}</span>
+                          <span className="text-blue-800 dark:text-blue-200">
+                            Profils complets:
+                          </span>
+                          <span className="ml-2 font-medium">
+                            {users.filter(u => u.profile).length}
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -1213,9 +1371,17 @@ function AdministrationPageContent() {
 }
 
 // Composant Modal pour les utilisateurs
-function UserModal({ user, onSave, onClose }: {
+function UserModal({
+  user,
+  onSave,
+  onClose,
+}: {
   user: User | null;
-  onSave: (userId: string, userData: Partial<User>) => Promise<void> | void | ((userData: Partial<User>) => Promise<void> | void);
+  onSave: (
+    userId: string,
+    userData: Partial<User>
+  ) =>
+    Promise<void> | void | ((userData: Partial<User>) => Promise<void> | void);
   onClose: () => void;
 }) {
   const [formData, setFormData] = useState({
@@ -1223,69 +1389,83 @@ function UserModal({ user, onSave, onClose }: {
     last_name: user?.last_name || '',
     email: user?.email || '',
     role: user?.role || 'STUDENT',
-    is_active: user?.is_active ?? true
+    is_active: user?.is_active ?? true,
   });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (user) {
-      (onSave as (userId: string, userData: Partial<User>) => Promise<void>)(user.id, formData);
+      (onSave as (userId: string, userData: Partial<User>) => Promise<void>)(
+        user.id,
+        formData
+      );
     } else {
       (onSave as (userData: Partial<User>) => Promise<void>)(formData);
     }
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white dark:bg-gray-800 rounded-lg p-6 w-full max-w-md">
-        <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">
-          {user ? 'Modifier l\'utilisateur' : 'Créer un utilisateur'}
+    <div className="bg-opacity-50 fixed inset-0 z-50 flex items-center justify-center bg-black">
+      <div className="w-full max-w-md rounded-lg bg-white p-6 dark:bg-gray-800">
+        <h3 className="mb-4 text-lg font-medium text-gray-900 dark:text-white">
+          {user ? "Modifier l'utilisateur" : 'Créer un utilisateur'}
         </h3>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
               Prénom
             </label>
             <input
               type="text"
               value={formData.first_name}
-              onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:text-white"
+              onChange={e =>
+                setFormData({ ...formData, first_name: e.target.value })
+              }
+              className="focus:ring-primary w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
               required
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
               Nom
             </label>
             <input
               type="text"
               value={formData.last_name}
-              onChange={(e) => setFormData({ ...formData, last_name: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:text-white"
+              onChange={e =>
+                setFormData({ ...formData, last_name: e.target.value })
+              }
+              className="focus:ring-primary w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
               required
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
               E-mail
             </label>
             <input
               type="email"
               value={formData.email}
-              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:text-white"
+              onChange={e =>
+                setFormData({ ...formData, email: e.target.value })
+              }
+              className="focus:ring-primary w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
               required
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
               Rôle
             </label>
             <select
               value={formData.role}
-              onChange={(e) => setFormData({ ...formData, role: e.target.value as 'STUDENT' | 'TUTOR' | 'ADMIN' })}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:text-white"
+              onChange={e =>
+                setFormData({
+                  ...formData,
+                  role: e.target.value as 'STUDENT' | 'TUTOR' | 'ADMIN',
+                })
+              }
+              className="focus:ring-primary w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
             >
               <option value="STUDENT">Étudiant</option>
               <option value="TUTOR">Tuteur</option>
@@ -1297,10 +1477,15 @@ function UserModal({ user, onSave, onClose }: {
               type="checkbox"
               id="is_active"
               checked={formData.is_active}
-              onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
-              className="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded"
+              onChange={e =>
+                setFormData({ ...formData, is_active: e.target.checked })
+              }
+              className="text-primary focus:ring-primary h-4 w-4 rounded border-gray-300"
             />
-            <label htmlFor="is_active" className="ml-2 block text-sm text-gray-700 dark:text-gray-300">
+            <label
+              htmlFor="is_active"
+              className="ml-2 block text-sm text-gray-700 dark:text-gray-300"
+            >
               Compte actif
             </label>
           </div>
@@ -1308,13 +1493,13 @@ function UserModal({ user, onSave, onClose }: {
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-gray-700 dark:text-gray-300 bg-gray-200 dark:bg-gray-600 rounded-md hover:bg-gray-300 dark:hover:bg-gray-500"
+              className="rounded-md bg-gray-200 px-4 py-2 text-gray-700 hover:bg-gray-300 dark:bg-gray-600 dark:text-gray-300 dark:hover:bg-gray-500"
             >
               Annuler
             </button>
             <button
               type="submit"
-              className="px-4 py-2 bg-primary text-white rounded-md hover:bg-primary/90"
+              className="bg-primary hover:bg-primary/90 rounded-md px-4 py-2 text-white"
             >
               {user ? 'Modifier' : 'Créer'}
             </button>
@@ -1326,10 +1511,21 @@ function UserModal({ user, onSave, onClose }: {
 }
 
 // Composant Modal pour les sessions
-function SessionModal({ session, users, onSave, onClose }: {
+function SessionModal({
+  session,
+  users,
+  onSave,
+  onClose,
+}: {
   session: Session | null;
   users: User[];
-  onSave: (sessionId: string, sessionData: Partial<Session>) => Promise<void> | void | ((sessionData: Partial<Session>) => Promise<void> | void);
+  onSave: (
+    sessionId: string,
+    sessionData: Partial<Session>
+  ) =>
+    | Promise<void>
+    | void
+    | ((sessionData: Partial<Session>) => Promise<void> | void);
   onClose: () => void;
 }) {
   const [formData, setFormData] = useState({
@@ -1337,10 +1533,13 @@ function SessionModal({ session, users, onSave, onClose }: {
     tutor_id: session?.tutor_id || '',
     subject: session?.subject || '',
     level: session?.level || '',
-    type: session?.type || 'NOTA' as 'NOTA' | 'AVA' | 'TODA',
-    status: session?.status || 'SCHEDULED' as 'PENDING' | 'SCHEDULED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED',
+    type: session?.type || ('NOTA' as 'NOTA' | 'AVA' | 'TODA'),
+    status:
+      session?.status ||
+      ('SCHEDULED' as
+        'PENDING' | 'SCHEDULED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED'),
     duration_minutes: session?.duration_minutes || 60,
-    student_rating: session?.student_rating || undefined
+    student_rating: session?.student_rating || undefined,
   });
 
   const students = users.filter(u => u.role === 'STUDENT');
@@ -1349,27 +1548,34 @@ function SessionModal({ session, users, onSave, onClose }: {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (session) {
-      (onSave as (sessionId: string, sessionData: Partial<Session>) => Promise<void>)(session.id, formData);
+      (
+        onSave as (
+          sessionId: string,
+          sessionData: Partial<Session>
+        ) => Promise<void>
+      )(session.id, formData);
     } else {
       (onSave as (sessionData: Partial<Session>) => Promise<void>)(formData);
     }
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white dark:bg-gray-800 rounded-lg p-6 w-full max-w-md">
-        <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">
+    <div className="bg-opacity-50 fixed inset-0 z-50 flex items-center justify-center bg-black">
+      <div className="w-full max-w-md rounded-lg bg-white p-6 dark:bg-gray-800">
+        <h3 className="mb-4 text-lg font-medium text-gray-900 dark:text-white">
           {session ? 'Modifier la session' : 'Créer une session'}
         </h3>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
               Étudiant
             </label>
             <select
               value={formData.student_id}
-              onChange={(e) => setFormData({ ...formData, student_id: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:text-white"
+              onChange={e =>
+                setFormData({ ...formData, student_id: e.target.value })
+              }
+              className="focus:ring-primary w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
               required
             >
               <option value="">Sélectionner un étudiant</option>
@@ -1381,13 +1587,15 @@ function SessionModal({ session, users, onSave, onClose }: {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
               Tuteur
             </label>
             <select
               value={formData.tutor_id}
-              onChange={(e) => setFormData({ ...formData, tutor_id: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:text-white"
+              onChange={e =>
+                setFormData({ ...formData, tutor_id: e.target.value })
+              }
+              className="focus:ring-primary w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
               required
             >
               <option value="">Sélectionner un tuteur</option>
@@ -1399,37 +1607,46 @@ function SessionModal({ session, users, onSave, onClose }: {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
               Matière
             </label>
             <input
               type="text"
               value={formData.subject}
-              onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:text-white"
+              onChange={e =>
+                setFormData({ ...formData, subject: e.target.value })
+              }
+              className="focus:ring-primary w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
               required
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
               Niveau
             </label>
             <input
               type="text"
               value={formData.level}
-              onChange={(e) => setFormData({ ...formData, level: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:text-white"
+              onChange={e =>
+                setFormData({ ...formData, level: e.target.value })
+              }
+              className="focus:ring-primary w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
               required
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
               Type de session
             </label>
             <select
               value={formData.type}
-              onChange={(e) => setFormData({ ...formData, type: e.target.value as "NOTA" | "AVA" | "TODA" })}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:text-white"
+              onChange={e =>
+                setFormData({
+                  ...formData,
+                  type: e.target.value as 'NOTA' | 'AVA' | 'TODA',
+                })
+              }
+              className="focus:ring-primary w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
             >
               <option value="NOTA">NOTA</option>
               <option value="AVA">AVA</option>
@@ -1437,13 +1654,23 @@ function SessionModal({ session, users, onSave, onClose }: {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
               Statut
             </label>
             <select
               value={formData.status}
-              onChange={(e) => setFormData({ ...formData, status: e.target.value as "PENDING" | "SCHEDULED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED" })}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:text-white"
+              onChange={e =>
+                setFormData({
+                  ...formData,
+                  status: e.target.value as
+                    | 'PENDING'
+                    | 'SCHEDULED'
+                    | 'IN_PROGRESS'
+                    | 'COMPLETED'
+                    | 'CANCELLED',
+                })
+              }
+              className="focus:ring-primary w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
             >
               <option value="PENDING">En attente</option>
               <option value="SCHEDULED">Programmée</option>
@@ -1453,28 +1680,40 @@ function SessionModal({ session, users, onSave, onClose }: {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
               Durée (minutes)
             </label>
             <input
               type="number"
               value={formData.duration_minutes}
-              onChange={(e) => setFormData({ ...formData, duration_minutes: parseInt(e.target.value) })}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:text-white"
+              onChange={e =>
+                setFormData({
+                  ...formData,
+                  duration_minutes: parseInt(e.target.value),
+                })
+              }
+              className="focus:ring-primary w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
               min="15"
               max="180"
               required
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
               Note de l'étudiant (1-5)
             </label>
             <input
               type="number"
               value={formData.student_rating || ''}
-              onChange={(e) => setFormData({ ...formData, student_rating: e.target.value ? parseInt(e.target.value) : undefined })}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:text-white"
+              onChange={e =>
+                setFormData({
+                  ...formData,
+                  student_rating: e.target.value
+                    ? parseInt(e.target.value)
+                    : undefined,
+                })
+              }
+              className="focus:ring-primary w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
               min="1"
               max="5"
             />
@@ -1483,13 +1722,13 @@ function SessionModal({ session, users, onSave, onClose }: {
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-gray-700 dark:text-gray-300 bg-gray-200 dark:bg-gray-600 rounded-md hover:bg-gray-300 dark:hover:bg-gray-500"
+              className="rounded-md bg-gray-200 px-4 py-2 text-gray-700 hover:bg-gray-300 dark:bg-gray-600 dark:text-gray-300 dark:hover:bg-gray-500"
             >
               Annuler
             </button>
             <button
               type="submit"
-              className="px-4 py-2 bg-primary text-white rounded-md hover:bg-primary/90"
+              className="bg-primary hover:bg-primary/90 rounded-md px-4 py-2 text-white"
             >
               {session ? 'Modifier' : 'Créer'}
             </button>
@@ -1502,14 +1741,16 @@ function SessionModal({ session, users, onSave, onClose }: {
 
 export default function AdministrationPage() {
   return (
-    <Suspense fallback={
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-          <p>Chargement...</p>
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center">
+          <div className="text-center">
+            <div className="border-primary mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-b-2"></div>
+            <p>Chargement...</p>
+          </div>
         </div>
-      </div>
-    }>
+      }
+    >
       <AdministrationPageContent />
     </Suspense>
   );

@@ -14,7 +14,10 @@ function getLiveKitHttpBaseUrl(): string {
   if (explicit) return explicit;
   // Fallback: derive from NEXT_PUBLIC_LIVEKIT_SERVER_URL (wss:// -> https://)
   const ws = process.env.NEXT_PUBLIC_LIVEKIT_SERVER_URL;
-  if (!ws) throw new Error('LIVEKIT_HTTP_URL or NEXT_PUBLIC_LIVEKIT_SERVER_URL must be set');
+  if (!ws)
+    throw new Error(
+      'LIVEKIT_HTTP_URL or NEXT_PUBLIC_LIVEKIT_SERVER_URL must be set'
+    );
   return ws.replace(/^wss:/, 'https:').replace(/^ws:/, 'http:');
 }
 
@@ -27,7 +30,9 @@ export function getEgressClient(): EgressClient {
 
 export type StartRecordingResult = { egressId: string };
 
-export async function startRoomCompositeRecording(params: { classId: string }): Promise<StartRecordingResult> {
+export async function startRoomCompositeRecording(params: {
+  classId: string;
+}): Promise<StartRecordingResult> {
   const client = getEgressClient();
   const roomName = buildClassRoomName(params.classId);
 
@@ -67,5 +72,3 @@ export async function stopRecording(egressId: string): Promise<void> {
   const client = getEgressClient();
   await client.stopEgress(egressId);
 }
-
-

@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { TUTOR_SUBJECTS } from "@/lib/tutor-subjects";
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import { TUTOR_SUBJECTS } from '@/lib/tutor-subjects';
 
 interface TutorProfileData {
   id: string;
@@ -24,34 +24,38 @@ interface TutorProfileData {
   bio: string;
   subjects: string[];
   experienceYears: number;
-  preferences?: { theme?: "light" | "dark" | "system" };
+  preferences?: { theme?: 'light' | 'dark' | 'system' };
   notifications?: { email: boolean; push: boolean; sms: boolean };
   passwordUpdatedAt?: string | null;
 }
 
 function getPasswordLastUpdateLabel(value?: string | null): string {
-  if (!value) return "Dernière modification inconnue";
+  if (!value) return 'Dernière modification inconnue';
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Dernière modification inconnue";
+  if (Number.isNaN(date.getTime())) return 'Dernière modification inconnue';
   const diffMs = Date.now() - date.getTime();
   const day = 24 * 60 * 60 * 1000;
   if (diffMs < day) return "Dernière modification aujourd'hui";
   const days = Math.floor(diffMs / day);
-  if (days < 30) return `Dernière modification il y a ${days} jour${days > 1 ? "s" : ""}`;
+  if (days < 30)
+    return `Dernière modification il y a ${days} jour${days > 1 ? 's' : ''}`;
   const months = Math.floor(days / 30);
   if (months < 12) return `Dernière modification il y a ${months} mois`;
   const years = Math.floor(months / 12);
-  return `Dernière modification il y a ${years} an${years > 1 ? "s" : ""}`;
+  return `Dernière modification il y a ${years} an${years > 1 ? 's' : ''}`;
 }
 
 function getPasswordLastUpdateTooltip(value?: string | null): string {
-  if (!value) return "Date exacte indisponible";
+  if (!value) return 'Date exacte indisponible';
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Date exacte indisponible";
-  return `Dernière modification le ${date.toLocaleDateString("fr-FR")} à ${date.toLocaleTimeString("fr-FR", {
-    hour: "2-digit",
-    minute: "2-digit",
-  })}`;
+  if (Number.isNaN(date.getTime())) return 'Date exacte indisponible';
+  return `Dernière modification le ${date.toLocaleDateString('fr-FR')} à ${date.toLocaleTimeString(
+    'fr-FR',
+    {
+      hour: '2-digit',
+      minute: '2-digit',
+    }
+  )}`;
 }
 
 export default function TutorProfile() {
@@ -62,9 +66,9 @@ export default function TutorProfile() {
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [showPasswordForm, setShowPasswordForm] = useState(false);
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [passwordLoading, setPasswordLoading] = useState(false);
   const [passwordMessage, setPasswordMessage] = useState<string | null>(null);
   const [passwordError, setPasswordError] = useState<string | null>(null);
@@ -72,32 +76,39 @@ export default function TutorProfile() {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
-  const [twoFactorPhoneMasked, setTwoFactorPhoneMasked] = useState<string | null>(null);
+  const [twoFactorPhoneMasked, setTwoFactorPhoneMasked] = useState<
+    string | null
+  >(null);
   const [twilioConfigured, setTwilioConfigured] = useState(true);
   const [showTwoFactorSetup, setShowTwoFactorSetup] = useState(false);
-  const [twoFactorPhoneInput, setTwoFactorPhoneInput] = useState("");
-  const [twoFactorCodeInput, setTwoFactorCodeInput] = useState("");
+  const [twoFactorPhoneInput, setTwoFactorPhoneInput] = useState('');
+  const [twoFactorCodeInput, setTwoFactorCodeInput] = useState('');
   const [twoFactorLoading, setTwoFactorLoading] = useState(false);
   const [twoFactorMessage, setTwoFactorMessage] = useState<string | null>(null);
   const [twoFactorError, setTwoFactorError] = useState<string | null>(null);
-  const [dangerConfirm, setDangerConfirm] = useState("");
+  const [dangerConfirm, setDangerConfirm] = useState('');
   const [deleting, setDeleting] = useState(false);
   const [avatarUploading, setAvatarUploading] = useState(false);
   const [avatarError, setAvatarError] = useState<string | null>(null);
-  const [subjectOptions, setSubjectOptions] = useState<string[]>([...TUTOR_SUBJECTS]);
+  const [subjectOptions, setSubjectOptions] = useState<string[]>([
+    ...TUTOR_SUBJECTS,
+  ]);
   const avatarInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     const loadProfile = async () => {
       try {
-        const res = await fetch("/api/tutor/profile", { credentials: "include", cache: "no-store" });
+        const res = await fetch('/api/tutor/profile', {
+          credentials: 'include',
+          cache: 'no-store',
+        });
         if (!res.ok) {
           const err = await res.json().catch(() => ({}));
           throw new Error(err.error || `Erreur ${res.status}`);
         }
         setProfile(await res.json());
       } catch (e: any) {
-        setError(e.message || "Erreur de chargement du profil");
+        setError(e.message || 'Erreur de chargement du profil');
       } finally {
         setLoading(false);
       }
@@ -108,11 +119,15 @@ export default function TutorProfile() {
   useEffect(() => {
     const loadTwoFactor = async () => {
       try {
-        const res = await fetch("/api/tutor/profile/2fa", { credentials: "include" });
+        const res = await fetch('/api/tutor/profile/2fa', {
+          credentials: 'include',
+        });
         if (!res.ok) return;
         const data = await res.json();
         setTwoFactorEnabled(Boolean(data.enabled));
-        setTwoFactorPhoneMasked(typeof data.phoneMasked === "string" ? data.phoneMasked : null);
+        setTwoFactorPhoneMasked(
+          typeof data.phoneMasked === 'string' ? data.phoneMasked : null
+        );
         setTwilioConfigured(Boolean(data.twilioConfigured ?? true));
       } catch {
         // ignore
@@ -124,8 +139,8 @@ export default function TutorProfile() {
   useEffect(() => {
     const loadSubjectOptions = async () => {
       try {
-        const res = await fetch("/api/tutor-subjects?includeCatalog=true", {
-          cache: "no-store",
+        const res = await fetch('/api/tutor-subjects?includeCatalog=true', {
+          cache: 'no-store',
         });
         if (!res.ok) return;
         const data = await res.json();
@@ -150,11 +165,11 @@ export default function TutorProfile() {
         firstName: profile.firstName,
         lastName: profile.lastName,
         email: profile.email,
-        phone: profile.phone || "",
-        address: profile.address || "",
-        city: profile.city || "",
-        postalCode: profile.postalCode || "",
-        country: profile.country || "",
+        phone: profile.phone || '',
+        address: profile.address || '',
+        city: profile.city || '',
+        postalCode: profile.postalCode || '',
+        country: profile.country || '',
         dateOfBirth: profile.dateOfBirth || null,
         timezone: profile.timezone,
         language: profile.language,
@@ -164,58 +179,60 @@ export default function TutorProfile() {
         preferences: profile.preferences,
         notifications: profile.notifications,
       };
-      const res = await fetch("/api/tutor/profile", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
+      const res = await fetch('/api/tutor/profile', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify(payload),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data?.error || "Échec de la sauvegarde");
+        throw new Error(data?.error || 'Échec de la sauvegarde');
       }
-      setSaveMessage("Profil mis à jour avec succès.");
+      setSaveMessage('Profil mis à jour avec succès.');
     } catch (e: any) {
-      setError(e.message || "Erreur lors de la sauvegarde");
+      setError(e.message || 'Erreur lors de la sauvegarde');
     } finally {
       setSaving(false);
     }
   };
 
-  const handleAvatarChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleAvatarChange = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
     const file = event.target.files?.[0];
-    event.target.value = "";
+    event.target.value = '';
     if (!file || !profile) return;
 
     setAvatarError(null);
     setSaveMessage(null);
 
-    if (!file.type.startsWith("image/")) {
-      setAvatarError("Choisissez une image valide.");
+    if (!file.type.startsWith('image/')) {
+      setAvatarError('Choisissez une image valide.');
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      setAvatarError("Image trop lourde. Taille maximale: 5 Mo.");
+      setAvatarError('Image trop lourde. Taille maximale: 5 Mo.');
       return;
     }
 
     const formData = new FormData();
-    formData.append("avatar", file);
+    formData.append('avatar', file);
     setAvatarUploading(true);
     try {
-      const res = await fetch("/api/tutor/profile/avatar", {
-        method: "POST",
-        credentials: "include",
+      const res = await fetch('/api/tutor/profile/avatar', {
+        method: 'POST',
+        credentials: 'include',
         body: formData,
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data?.error || "Impossible de changer la photo.");
+        throw new Error(data?.error || 'Impossible de changer la photo.');
       }
       setProfile({ ...profile, avatar: data.avatar });
-      setSaveMessage("Photo de profil mise à jour.");
+      setSaveMessage('Photo de profil mise à jour.');
     } catch (e: any) {
-      setAvatarError(e.message || "Erreur lors de l’envoi de la photo.");
+      setAvatarError(e.message || 'Erreur lors de l’envoi de la photo.');
     } finally {
       setAvatarUploading(false);
     }
@@ -225,37 +242,41 @@ export default function TutorProfile() {
     setPasswordMessage(null);
     setPasswordError(null);
     if (!currentPassword || !newPassword || !confirmPassword) {
-      setPasswordError("Tous les champs mot de passe sont requis.");
+      setPasswordError('Tous les champs mot de passe sont requis.');
       return;
     }
     if (newPassword.length < 8) {
-      setPasswordError("Le nouveau mot de passe doit contenir au moins 8 caractères.");
+      setPasswordError(
+        'Le nouveau mot de passe doit contenir au moins 8 caractères.'
+      );
       return;
     }
     if (newPassword !== confirmPassword) {
-      setPasswordError("La confirmation du mot de passe ne correspond pas.");
+      setPasswordError('La confirmation du mot de passe ne correspond pas.');
       return;
     }
     setPasswordLoading(true);
     try {
-      const res = await fetch("/api/tutor/profile/password", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
+      const res = await fetch('/api/tutor/profile/password', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ currentPassword, newPassword }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setPasswordError(data?.error || "Échec de la mise à jour du mot de passe.");
+        setPasswordError(
+          data?.error || 'Échec de la mise à jour du mot de passe.'
+        );
         return;
       }
-      setPasswordMessage("Mot de passe mis à jour avec succès.");
-      setCurrentPassword("");
-      setNewPassword("");
-      setConfirmPassword("");
+      setPasswordMessage('Mot de passe mis à jour avec succès.');
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
       setShowPasswordForm(false);
     } catch {
-      setPasswordError("Erreur réseau lors de la mise à jour du mot de passe.");
+      setPasswordError('Erreur réseau lors de la mise à jour du mot de passe.');
     } finally {
       setPasswordLoading(false);
     }
@@ -265,25 +286,30 @@ export default function TutorProfile() {
     setTwoFactorError(null);
     setTwoFactorMessage(null);
     if (!twoFactorPhoneInput.trim()) {
-      setTwoFactorError("Entrez un numéro au format international, ex: +33612345678");
+      setTwoFactorError(
+        'Entrez un numéro au format international, ex: +33612345678'
+      );
       return;
     }
     setTwoFactorLoading(true);
     try {
-      const res = await fetch("/api/tutor/profile/2fa", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ action: "send_setup_code", phone: twoFactorPhoneInput }),
+      const res = await fetch('/api/tutor/profile/2fa', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          action: 'send_setup_code',
+          phone: twoFactorPhoneInput,
+        }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setTwoFactorError(data?.error || "Impossible d’envoyer le code SMS.");
+        setTwoFactorError(data?.error || 'Impossible d’envoyer le code SMS.');
         return;
       }
-      setTwoFactorMessage(data?.message || "Code SMS envoyé.");
+      setTwoFactorMessage(data?.message || 'Code SMS envoyé.');
     } catch {
-      setTwoFactorError("Erreur réseau lors de l’envoi du code.");
+      setTwoFactorError('Erreur réseau lors de l’envoi du code.');
     } finally {
       setTwoFactorLoading(false);
     }
@@ -293,33 +319,33 @@ export default function TutorProfile() {
     setTwoFactorError(null);
     setTwoFactorMessage(null);
     if (!twoFactorCodeInput.trim()) {
-      setTwoFactorError("Entrez le code reçu par SMS.");
+      setTwoFactorError('Entrez le code reçu par SMS.');
       return;
     }
     setTwoFactorLoading(true);
     try {
-      const res = await fetch("/api/tutor/profile/2fa", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
+      const res = await fetch('/api/tutor/profile/2fa', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({
-          action: "verify_setup_code",
+          action: 'verify_setup_code',
           phone: twoFactorPhoneInput,
           code: twoFactorCodeInput,
         }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setTwoFactorError(data?.error || "Code invalide.");
+        setTwoFactorError(data?.error || 'Code invalide.');
         return;
       }
       setTwoFactorEnabled(true);
       setTwoFactorPhoneMasked(twoFactorPhoneInput);
-      setTwoFactorMessage("Double authentification SMS activée avec succès");
+      setTwoFactorMessage('Double authentification SMS activée avec succès');
       setShowTwoFactorSetup(false);
-      setTwoFactorCodeInput("");
+      setTwoFactorCodeInput('');
     } catch {
-      setTwoFactorError("Erreur réseau lors de la vérification.");
+      setTwoFactorError('Erreur réseau lors de la vérification.');
     } finally {
       setTwoFactorLoading(false);
     }
@@ -330,45 +356,47 @@ export default function TutorProfile() {
     setTwoFactorMessage(null);
     setTwoFactorLoading(true);
     try {
-      const res = await fetch("/api/tutor/profile/2fa", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ action: "disable" }),
+      const res = await fetch('/api/tutor/profile/2fa', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ action: 'disable' }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setTwoFactorError(data?.error || "Impossible de désactiver la double authentification");
+        setTwoFactorError(
+          data?.error || 'Impossible de désactiver la double authentification'
+        );
         return;
       }
       setTwoFactorEnabled(false);
       setShowTwoFactorSetup(false);
-      setTwoFactorCodeInput("");
-      setTwoFactorMessage("Double authentification SMS désactivée");
+      setTwoFactorCodeInput('');
+      setTwoFactorMessage('Double authentification SMS désactivée');
     } catch {
-      setTwoFactorError("Erreur réseau lors de la désactivation.");
+      setTwoFactorError('Erreur réseau lors de la désactivation.');
     } finally {
       setTwoFactorLoading(false);
     }
   };
 
   const handleDangerDeactivate = async () => {
-    if (dangerConfirm.trim().toUpperCase() !== "SUPPRIMER") return;
+    if (dangerConfirm.trim().toUpperCase() !== 'SUPPRIMER') return;
     setDeleting(true);
     setError(null);
     try {
-      const res = await fetch("/api/tutor/profile", {
-        method: "DELETE",
-        credentials: "include",
+      const res = await fetch('/api/tutor/profile', {
+        method: 'DELETE',
+        credentials: 'include',
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data?.error || "Impossible de désactiver le compte.");
+        throw new Error(data?.error || 'Impossible de désactiver le compte.');
       }
-      router.push("/auth/signin");
+      router.push('/auth/signin');
       router.refresh();
     } catch (e: any) {
-      setError(e.message || "Erreur lors de la désactivation.");
+      setError(e.message || 'Erreur lors de la désactivation.');
     } finally {
       setDeleting(false);
     }
@@ -376,57 +404,59 @@ export default function TutorProfile() {
 
   const preferences = [
     {
-      id: "language",
-      label: "Langue",
-      value: profile?.language === "en" ? "English" : "Français",
-      options: ["Français", "English"],
+      id: 'language',
+      label: 'Langue',
+      value: profile?.language === 'en' ? 'English' : 'Français',
+      options: ['Français', 'English'],
     },
     {
-      id: "timezone",
-      label: "Fuseau horaire",
-      value: profile?.timezone || "Europe/Paris",
-      options: ["Europe/Paris", "Europe/London", "America/New_York"],
+      id: 'timezone',
+      label: 'Fuseau horaire',
+      value: profile?.timezone || 'Europe/Paris',
+      options: ['Europe/Paris', 'Europe/London', 'America/New_York'],
     },
     {
-      id: "theme",
-      label: "Thème",
+      id: 'theme',
+      label: 'Thème',
       value:
-        profile?.preferences?.theme === "light"
-          ? "Clair"
-          : profile?.preferences?.theme === "dark"
-            ? "Sombre"
-            : "Système",
-      options: ["Clair", "Sombre", "Système"],
+        profile?.preferences?.theme === 'light'
+          ? 'Clair'
+          : profile?.preferences?.theme === 'dark'
+            ? 'Sombre'
+            : 'Système',
+      options: ['Clair', 'Sombre', 'Système'],
     },
   ];
 
   const notificationSettings = [
     {
-      id: "email",
-      label: "Notifications par e-mail",
-      description: "Recevoir des notifications par e-mail",
+      id: 'email',
+      label: 'Notifications par e-mail',
+      description: 'Recevoir des notifications par e-mail',
       enabled: profile?.notifications?.email ?? true,
     },
     {
-      id: "push",
-      label: "Notifications push",
-      description: "Recevoir des notifications dans le navigateur",
+      id: 'push',
+      label: 'Notifications push',
+      description: 'Recevoir des notifications dans le navigateur',
       enabled: profile?.notifications?.push ?? true,
     },
     {
-      id: "sms",
-      label: "Notifications SMS",
-      description: "Recevoir des notifications par SMS",
+      id: 'sms',
+      label: 'Notifications SMS',
+      description: 'Recevoir des notifications par SMS',
       enabled: profile?.notifications?.sms ?? false,
     },
   ];
 
   if (loading) {
     return (
-      <main className="pb-20 pt-15 lg:pb-25 xl:pb-30">
-        <div className="mx-auto max-w-c-1315 px-4 md:px-8 xl:px-0">
+      <main className="pt-15 pb-20 lg:pb-25 xl:pb-30">
+        <div className="max-w-c-1315 mx-auto px-4 md:px-8 xl:px-0">
           <div className="animate_top mx-auto text-center">
-            <h1 className="text-3xl font-bold text-black dark:text-white xl:text-sectiontitle3">Chargement du profil…</h1>
+            <h1 className="xl:text-sectiontitle3 text-3xl font-bold text-black dark:text-white">
+              Chargement du profil…
+            </h1>
           </div>
         </div>
       </main>
@@ -435,11 +465,15 @@ export default function TutorProfile() {
 
   if (error && !profile) {
     return (
-      <main className="pb-20 pt-15 lg:pb-25 xl:pb-30">
-        <div className="mx-auto max-w-c-1315 px-4 md:px-8 xl:px-0">
+      <main className="pt-15 pb-20 lg:pb-25 xl:pb-30">
+        <div className="max-w-c-1315 mx-auto px-4 md:px-8 xl:px-0">
           <div className="animate_top mx-auto text-center">
-            <h1 className="text-3xl font-bold text-black dark:text-white xl:text-sectiontitle3">Mon profil</h1>
-            <p className="mt-4 text-para2 text-waterloo dark:text-manatee">{error}</p>
+            <h1 className="xl:text-sectiontitle3 text-3xl font-bold text-black dark:text-white">
+              Mon profil
+            </h1>
+            <p className="text-para2 text-waterloo dark:text-manatee mt-4">
+              {error}
+            </p>
           </div>
         </div>
       </main>
@@ -449,24 +483,28 @@ export default function TutorProfile() {
   if (!profile) return null;
 
   return (
-    <main className="pb-20 pt-15 lg:pb-25 xl:pb-30">
-      <div className="mx-auto max-w-c-1315 px-4 md:px-8 xl:px-0">
+    <main className="pt-15 pb-20 lg:pb-25 xl:pb-30">
+      <div className="max-w-c-1315 mx-auto px-4 md:px-8 xl:px-0">
         <div className="animate_top">
-          <h1 className="text-3xl font-bold text-black dark:text-white xl:text-sectiontitle3">Mon profil</h1>
-          <p className="mt-4 text-para2 text-waterloo dark:text-manatee">
+          <h1 className="xl:text-sectiontitle3 text-3xl font-bold text-black dark:text-white">
+            Mon profil
+          </h1>
+          <p className="text-para2 text-waterloo dark:text-manatee mt-4">
             Gérez vos préférences et informations personnelles.
           </p>
         </div>
 
         {(error || saveMessage) && (
-          <div className={`mt-4 rounded-md p-3 text-sm ${error ? "bg-red-50 text-red-700" : "bg-green-50 text-green-700"}`}>
+          <div
+            className={`mt-4 rounded-md p-3 text-sm ${error ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700'}`}
+          >
             {error || saveMessage}
           </div>
         )}
 
         <div className="mt-10 grid gap-7.5 lg:grid-cols-3">
           <div className="lg:col-span-1">
-            <div className="animate_top rounded-lg border border-stroke bg-white p-7.5 shadow-solid-10 dark:border-strokedark dark:bg-blacksection">
+            <div className="animate_top border-stroke shadow-solid-10 dark:border-strokedark dark:bg-blacksection rounded-lg border bg-white p-7.5">
               <div className="text-center">
                 <input
                   ref={avatarInputRef}
@@ -479,21 +517,24 @@ export default function TutorProfile() {
                   type="button"
                   onClick={() => avatarInputRef.current?.click()}
                   disabled={avatarUploading}
-                  className="group relative mx-auto mb-4 flex h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-primary/20 ring-2 ring-transparent transition hover:ring-primary/40 focus:outline-none focus:ring-2 focus:ring-primary disabled:cursor-wait disabled:opacity-70"
+                  className="group bg-primary/20 hover:ring-primary/40 focus:ring-primary relative mx-auto mb-4 flex h-24 w-24 items-center justify-center overflow-hidden rounded-full ring-2 ring-transparent transition focus:ring-2 focus:outline-none disabled:cursor-wait disabled:opacity-70"
                   aria-label="Changer la photo de profil"
                   title="Changer la photo de profil"
                 >
                   {profile.avatar ? (
                     <Image
                       src={profile.avatar}
-                      alt={profile.fullName || "Photo de profil"}
+                      alt={profile.fullName || 'Photo de profil'}
                       width={96}
                       height={96}
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <span className="text-3xl font-bold text-primary">
-                      {profile.fullName.split(" ").map((n) => n[0]).join("") || "T"}
+                    <span className="text-primary text-3xl font-bold">
+                      {profile.fullName
+                        .split(' ')
+                        .map(n => n[0])
+                        .join('') || 'T'}
                     </span>
                   )}
                   <span className="absolute inset-0 flex items-center justify-center bg-black/50 text-white opacity-0 transition group-hover:opacity-100 group-focus:opacity-100">
@@ -523,25 +564,40 @@ export default function TutorProfile() {
                     )}
                   </span>
                 </button>
-                {avatarError && <p className="mb-4 text-sm text-red-600 dark:text-red-400">{avatarError}</p>}
+                {avatarError && (
+                  <p className="mb-4 text-sm text-red-600 dark:text-red-400">
+                    {avatarError}
+                  </p>
+                )}
 
-                <h2 className="text-xl font-semibold text-black dark:text-white mb-2">{profile.fullName}</h2>
-                <p className="text-waterloo dark:text-manatee mb-4">{profile.email}</p>
+                <h2 className="mb-2 text-xl font-semibold text-black dark:text-white">
+                  {profile.fullName}
+                </h2>
+                <p className="text-waterloo dark:text-manatee mb-4">
+                  {profile.email}
+                </p>
 
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-waterloo dark:text-manatee">Rôle:</span>
+                    <span className="text-waterloo dark:text-manatee">
+                      Rôle:
+                    </span>
                     <span className="text-black dark:text-white">Tuteur</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-waterloo dark:text-manatee">Membre depuis:</span>
+                    <span className="text-waterloo dark:text-manatee">
+                      Membre depuis:
+                    </span>
                     <span className="text-black dark:text-white">
-                      {new Date(profile.createdAt).toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}
+                      {new Date(profile.createdAt).toLocaleDateString('fr-FR', {
+                        month: 'long',
+                        year: 'numeric',
+                      })}
                     </span>
                   </div>
                 </div>
 
-                <button className="mt-6 w-full rounded-md border border-stroke px-4 py-2 text-primary transition hover:opacity-90 dark:border-strokedark">
+                <button className="border-stroke text-primary dark:border-strokedark mt-6 w-full rounded-md border px-4 py-2 transition hover:opacity-90">
                   Modifier le profil
                 </button>
               </div>
@@ -550,90 +606,121 @@ export default function TutorProfile() {
 
           <div className="lg:col-span-2">
             <div className="space-y-6">
-              <div className="animate_top rounded-lg border border-stroke bg-white p-7.5 shadow-solid-10 dark:border-strokedark dark:bg-blacksection">
-                <h3 className="text-lg font-semibold text-black dark:text-white mb-6">Informations personnelles</h3>
+              <div className="animate_top border-stroke shadow-solid-10 dark:border-strokedark dark:bg-blacksection rounded-lg border bg-white p-7.5">
+                <h3 className="mb-6 text-lg font-semibold text-black dark:text-white">
+                  Informations personnelles
+                </h3>
 
                 <div className="grid gap-6 md:grid-cols-2">
                   <div>
-                    <label className="block text-sm font-medium text-black dark:text-white mb-2">Prénom</label>
+                    <label className="mb-2 block text-sm font-medium text-black dark:text-white">
+                      Prénom
+                    </label>
                     <input
                       type="text"
                       value={profile.firstName}
-                      onChange={(e) => setProfile({ ...profile, firstName: e.target.value })}
-                      className="w-full p-3 border border-stroke rounded-lg focus:outline-none focus:ring-2 focus:ring-primary dark:border-strokedark dark:bg-blacksection"
+                      onChange={e =>
+                        setProfile({ ...profile, firstName: e.target.value })
+                      }
+                      className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 focus:ring-2 focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-black dark:text-white mb-2">Nom</label>
+                    <label className="mb-2 block text-sm font-medium text-black dark:text-white">
+                      Nom
+                    </label>
                     <input
                       type="text"
                       value={profile.lastName}
-                      onChange={(e) => setProfile({ ...profile, lastName: e.target.value })}
-                      className="w-full p-3 border border-stroke rounded-lg focus:outline-none focus:ring-2 focus:ring-primary dark:border-strokedark dark:bg-blacksection"
+                      onChange={e =>
+                        setProfile({ ...profile, lastName: e.target.value })
+                      }
+                      className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 focus:ring-2 focus:outline-none"
                     />
                   </div>
                   <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-black dark:text-white mb-2">E-mail</label>
+                    <label className="mb-2 block text-sm font-medium text-black dark:text-white">
+                      E-mail
+                    </label>
                     <input
                       type="email"
                       value={profile.email}
-                      onChange={(e) => setProfile({ ...profile, email: e.target.value })}
-                      className="w-full p-3 border border-stroke rounded-lg focus:outline-none focus:ring-2 focus:ring-primary dark:border-strokedark dark:bg-blacksection"
+                      onChange={e =>
+                        setProfile({ ...profile, email: e.target.value })
+                      }
+                      className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 focus:ring-2 focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-black dark:text-white mb-2">Téléphone</label>
+                    <label className="mb-2 block text-sm font-medium text-black dark:text-white">
+                      Téléphone
+                    </label>
                     <input
                       type="tel"
-                      value={profile.phone || ""}
-                      onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
-                      className="w-full p-3 border border-stroke rounded-lg focus:outline-none focus:ring-2 focus:ring-primary dark:border-strokedark dark:bg-blacksection"
+                      value={profile.phone || ''}
+                      onChange={e =>
+                        setProfile({ ...profile, phone: e.target.value })
+                      }
+                      className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 focus:ring-2 focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-black dark:text-white mb-2">Ville</label>
+                    <label className="mb-2 block text-sm font-medium text-black dark:text-white">
+                      Ville
+                    </label>
                     <input
                       type="text"
-                      value={profile.city || ""}
-                      onChange={(e) => setProfile({ ...profile, city: e.target.value })}
-                      className="w-full p-3 border border-stroke rounded-lg focus:outline-none focus:ring-2 focus:ring-primary dark:border-strokedark dark:bg-blacksection"
+                      value={profile.city || ''}
+                      onChange={e =>
+                        setProfile({ ...profile, city: e.target.value })
+                      }
+                      className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 focus:ring-2 focus:outline-none"
                     />
                   </div>
                   <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-black dark:text-white mb-2">Bio</label>
+                    <label className="mb-2 block text-sm font-medium text-black dark:text-white">
+                      Bio
+                    </label>
                     <textarea
                       rows={4}
                       value={profile.bio}
-                      onChange={(e) => setProfile({ ...profile, bio: e.target.value })}
-                      className="w-full p-3 border border-stroke rounded-lg focus:outline-none focus:ring-2 focus:ring-primary dark:border-strokedark dark:bg-blacksection"
+                      onChange={e =>
+                        setProfile({ ...profile, bio: e.target.value })
+                      }
+                      className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 focus:ring-2 focus:outline-none"
                     />
                   </div>
                   <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-black dark:text-white mb-3">
+                    <label className="mb-3 block text-sm font-medium text-black dark:text-white">
                       Matières enseignées
                     </label>
                     <div className="grid gap-3 sm:grid-cols-2">
-                      {subjectOptions.map((subject) => {
+                      {subjectOptions.map(subject => {
                         const checked = profile.subjects.includes(subject);
                         return (
                           <label
                             key={subject}
                             className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-sm transition ${
                               checked
-                                ? "border-primary bg-primary/10 text-primary"
-                                : "border-stroke text-waterloo hover:border-primary/50 dark:border-strokedark dark:text-manatee"
+                                ? 'border-primary bg-primary/10 text-primary'
+                                : 'border-stroke text-waterloo hover:border-primary/50 dark:border-strokedark dark:text-manatee'
                             }`}
                           >
                             <input
                               type="checkbox"
                               checked={checked}
-                              onChange={(e) => {
+                              onChange={e => {
                                 const nextSubjects = e.target.checked
                                   ? [...profile.subjects, subject]
-                                  : profile.subjects.filter((item) => item !== subject);
-                                setProfile({ ...profile, subjects: nextSubjects });
+                                  : profile.subjects.filter(
+                                      item => item !== subject
+                                    );
+                                setProfile({
+                                  ...profile,
+                                  subjects: nextSubjects,
+                                });
                               }}
-                              className="h-4 w-4 rounded border-stroke text-primary focus:ring-primary"
+                              className="border-stroke text-primary focus:ring-primary h-4 w-4 rounded"
                             />
                             <span>{subject}</span>
                           </label>
@@ -647,37 +734,73 @@ export default function TutorProfile() {
                   <button
                     onClick={handleSaveProfile}
                     disabled={saving}
-                    className="rounded-md bg-primary px-6 py-2 font-medium text-white transition hover:opacity-90 disabled:opacity-60"
+                    className="bg-primary rounded-md px-6 py-2 font-medium text-white transition hover:opacity-90 disabled:opacity-60"
                   >
-                    {saving ? "Sauvegarde..." : "Sauvegarder"}
+                    {saving ? 'Sauvegarde...' : 'Sauvegarder'}
                   </button>
                 </div>
               </div>
 
-              <div className="animate_top rounded-lg border border-stroke bg-white p-7.5 shadow-solid-10 dark:border-strokedark dark:bg-blacksection">
-                <h3 className="text-lg font-semibold text-black dark:text-white mb-6">Préférences</h3>
+              <div className="animate_top border-stroke shadow-solid-10 dark:border-strokedark dark:bg-blacksection rounded-lg border bg-white p-7.5">
+                <h3 className="mb-6 text-lg font-semibold text-black dark:text-white">
+                  Préférences
+                </h3>
                 <div className="space-y-4">
-                  {preferences.map((pref) => (
-                    <div key={pref.id} className="flex items-center justify-between">
+                  {preferences.map(pref => (
+                    <div
+                      key={pref.id}
+                      className="flex items-center justify-between"
+                    >
                       <div>
-                        <label className="text-sm font-medium text-black dark:text-white">{pref.label}</label>
-                        <p className="text-xs text-waterloo dark:text-manatee">Valeur actuelle: {pref.value}</p>
+                        <label className="text-sm font-medium text-black dark:text-white">
+                          {pref.label}
+                        </label>
+                        <p className="text-waterloo dark:text-manatee text-xs">
+                          Valeur actuelle: {pref.value}
+                        </p>
                       </div>
                       <select
-                        className="p-2 border border-stroke rounded-lg focus:outline-none focus:ring-2 focus:ring-primary dark:border-strokedark dark:bg-blacksection"
-                        value={pref.id === "language" ? (profile.language === "en" ? "English" : "Français") : pref.id === "timezone" ? profile.timezone : (profile.preferences?.theme === "light" ? "Clair" : profile.preferences?.theme === "dark" ? "Sombre" : "Système")}
-                        onChange={(e) => {
+                        className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection rounded-lg border p-2 focus:ring-2 focus:outline-none"
+                        value={
+                          pref.id === 'language'
+                            ? profile.language === 'en'
+                              ? 'English'
+                              : 'Français'
+                            : pref.id === 'timezone'
+                              ? profile.timezone
+                              : profile.preferences?.theme === 'light'
+                                ? 'Clair'
+                                : profile.preferences?.theme === 'dark'
+                                  ? 'Sombre'
+                                  : 'Système'
+                        }
+                        onChange={e => {
                           const value = e.target.value;
-                          if (pref.id === "language") setProfile({ ...profile, language: value === "English" ? "en" : "fr" });
-                          if (pref.id === "timezone") setProfile({ ...profile, timezone: value });
-                          if (pref.id === "theme") {
-                            const theme = value === "Clair" ? "light" : value === "Sombre" ? "dark" : "system";
-                            setProfile({ ...profile, preferences: { ...profile.preferences, theme } });
+                          if (pref.id === 'language')
+                            setProfile({
+                              ...profile,
+                              language: value === 'English' ? 'en' : 'fr',
+                            });
+                          if (pref.id === 'timezone')
+                            setProfile({ ...profile, timezone: value });
+                          if (pref.id === 'theme') {
+                            const theme =
+                              value === 'Clair'
+                                ? 'light'
+                                : value === 'Sombre'
+                                  ? 'dark'
+                                  : 'system';
+                            setProfile({
+                              ...profile,
+                              preferences: { ...profile.preferences, theme },
+                            });
                           }
                         }}
                       >
-                        {pref.options.map((option) => (
-                          <option key={option} value={option}>{option}</option>
+                        {pref.options.map(option => (
+                          <option key={option} value={option}>
+                            {option}
+                          </option>
                         ))}
                       </select>
                     </div>
@@ -685,123 +808,155 @@ export default function TutorProfile() {
                 </div>
               </div>
 
-              <div className="animate_top rounded-lg border border-stroke bg-white p-7.5 shadow-solid-10 dark:border-strokedark dark:bg-blacksection">
-                <h3 className="text-lg font-semibold text-black dark:text-white mb-6">Notifications</h3>
+              <div className="animate_top border-stroke shadow-solid-10 dark:border-strokedark dark:bg-blacksection rounded-lg border bg-white p-7.5">
+                <h3 className="mb-6 text-lg font-semibold text-black dark:text-white">
+                  Notifications
+                </h3>
                 <div className="space-y-4">
-                  {notificationSettings.map((setting) => (
-                    <div key={setting.id} className="flex items-center justify-between">
+                  {notificationSettings.map(setting => (
+                    <div
+                      key={setting.id}
+                      className="flex items-center justify-between"
+                    >
                       <div>
-                        <label className="text-sm font-medium text-black dark:text-white">{setting.label}</label>
-                        <p className="text-xs text-waterloo dark:text-manatee">{setting.description}</p>
+                        <label className="text-sm font-medium text-black dark:text-white">
+                          {setting.label}
+                        </label>
+                        <p className="text-waterloo dark:text-manatee text-xs">
+                          {setting.description}
+                        </p>
                       </div>
-                      <label className="relative inline-flex items-center cursor-pointer">
+                      <label className="relative inline-flex cursor-pointer items-center">
                         <input
                           type="checkbox"
-                          checked={Boolean((profile.notifications as any)?.[setting.id])}
-                          onChange={(e) =>
+                          checked={Boolean(
+                            (profile.notifications as any)?.[setting.id]
+                          )}
+                          onChange={e =>
                             setProfile({
                               ...profile,
                               notifications: {
-                                ...(profile.notifications || { email: true, push: true, sms: false }),
+                                ...(profile.notifications || {
+                                  email: true,
+                                  push: true,
+                                  sms: false,
+                                }),
                                 [setting.id]: e.target.checked,
                               },
                             })
                           }
-                          className="sr-only peer"
+                          className="peer sr-only"
                         />
-                        <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 dark:peer-focus:ring-primary/20 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary"></div>
+                        <div className="peer-focus:ring-primary/20 dark:peer-focus:ring-primary/20 peer peer-checked:bg-primary h-6 w-11 rounded-full bg-gray-200 peer-focus:ring-4 peer-focus:outline-none after:absolute after:top-[2px] after:left-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition-all after:content-[''] peer-checked:after:translate-x-full peer-checked:after:border-white dark:border-gray-600 dark:bg-gray-700"></div>
                       </label>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="animate_top rounded-lg border border-stroke bg-white p-7.5 shadow-solid-10 dark:border-strokedark dark:bg-blacksection">
-                <h3 className="text-lg font-semibold text-black dark:text-white mb-6">Sécurité</h3>
+              <div className="animate_top border-stroke shadow-solid-10 dark:border-strokedark dark:bg-blacksection rounded-lg border bg-white p-7.5">
+                <h3 className="mb-6 text-lg font-semibold text-black dark:text-white">
+                  Sécurité
+                </h3>
 
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <label className="text-sm font-medium text-black dark:text-white">Mot de passe</label>
-                      <p className="text-xs text-waterloo dark:text-manatee" title={getPasswordLastUpdateTooltip(profile.passwordUpdatedAt)}>
+                      <label className="text-sm font-medium text-black dark:text-white">
+                        Mot de passe
+                      </label>
+                      <p
+                        className="text-waterloo dark:text-manatee text-xs"
+                        title={getPasswordLastUpdateTooltip(
+                          profile.passwordUpdatedAt
+                        )}
+                      >
                         {getPasswordLastUpdateLabel(profile.passwordUpdatedAt)}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => {
-                        setShowPasswordForm((prev) => !prev);
+                        setShowPasswordForm(prev => !prev);
                         setPasswordMessage(null);
                         setPasswordError(null);
                       }}
-                      className="rounded-md border border-stroke px-4 py-2 text-primary transition hover:opacity-90 dark:border-strokedark"
+                      className="border-stroke text-primary dark:border-strokedark rounded-md border px-4 py-2 transition hover:opacity-90"
                     >
                       Modifier
                     </button>
                   </div>
 
                   {showPasswordForm && (
-                    <div className="rounded-lg border border-stroke p-4 dark:border-strokedark">
+                    <div className="border-stroke dark:border-strokedark rounded-lg border p-4">
                       <div className="grid gap-3 md:grid-cols-3">
                         <div className="relative">
                           <input
-                            type={showCurrentPassword ? "text" : "password"}
+                            type={showCurrentPassword ? 'text' : 'password'}
                             placeholder="Mot de passe actuel"
                             value={currentPassword}
-                            onChange={(e) => setCurrentPassword(e.target.value)}
-                            className="w-full rounded-lg border border-stroke p-3 pr-20 focus:outline-none focus:ring-2 focus:ring-primary dark:border-strokedark dark:bg-blacksection"
+                            onChange={e => setCurrentPassword(e.target.value)}
+                            className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 pr-20 focus:ring-2 focus:outline-none"
                           />
                           <button
                             type="button"
-                            onClick={() => setShowCurrentPassword((v) => !v)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-primary hover:underline"
+                            onClick={() => setShowCurrentPassword(v => !v)}
+                            className="text-primary absolute top-1/2 right-3 -translate-y-1/2 text-xs hover:underline"
                           >
-                            {showCurrentPassword ? "Masquer" : "Afficher"}
+                            {showCurrentPassword ? 'Masquer' : 'Afficher'}
                           </button>
                         </div>
                         <div className="relative">
                           <input
-                            type={showNewPassword ? "text" : "password"}
+                            type={showNewPassword ? 'text' : 'password'}
                             placeholder="Nouveau mot de passe"
                             value={newPassword}
-                            onChange={(e) => setNewPassword(e.target.value)}
-                            className="w-full rounded-lg border border-stroke p-3 pr-20 focus:outline-none focus:ring-2 focus:ring-primary dark:border-strokedark dark:bg-blacksection"
+                            onChange={e => setNewPassword(e.target.value)}
+                            className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 pr-20 focus:ring-2 focus:outline-none"
                           />
                           <button
                             type="button"
-                            onClick={() => setShowNewPassword((v) => !v)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-primary hover:underline"
+                            onClick={() => setShowNewPassword(v => !v)}
+                            className="text-primary absolute top-1/2 right-3 -translate-y-1/2 text-xs hover:underline"
                           >
-                            {showNewPassword ? "Masquer" : "Afficher"}
+                            {showNewPassword ? 'Masquer' : 'Afficher'}
                           </button>
                         </div>
                         <div className="relative">
                           <input
-                            type={showConfirmPassword ? "text" : "password"}
+                            type={showConfirmPassword ? 'text' : 'password'}
                             placeholder="Confirmer le mot de passe"
                             value={confirmPassword}
-                            onChange={(e) => setConfirmPassword(e.target.value)}
-                            className="w-full rounded-lg border border-stroke p-3 pr-20 focus:outline-none focus:ring-2 focus:ring-primary dark:border-strokedark dark:bg-blacksection"
+                            onChange={e => setConfirmPassword(e.target.value)}
+                            className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 pr-20 focus:ring-2 focus:outline-none"
                           />
                           <button
                             type="button"
-                            onClick={() => setShowConfirmPassword((v) => !v)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-primary hover:underline"
+                            onClick={() => setShowConfirmPassword(v => !v)}
+                            className="text-primary absolute top-1/2 right-3 -translate-y-1/2 text-xs hover:underline"
                           >
-                            {showConfirmPassword ? "Masquer" : "Afficher"}
+                            {showConfirmPassword ? 'Masquer' : 'Afficher'}
                           </button>
                         </div>
                       </div>
-                      {passwordError && <p className="mt-3 text-sm text-red-600 dark:text-red-400">{passwordError}</p>}
-                      {passwordMessage && <p className="mt-3 text-sm text-green-600 dark:text-green-400">{passwordMessage}</p>}
+                      {passwordError && (
+                        <p className="mt-3 text-sm text-red-600 dark:text-red-400">
+                          {passwordError}
+                        </p>
+                      )}
+                      {passwordMessage && (
+                        <p className="mt-3 text-sm text-green-600 dark:text-green-400">
+                          {passwordMessage}
+                        </p>
+                      )}
                       <div className="mt-4 flex justify-end">
                         <button
                           type="button"
                           onClick={handlePasswordUpdate}
                           disabled={passwordLoading}
-                          className="rounded-md bg-primary px-5 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
+                          className="bg-primary rounded-md px-5 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
                         >
-                          {passwordLoading ? "Mise à jour..." : "Enregistrer"}
+                          {passwordLoading ? 'Mise à jour...' : 'Enregistrer'}
                         </button>
                       </div>
                     </div>
@@ -812,12 +967,15 @@ export default function TutorProfile() {
                       <label className="text-sm font-medium text-black dark:text-white">
                         Authentification à deux facteurs
                       </label>
-                      <p className="text-xs text-waterloo dark:text-manatee">
+                      <p className="text-waterloo dark:text-manatee text-xs">
                         Ajoutez une couche de sécurité supplémentaire
                       </p>
                       {twoFactorEnabled && (
-                        <p className="text-xs text-waterloo dark:text-manatee mt-1">
-                          Activée par SMS{twoFactorPhoneMasked ? ` (${twoFactorPhoneMasked})` : ""}
+                        <p className="text-waterloo dark:text-manatee mt-1 text-xs">
+                          Activée par SMS
+                          {twoFactorPhoneMasked
+                            ? ` (${twoFactorPhoneMasked})`
+                            : ''}
                         </p>
                       )}
                     </div>
@@ -828,35 +986,36 @@ export default function TutorProfile() {
                           void handleTwoFactorDisable();
                           return;
                         }
-                        setShowTwoFactorSetup((prev) => !prev);
+                        setShowTwoFactorSetup(prev => !prev);
                         setTwoFactorError(null);
                         setTwoFactorMessage(null);
                       }}
-                      className="rounded-md border border-stroke px-4 py-2 text-primary transition hover:opacity-90 dark:border-strokedark"
+                      className="border-stroke text-primary dark:border-strokedark rounded-md border px-4 py-2 transition hover:opacity-90"
                     >
-                      {twoFactorEnabled ? "Désactiver" : "Activer"}
+                      {twoFactorEnabled ? 'Désactiver' : 'Activer'}
                     </button>
                   </div>
                   {!twilioConfigured && (
                     <p className="text-xs text-red-600 dark:text-red-400">
-                      Twilio n&apos;est pas configuré sur le serveur. Ajoutez les variables d&apos;environnement requises.
+                      Twilio n&apos;est pas configuré sur le serveur. Ajoutez
+                      les variables d&apos;environnement requises.
                     </p>
                   )}
                   {!twoFactorEnabled && showTwoFactorSetup && (
-                    <div className="rounded-lg border border-stroke p-4 dark:border-strokedark">
+                    <div className="border-stroke dark:border-strokedark rounded-lg border p-4">
                       <div className="grid gap-3 md:grid-cols-3">
                         <input
                           type="tel"
                           placeholder="Numéro (+336...)"
                           value={twoFactorPhoneInput}
-                          onChange={(e) => setTwoFactorPhoneInput(e.target.value)}
-                          className="w-full rounded-lg border border-stroke p-3 focus:outline-none focus:ring-2 focus:ring-primary dark:border-strokedark dark:bg-blacksection"
+                          onChange={e => setTwoFactorPhoneInput(e.target.value)}
+                          className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 focus:ring-2 focus:outline-none"
                         />
                         <button
                           type="button"
                           onClick={handleTwoFactorSendCode}
                           disabled={twoFactorLoading}
-                          className="rounded-md border border-stroke px-4 py-2 text-primary transition hover:opacity-90 disabled:opacity-60 dark:border-strokedark"
+                          className="border-stroke text-primary dark:border-strokedark rounded-md border px-4 py-2 transition hover:opacity-90 disabled:opacity-60"
                         >
                           Envoyer code
                         </button>
@@ -865,8 +1024,12 @@ export default function TutorProfile() {
                           inputMode="numeric"
                           placeholder="Code SMS"
                           value={twoFactorCodeInput}
-                          onChange={(e) => setTwoFactorCodeInput(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                          className="w-full rounded-lg border border-stroke p-3 focus:outline-none focus:ring-2 focus:ring-primary dark:border-strokedark dark:bg-blacksection"
+                          onChange={e =>
+                            setTwoFactorCodeInput(
+                              e.target.value.replace(/\D/g, '').slice(0, 6)
+                            )
+                          }
+                          className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 focus:ring-2 focus:outline-none"
                         />
                       </div>
                       <div className="mt-3 flex justify-end">
@@ -874,28 +1037,42 @@ export default function TutorProfile() {
                           type="button"
                           onClick={handleTwoFactorVerify}
                           disabled={twoFactorLoading}
-                          className="rounded-md bg-primary px-5 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
+                          className="bg-primary rounded-md px-5 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
                         >
                           Vérifier et activer
                         </button>
                       </div>
-                      {twoFactorError && <p className="mt-3 text-sm text-red-600 dark:text-red-400">{twoFactorError}</p>}
-                      {twoFactorMessage && <p className="mt-3 text-sm text-green-600 dark:text-green-400">{twoFactorMessage}</p>}
+                      {twoFactorError && (
+                        <p className="mt-3 text-sm text-red-600 dark:text-red-400">
+                          {twoFactorError}
+                        </p>
+                      )}
+                      {twoFactorMessage && (
+                        <p className="mt-3 text-sm text-green-600 dark:text-green-400">
+                          {twoFactorMessage}
+                        </p>
+                      )}
                     </div>
                   )}
                 </div>
               </div>
 
               <div className="animate_top rounded-lg border border-red-200 bg-red-50 p-7.5 dark:border-red-800 dark:bg-red-900/20">
-                <h3 className="text-lg font-semibold text-red-800 dark:text-red-200 mb-4">Zone de danger</h3>
+                <h3 className="mb-4 text-lg font-semibold text-red-800 dark:text-red-200">
+                  Zone de danger
+                </h3>
                 <div className="space-y-4">
                   <div>
-                    <label className="text-sm font-medium text-red-800 dark:text-red-200">Supprimer le compte</label>
-                    <p className="text-xs text-red-600 dark:text-red-300">Cette action est irréversible</p>
+                    <label className="text-sm font-medium text-red-800 dark:text-red-200">
+                      Supprimer le compte
+                    </label>
+                    <p className="text-xs text-red-600 dark:text-red-300">
+                      Cette action est irréversible
+                    </p>
                   </div>
                   <input
                     value={dangerConfirm}
-                    onChange={(e) => setDangerConfirm(e.target.value)}
+                    onChange={e => setDangerConfirm(e.target.value)}
                     placeholder="Tapez SUPPRIMER"
                     className="w-full rounded-lg border border-red-300 px-3 py-2 text-sm"
                   />
@@ -903,9 +1080,12 @@ export default function TutorProfile() {
                     <button
                       className="rounded-md border border-red-300 px-4 py-2 text-red-600 transition hover:opacity-90 disabled:opacity-50 dark:border-red-700 dark:text-red-400"
                       onClick={handleDangerDeactivate}
-                      disabled={deleting || dangerConfirm.trim().toUpperCase() !== "SUPPRIMER"}
+                      disabled={
+                        deleting ||
+                        dangerConfirm.trim().toUpperCase() !== 'SUPPRIMER'
+                      }
                     >
-                      {deleting ? "Suppression..." : "Supprimer"}
+                      {deleting ? 'Suppression...' : 'Supprimer'}
                     </button>
                   </div>
                 </div>

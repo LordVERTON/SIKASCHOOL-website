@@ -12,17 +12,25 @@ export async function PATCH(request: Request) {
     }
 
     const body = await request.json().catch(() => ({}));
-    const currentPassword = typeof body.currentPassword === 'string' ? body.currentPassword : '';
-    const newPassword = typeof body.newPassword === 'string' ? body.newPassword : '';
+    const currentPassword =
+      typeof body.currentPassword === 'string' ? body.currentPassword : '';
+    const newPassword =
+      typeof body.newPassword === 'string' ? body.newPassword : '';
     if (!currentPassword || newPassword.length < 8) {
       return NextResponse.json(
-        { error: 'Mot de passe actuel et nouveau mot de passe de 8 caractères minimum requis' },
-        { status: 400 },
+        {
+          error:
+            'Mot de passe actuel et nouveau mot de passe de 8 caractères minimum requis',
+        },
+        { status: 400 }
       );
     }
 
     if (!(await verifyUserPassword(user.email, currentPassword))) {
-      return NextResponse.json({ error: 'Mot de passe actuel incorrect' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Mot de passe actuel incorrect' },
+        { status: 400 }
+      );
     }
 
     await updateUserPassword(user.id, newPassword);
@@ -31,13 +39,19 @@ export async function PATCH(request: Request) {
       type: 'PASSWORD',
       title: 'Mot de passe modifié',
       message: 'Votre mot de passe a été modifié avec succès.',
-      data: { action: 'PASSWORD_CHANGED', changed_at: new Date().toISOString() },
+      data: {
+        action: 'PASSWORD_CHANGED',
+        changed_at: new Date().toISOString(),
+      },
       is_read: false,
     });
 
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('[student/password]', error);
-    return NextResponse.json({ error: 'Échec de la mise à jour du mot de passe' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Échec de la mise à jour du mot de passe' },
+      { status: 500 }
+    );
   }
 }

@@ -1,11 +1,11 @@
-import VerifyEmailClient from "@/components/Auth/VerifyEmailClient";
-import { Metadata } from "next";
-import { Suspense } from "react";
+import VerifyEmailClient from '@/components/Auth/VerifyEmailClient';
+import { Metadata } from 'next';
+import { Suspense } from 'react';
 
 export const metadata: Metadata = {
-  title: "Confirmation de votre adresse e-mail | SikaSchool",
+  title: 'Confirmation de votre adresse e-mail | SikaSchool',
   description:
-    "Page ouverte après le clic sur le lien reçu par e-mail : elle confirme votre adresse e-mail avant la première connexion à SikaSchool.",
+    'Page ouverte après le clic sur le lien reçu par e-mail : elle confirme votre adresse e-mail avant la première connexion à SikaSchool.',
 };
 
 export default function VerifyEmailPage() {

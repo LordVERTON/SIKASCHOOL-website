@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import { LanguageProvider } from "@/context/LanguageContext";
-import ToastContext from "@/context/ToastContext";
+import { LanguageProvider } from '@/context/LanguageContext';
+import ToastContext from '@/context/ToastContext';
 
 export default function TutorProviders({
   children,

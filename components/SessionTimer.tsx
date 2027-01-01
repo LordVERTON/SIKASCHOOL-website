@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { useState, useEffect } from 'react';
 
@@ -7,7 +7,10 @@ interface SessionTimerProps {
   className?: string;
 }
 
-export default function SessionTimer({ startTime, className = "" }: SessionTimerProps) {
+export default function SessionTimer({
+  startTime,
+  className = '',
+}: SessionTimerProps) {
   const [elapsedTime, setElapsedTime] = useState(0);
 
   useEffect(() => {
@@ -36,21 +39,21 @@ export default function SessionTimer({ startTime, className = "" }: SessionTimer
   return (
     <div className={`flex items-center gap-2 ${className}`}>
       <div className="flex items-center gap-1">
-        <svg 
-          width="16" 
-          height="16" 
-          viewBox="0 0 24 24" 
-          fill="none" 
-          stroke="currentColor" 
-          strokeWidth="2" 
-          strokeLinecap="round" 
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
           strokeLinejoin="round"
           className="text-white"
         >
-          <circle cx="12" cy="12" r="10"/>
-          <polyline points="12,6 12,12 16,14"/>
+          <circle cx="12" cy="12" r="10" />
+          <polyline points="12,6 12,12 16,14" />
         </svg>
-        <span className="text-white font-mono text-sm font-medium">
+        <span className="font-mono text-sm font-medium text-white">
           {formatTime(elapsedTime)}
         </span>
       </div>

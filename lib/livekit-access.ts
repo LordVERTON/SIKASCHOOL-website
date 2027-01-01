@@ -26,7 +26,11 @@ export async function resolveLiveClassMembership(
     .from('sessions')
     .select('id,tutor_id,student_id')
     .eq('id', classId)
-    .maybeSingle<{ id: string; tutor_id: string | null; student_id: string | null }>();
+    .maybeSingle<{
+      id: string;
+      tutor_id: string | null;
+      student_id: string | null;
+    }>();
 
   if (error) {
     console.error('Failed to resolve class membership', error);

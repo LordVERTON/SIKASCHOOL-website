@@ -1,40 +1,48 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
+import { useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 
 export default function VerifyEmailClient() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const [status, setStatus] = useState<"loading" | "ok" | "err">("loading");
-  const [message, setMessage] = useState("");
+  const [status, setStatus] = useState<'loading' | 'ok' | 'err'>('loading');
+  const [message, setMessage] = useState('');
 
   useEffect(() => {
-    const token = searchParams?.get("token") ?? null;
+    const token = searchParams?.get('token') ?? null;
     if (!token) {
-      setStatus("err");
-      setMessage("Lien incomplet : aucun jeton de vérification.");
+      setStatus('err');
+      setMessage('Lien incomplet : aucun jeton de vérification.');
       return;
     }
 
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch(`/api/auth/verify-email?token=${encodeURIComponent(token)}`);
+        const res = await fetch(
+          `/api/auth/verify-email?token=${encodeURIComponent(token)}`
+        );
         const data = await res.json().catch(() => ({}));
         if (cancelled) return;
         if (res.ok && data.success) {
-          setStatus("ok");
-          setMessage("Votre adresse e-mail est confirmée. Vous pouvez vous connecter.");
+          setStatus('ok');
+          setMessage(
+            'Votre adresse e-mail est confirmée. Vous pouvez vous connecter.'
+          );
           return;
         }
-        setStatus("err");
-        setMessage(typeof data.error === "string" ? data.error : "La vérification a échoué.");
+        setStatus('err');
+        setMessage(
+          typeof data.error === 'string'
+            ? data.error
+            : 'La vérification a échoué.'
+        );
       } catch {
         if (!cancelled) {
-          setStatus("err");
-          setMessage("Erreur réseau. Réessayez dans un instant.");
+          setStatus('err');
+          setMessage('Erreur réseau. Réessayez dans un instant.');
         }
       }
     })();
@@ -51,9 +59,9 @@ export default function VerifyEmailClient() {
           Confirmation de votre adresse e-mail
         </h1>
         <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-300">
-          {status === "loading" ? "Vérification en cours…" : message}
+          {status === 'loading' ? 'Vérification en cours…' : message}
         </p>
-        {status !== "loading" && (
+        {status !== 'loading' && (
           <div className="mt-6 flex flex-col gap-3">
             <Link
               href="/auth/signin"
@@ -61,10 +69,10 @@ export default function VerifyEmailClient() {
             >
               Aller à la connexion
             </Link>
-            {status === "ok" && (
+            {status === 'ok' && (
               <button
                 type="button"
-                onClick={() => router.push("/auth/signin")}
+                onClick={() => router.push('/auth/signin')}
                 className="text-sm text-zinc-500 underline-offset-2 hover:underline dark:text-zinc-400"
               >
                 Fermer

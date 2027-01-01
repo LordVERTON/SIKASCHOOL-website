@@ -1,36 +1,36 @@
-import { NextRequest } from "next/server";
-import { getUserSession } from "./auth";
+import { NextRequest } from 'next/server';
+import { getUserSession } from './auth';
 
 export enum Role {
-  ADMIN = "ADMIN",
-  TUTOR = "TUTOR", 
-  STUDENT = "STUDENT",
-  PARENT = "PARENT"
+  ADMIN = 'ADMIN',
+  TUTOR = 'TUTOR',
+  STUDENT = 'STUDENT',
+  PARENT = 'PARENT',
 }
 
 export async function requireAuth(_request: NextRequest) {
   const session = await getUserSession();
-  
+
   if (!session) {
     return null;
   }
-  
+
   return session;
 }
 
 export async function requireRole(request: NextRequest, requiredRole: Role) {
   const session = await requireAuth(request);
-  
+
   if (!session) {
     return null;
   }
-  
+
   const userRole = (session as any).role;
-  
+
   if (userRole !== requiredRole) {
     return null;
   }
-  
+
   return session;
 }
 

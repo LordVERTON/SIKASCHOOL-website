@@ -10,7 +10,11 @@ const ThemeToggler = () => {
   const { language } = useLanguage();
   // The persisted theme is unavailable to SSR. Keep the hydration attributes
   // stable, then announce the resolved state once the client has mounted.
-  const mounted = useSyncExternalStore(subscribe, () => true, () => false);
+  const mounted = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false
+  );
 
   return (
     <button

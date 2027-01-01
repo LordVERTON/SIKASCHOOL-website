@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { use, useEffect, useState } from "react";
-import LiveClass from "@/components/LiveClass";
-import SessionTimer from "@/components/SessionTimer";
+import { use, useEffect, useState } from 'react';
+import LiveClass from '@/components/LiveClass';
+import SessionTimer from '@/components/SessionTimer';
 
 type PageProps = {
   params?: Promise<any>;
@@ -22,7 +22,9 @@ export default function LiveClassPage({ params }: PageProps) {
     const url = String(raw).trim();
     try {
       const isLoopback = (hostname: string) =>
-        hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]";
+        hostname === 'localhost' ||
+        hostname === '127.0.0.1' ||
+        hostname === '[::1]';
 
       // Keep an explicit loopback ws:// endpoint local. This is intentionally
       // allowed for the Docker-backed development server; remote endpoints on
@@ -41,7 +43,12 @@ export default function LiveClassPage({ params }: PageProps) {
       }
       // Support protocol-relative (//host)
       if (url.startsWith('//')) {
-        return (typeof window !== 'undefined' && window.location.protocol === 'https:' ? 'wss:' : 'ws:') + url;
+        return (
+          (typeof window !== 'undefined' &&
+          window.location.protocol === 'https:'
+            ? 'wss:'
+            : 'ws:') + url
+        );
       }
       // Prepend scheme if missing
       const hasScheme = /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(url);
@@ -49,8 +56,10 @@ export default function LiveClassPage({ params }: PageProps) {
       // Only remote endpoints require wss:// from an HTTPS page. Loopback is
       // the local development exception defined above.
       const shouldUseSecure =
-        ((!isLoopback(u.hostname) && typeof window !== 'undefined' && window.location.protocol === 'https:') ||
-          u.protocol === 'https:');
+        (!isLoopback(u.hostname) &&
+          typeof window !== 'undefined' &&
+          window.location.protocol === 'https:') ||
+        u.protocol === 'https:';
       u.protocol = shouldUseSecure ? 'wss:' : 'ws:';
       return u.toString();
     } catch {
@@ -59,24 +68,32 @@ export default function LiveClassPage({ params }: PageProps) {
     }
   };
   const websocketUrl = toWebsocketUrl(serverUrl || null);
-  
+
   // Déterminer le chemin de retour basé sur le rôle de l'utilisateur
-  const onLeavePath = role === 'instructor' ? '/tutor/calendar' : '/student/calendar';
+  const onLeavePath =
+    role === 'instructor' ? '/tutor/calendar' : '/student/calendar';
 
   useEffect(() => {
     const fetchToken = async () => {
       try {
-        const res = await fetch("/api/livekit/token", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
+        const res = await fetch('/api/livekit/token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
           body: JSON.stringify({ classId }),
         });
         if (!res.ok) {
-          const text = await res.text().catch(() => "");
-          let reason = "";
-          try { reason = JSON.parse(text)?.error || text; } catch { reason = text; }
-          throw new Error(reason || `Impossible d'obtenir le token LiveKit (HTTP ${res.status})`);
+          const text = await res.text().catch(() => '');
+          let reason = '';
+          try {
+            reason = JSON.parse(text)?.error || text;
+          } catch {
+            reason = text;
+          }
+          throw new Error(
+            reason ||
+              `Impossible d'obtenir le token LiveKit (HTTP ${res.status})`
+          );
         }
         const data = await res.json();
         setToken(data.token);
@@ -84,7 +101,7 @@ export default function LiveClassPage({ params }: PageProps) {
         // Démarrer le timer quand le token est obtenu
         setSessionStartTime(new Date());
       } catch (e: any) {
-        setError(e?.message || "Erreur inconnue");
+        setError(e?.message || 'Erreur inconnue');
       }
     };
     if (classId) {
@@ -95,8 +112,10 @@ export default function LiveClassPage({ params }: PageProps) {
   if (!classId) {
     return (
       <div className="flex h-screen w-full items-center justify-center">
-        <div className="rounded-lg border border-stroke bg-white p-6 text-center dark:border-strokedark dark:bg-blacksection">
-          <p className="text-sm text-black dark:text-white">Identifiant de séance manquant.</p>
+        <div className="border-stroke dark:border-strokedark dark:bg-blacksection rounded-lg border bg-white p-6 text-center">
+          <p className="text-sm text-black dark:text-white">
+            Identifiant de séance manquant.
+          </p>
         </div>
       </div>
     );
@@ -105,7 +124,7 @@ export default function LiveClassPage({ params }: PageProps) {
   if (!websocketUrl) {
     return (
       <div className="flex h-screen w-full items-center justify-center">
-        <div className="rounded-lg border border-stroke bg-white p-6 text-center dark:border-strokedark dark:bg-blacksection">
+        <div className="border-stroke dark:border-strokedark dark:bg-blacksection rounded-lg border bg-white p-6 text-center">
           <p className="text-sm text-black dark:text-white">
             NEXT_PUBLIC_LIVEKIT_SERVER_URL n'est pas configuré.
           </p>
@@ -117,7 +136,7 @@ export default function LiveClassPage({ params }: PageProps) {
   if (error) {
     return (
       <div className="flex h-screen w-full items-center justify-center">
-        <div className="rounded-lg border border-stroke bg-white p-6 text-center dark:border-strokedark dark:bg-blacksection">
+        <div className="border-stroke dark:border-strokedark dark:bg-blacksection rounded-lg border bg-white p-6 text-center">
           <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
         </div>
       </div>
@@ -127,29 +146,31 @@ export default function LiveClassPage({ params }: PageProps) {
   if (!token) {
     return (
       <div className="flex h-screen w-full items-center justify-center">
-        <div className="rounded-lg border border-stroke bg-white p-6 text-center dark:border-strokedark dark:bg-blacksection">
-          <p className="text-sm text-waterloo dark:text-manatee">Chargement de la salle…</p>
+        <div className="border-stroke dark:border-strokedark dark:bg-blacksection rounded-lg border bg-white p-6 text-center">
+          <p className="text-waterloo dark:text-manatee text-sm">
+            Chargement de la salle…
+          </p>
         </div>
       </div>
     );
   }
 
-
   return (
-    <div className="h-screen w-full relative">
+    <div className="relative h-screen w-full">
       {/* Timer de session */}
       {sessionStartTime && (
         <div className="absolute top-4 left-4 z-[9999]">
-          <div className="bg-black/80 backdrop-blur-sm rounded-lg px-3 py-2 shadow-lg">
+          <div className="rounded-lg bg-black/80 px-3 py-2 shadow-lg backdrop-blur-sm">
             <SessionTimer startTime={sessionStartTime} />
           </div>
         </div>
       )}
-      
-      
-      <LiveClass serverUrl={websocketUrl} token={token} onLeavePath={onLeavePath} />
+
+      <LiveClass
+        serverUrl={websocketUrl}
+        token={token}
+        onLeavePath={onLeavePath}
+      />
     </div>
   );
 }
-
-

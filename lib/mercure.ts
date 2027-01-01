@@ -1,7 +1,7 @@
-import { createHmac } from "crypto";
-import { mercureUserTopic, mercureThreadTopic } from "@/lib/mercure-topics";
+import { createHmac } from 'crypto';
+import { mercureUserTopic, mercureThreadTopic } from '@/lib/mercure-topics';
 
-type MercureEventType = "message" | "notification" | "session";
+type MercureEventType = 'message' | 'notification' | 'session';
 
 type MercurePayload = {
   type: MercureEventType;
@@ -17,7 +17,7 @@ const publisherJwt = process.env.MERCURE_PUBLISHER_JWT;
 const jwtSecret = process.env.MERCURE_JWT_SECRET;
 
 function base64Url(input: Buffer | string) {
-  return Buffer.from(input).toString("base64url");
+  return Buffer.from(input).toString('base64url');
 }
 
 function createPublisherJwt() {
@@ -29,41 +29,46 @@ function createPublisherJwt() {
     return null;
   }
 
-  const header = base64Url(JSON.stringify({ alg: "HS256", typ: "JWT" }));
+  const header = base64Url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
   const payload = base64Url(
     JSON.stringify({
-      mercure: { publish: ["*"] },
+      mercure: { publish: ['*'] },
       exp: Math.floor(Date.now() / 1000) + 60,
     })
   );
-  const signature = createHmac("sha256", jwtSecret)
+  const signature = createHmac('sha256', jwtSecret)
     .update(`${header}.${payload}`)
-    .digest("base64url");
+    .digest('base64url');
 
   return `${header}.${payload}.${signature}`;
 }
 
 export { mercureUserTopic, mercureThreadTopic };
 
-export async function publishMercureUpdate(topics: string[], payload: MercurePayload) {
+export async function publishMercureUpdate(
+  topics: string[],
+  payload: MercurePayload
+) {
   if (!hubUrl || topics.length === 0) {
     return;
   }
 
   const jwt = createPublisherJwt();
   if (!jwt) {
-    if (process.env.NODE_ENV === "development") {
-      console.warn("[mercure] MERCURE_PUBLISHER_JWT ou MERCURE_JWT_SECRET manquant, publication ignoree.");
+    if (process.env.NODE_ENV === 'development') {
+      console.warn(
+        '[mercure] MERCURE_PUBLISHER_JWT ou MERCURE_JWT_SECRET manquant, publication ignoree.'
+      );
     }
     return;
   }
 
   const body = new URLSearchParams();
   for (const topic of Array.from(new Set(topics))) {
-    body.append("topic", topic);
+    body.append('topic', topic);
   }
   body.set(
-    "data",
+    'data',
     JSON.stringify({
       ...payload,
       timestamp: payload.timestamp || new Date().toISOString(),
@@ -72,28 +77,32 @@ export async function publishMercureUpdate(topics: string[], payload: MercurePay
 
   try {
     const response = await fetch(hubUrl, {
-      method: "POST",
+      method: 'POST',
       headers: {
         Authorization: `Bearer ${jwt}`,
-        "Content-Type": "application/x-www-form-urlencoded",
+        'Content-Type': 'application/x-www-form-urlencoded',
       },
       body,
     });
 
-    if (!response.ok && process.env.NODE_ENV === "development") {
-      console.warn(`[mercure] Publication refusée par le hub (${response.status}).`);
+    if (!response.ok && process.env.NODE_ENV === 'development') {
+      console.warn(
+        `[mercure] Publication refusée par le hub (${response.status}).`
+      );
     }
   } catch (error) {
-    if (process.env.NODE_ENV === "development") {
-      console.warn("[mercure] Hub injoignable, événement ignoré.", error);
+    if (process.env.NODE_ENV === 'development') {
+      console.warn('[mercure] Hub injoignable, événement ignoré.', error);
     }
   }
 }
 
-export async function publishUserMercureUpdate(userIds: string[], payload: MercurePayload) {
+export async function publishUserMercureUpdate(
+  userIds: string[],
+  payload: MercurePayload
+) {
   await publishMercureUpdate(
-    userIds.filter(Boolean).map((userId) => mercureUserTopic(userId)),
+    userIds.filter(Boolean).map(userId => mercureUserTopic(userId)),
     payload
   );
 }
-

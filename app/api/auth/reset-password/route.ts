@@ -10,7 +10,7 @@ export async function POST(request: NextRequest) {
   if (!token || password.length < 8) {
     return NextResponse.json(
       { error: 'Lien valide et mot de passe de 8 caractères minimum requis' },
-      { status: 400 },
+      { status: 400 }
     );
   }
 
@@ -18,14 +18,23 @@ export async function POST(request: NextRequest) {
     const authClient = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } },
+      {
+        auth: {
+          persistSession: false,
+          autoRefreshToken: false,
+          detectSessionInUrl: false,
+        },
+      }
     );
     const { data, error } = await authClient.auth.verifyOtp({
       token_hash: token,
       type: 'recovery',
     });
     if (error || !data.user) {
-      return NextResponse.json({ error: 'Lien invalide ou expiré' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Lien invalide ou expiré' },
+        { status: 400 }
+      );
     }
 
     await updateUserPassword(data.user.id, password);
@@ -34,11 +43,20 @@ export async function POST(request: NextRequest) {
       type: 'PASSWORD',
       title: 'Mot de passe réinitialisé',
       message: 'Votre mot de passe a été modifié avec succès.',
-      data: { action: 'PASSWORD_RESET_COMPLETED', completed_at: new Date().toISOString() },
+      data: {
+        action: 'PASSWORD_RESET_COMPLETED',
+        completed_at: new Date().toISOString(),
+      },
     });
-    return NextResponse.json({ success: true, message: 'Votre mot de passe a bien été réinitialisé' });
+    return NextResponse.json({
+      success: true,
+      message: 'Votre mot de passe a bien été réinitialisé',
+    });
   } catch (error) {
     console.error('[auth/reset-password]', error);
-    return NextResponse.json({ error: 'Impossible de réinitialiser le mot de passe' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Impossible de réinitialiser le mot de passe' },
+      { status: 500 }
+    );
   }
 }

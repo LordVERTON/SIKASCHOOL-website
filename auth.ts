@@ -11,12 +11,18 @@ import {
 } from '@/lib/constants';
 
 const credentialsSchema = z.object({
-  email: z.string().trim().email().transform((value) => value.toLowerCase()),
+  email: z
+    .string()
+    .trim()
+    .email()
+    .transform(value => value.toLowerCase()),
   password: z.string().min(1),
 });
 
 function isPublicPath(pathname: string): boolean {
-  return PUBLIC_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`));
+  return PUBLIC_ROUTES.some(
+    route => pathname === route || pathname.startsWith(`${route}/`)
+  );
 }
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
@@ -43,10 +49,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
               autoRefreshToken: false,
               detectSessionInUrl: false,
             },
-          },
+          }
         );
 
-        const { data, error } = await supabaseAuth.auth.signInWithPassword(parsed.data);
+        const { data, error } = await supabaseAuth.auth.signInWithPassword(
+          parsed.data
+        );
         if (error || !data.user?.email) return null;
 
         const { data: profile, error: profileError } = await supabaseAdmin
@@ -87,7 +95,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (isPublicPath(pathname)) {
         if (session?.user && pathname.startsWith('/auth/signin')) {
           const role = session.user.role;
-          return Response.redirect(new URL(ROLE_REDIRECTS[role] || '/', request.nextUrl));
+          return Response.redirect(
+            new URL(ROLE_REDIRECTS[role] || '/', request.nextUrl)
+          );
         }
         return true;
       }
@@ -96,10 +106,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
       for (const [route, requiredRole] of Object.entries(PROTECTED_ROUTES)) {
         if (!pathname.startsWith(route)) continue;
-        const roles = (Array.isArray(requiredRole) ? requiredRole : [requiredRole]) as readonly UserRole[];
+        const roles = (
+          Array.isArray(requiredRole) ? requiredRole : [requiredRole]
+        ) as readonly UserRole[];
         if (!roles.includes(session.user.role)) {
           return Response.redirect(
-            new URL(ROLE_REDIRECTS[session.user.role] || '/auth/signin', request.nextUrl),
+            new URL(
+              ROLE_REDIRECTS[session.user.role] || '/auth/signin',
+              request.nextUrl
+            )
           );
         }
       }

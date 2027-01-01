@@ -12,17 +12,21 @@ const ALLOWED_TYPES = new Map([
 ]);
 
 async function ensureAvatarBucket() {
-  const { data: buckets, error: listError } = await supabaseAdmin.storage.listBuckets();
+  const { data: buckets, error: listError } =
+    await supabaseAdmin.storage.listBuckets();
   if (listError) throw listError;
 
-  const exists = buckets?.some((bucket) => bucket.name === AVATAR_BUCKET);
+  const exists = buckets?.some(bucket => bucket.name === AVATAR_BUCKET);
   if (exists) return;
 
-  const { error: createError } = await supabaseAdmin.storage.createBucket(AVATAR_BUCKET, {
-    public: true,
-    fileSizeLimit: MAX_AVATAR_SIZE,
-    allowedMimeTypes: Array.from(ALLOWED_TYPES.keys()),
-  });
+  const { error: createError } = await supabaseAdmin.storage.createBucket(
+    AVATAR_BUCKET,
+    {
+      public: true,
+      fileSizeLimit: MAX_AVATAR_SIZE,
+      allowedMimeTypes: Array.from(ALLOWED_TYPES.keys()),
+    }
+  );
   if (createError) throw createError;
 }
 
@@ -41,11 +45,17 @@ export async function POST(request: Request) {
 
     const extension = ALLOWED_TYPES.get(file.type);
     if (!extension) {
-      return NextResponse.json({ error: 'Format non supporté. Utilisez JPG, PNG ou WebP.' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Format non supporté. Utilisez JPG, PNG ou WebP.' },
+        { status: 400 }
+      );
     }
 
     if (file.size > MAX_AVATAR_SIZE) {
-      return NextResponse.json({ error: 'Image trop lourde. Taille maximale: 5 Mo.' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Image trop lourde. Taille maximale: 5 Mo.' },
+        { status: 400 }
+      );
     }
 
     await ensureAvatarBucket();
@@ -61,10 +71,15 @@ export async function POST(request: Request) {
 
     if (uploadError) {
       console.error('Erreur upload avatar tuteur:', uploadError);
-      return NextResponse.json({ error: 'Impossible d’envoyer la photo' }, { status: 500 });
+      return NextResponse.json(
+        { error: 'Impossible d’envoyer la photo' },
+        { status: 500 }
+      );
     }
 
-    const { data: publicUrlData } = supabaseAdmin.storage.from(AVATAR_BUCKET).getPublicUrl(path);
+    const { data: publicUrlData } = supabaseAdmin.storage
+      .from(AVATAR_BUCKET)
+      .getPublicUrl(path);
     const avatarUrl = publicUrlData.publicUrl;
 
     const { error: updateError } = await (supabaseAdmin as any)
@@ -74,12 +89,18 @@ export async function POST(request: Request) {
 
     if (updateError) {
       console.error('Erreur update avatar_url tuteur:', updateError);
-      return NextResponse.json({ error: 'Photo envoyée, mais profil non mis à jour' }, { status: 500 });
+      return NextResponse.json(
+        { error: 'Photo envoyée, mais profil non mis à jour' },
+        { status: 500 }
+      );
     }
 
     return NextResponse.json({ avatar: avatarUrl });
   } catch (error) {
     console.error('Erreur POST /api/tutor/profile/avatar:', error);
-    return NextResponse.json({ error: 'Erreur interne du serveur' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Erreur interne du serveur' },
+      { status: 500 }
+    );
   }
 }

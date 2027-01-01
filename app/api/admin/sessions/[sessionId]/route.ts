@@ -16,7 +16,16 @@ export async function PUT(
     }
 
     const { sessionId } = await params;
-    const { student_id, tutor_id, subject, level, type, status, duration_minutes, student_rating } = await request.json();
+    const {
+      student_id,
+      tutor_id,
+      subject,
+      level,
+      type,
+      status,
+      duration_minutes,
+      student_rating,
+    } = await request.json();
 
     // Vérifier que la session existe
     const { data: existingSession, error: sessionError } = await supabaseAdmin
@@ -62,7 +71,7 @@ export async function PUT(
       status,
       duration_minutes,
       student_rating,
-      updated_at: new Date().toISOString()
+      updated_at: new Date().toISOString(),
     } as any;
 
     // Récupérer les informations de la session avant la mise à jour pour comparer
@@ -72,7 +81,9 @@ export async function PUT(
       .eq('id', sessionId)
       .single();
 
-    const { data: updatedSession, error: updateError } = await (supabaseAdmin as any)
+    const { data: updatedSession, error: updateError } = await (
+      supabaseAdmin as any
+    )
       .from('sessions')
       .update(updateData)
       .eq('id', sessionId)
@@ -80,23 +91,38 @@ export async function PUT(
       .single();
 
     if (updateError) {
-      console.error('Erreur lors de la mise à jour de la session:', updateError);
-      return NextResponse.json({ error: 'Failed to update session' }, { status: 500 });
+      console.error(
+        'Erreur lors de la mise à jour de la session:',
+        updateError
+      );
+      return NextResponse.json(
+        { error: 'Failed to update session' },
+        { status: 500 }
+      );
     }
 
-    const { error: participantSyncError } = await syncSessionParticipants(sessionId, [student_id]);
+    const { error: participantSyncError } = await syncSessionParticipants(
+      sessionId,
+      [student_id]
+    );
     if (participantSyncError) {
-      console.error('Erreur lors de la synchronisation des participants:', participantSyncError);
-      return NextResponse.json({ error: 'Failed to attach session participants' }, { status: 500 });
+      console.error(
+        'Erreur lors de la synchronisation des participants:',
+        participantSyncError
+      );
+      return NextResponse.json(
+        { error: 'Failed to attach session participants' },
+        { status: 500 }
+      );
     }
 
     // Créer une notification pour l'étudiant si la session a été modifiée
     if (oldSession && updatedSession) {
       const oldSessionData = oldSession as any;
       const newSessionData = updatedSession as any;
-      
+
       // Vérifier si des champs importants ont changé
-      const hasChanged = 
+      const hasChanged =
         oldSessionData.started_at !== newSessionData.started_at ||
         oldSessionData.subject !== newSessionData.subject ||
         oldSessionData.status !== newSessionData.status ||
@@ -125,36 +151,40 @@ export async function PUT(
         if (oldSessionData.status !== newSessionData.status) {
           changes.push('statut');
         }
-        if (oldSessionData.duration_minutes !== newSessionData.duration_minutes) {
+        if (
+          oldSessionData.duration_minutes !== newSessionData.duration_minutes
+        ) {
           changes.push('durée');
         }
 
-        const changesText = changes.length > 0 ? changes.join(', ') : 'informations';
+        const changesText =
+          changes.length > 0 ? changes.join(', ') : 'informations';
 
-        await (supabaseAdmin as any)
-          .from('notifications')
-          .insert({
-            user_id: newSessionData.student_id,
-            type: 'BOOKING',
-            title: 'Séance modifiée',
-            message: `${tutorName} a modifié la ${changesText} de votre séance${newSessionData.subject ? ` de ${newSessionData.subject}` : ''}.`,
-            data: {
-              session_id: sessionId,
-              action: 'SESSION_UPDATED',
-              changes: changes,
-              updated_at: new Date().toISOString()
-            }
-          });
+        await (supabaseAdmin as any).from('notifications').insert({
+          user_id: newSessionData.student_id,
+          type: 'BOOKING',
+          title: 'Séance modifiée',
+          message: `${tutorName} a modifié la ${changesText} de votre séance${newSessionData.subject ? ` de ${newSessionData.subject}` : ''}.`,
+          data: {
+            session_id: sessionId,
+            action: 'SESSION_UPDATED',
+            changes: changes,
+            updated_at: new Date().toISOString(),
+          },
+        });
       }
     }
 
-    return NextResponse.json({ 
+    return NextResponse.json({
       session: updatedSession,
-      message: 'Session updated successfully' 
+      message: 'Session updated successfully',
     });
   } catch (error) {
     console.error('Erreur dans /api/admin/sessions/[sessionId] PUT:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    );
   }
 }
 
@@ -189,15 +219,24 @@ export async function DELETE(
       .eq('id', sessionId);
 
     if (deleteError) {
-      console.error('Erreur lors de la suppression de la session:', deleteError);
-      return NextResponse.json({ error: 'Failed to delete session' }, { status: 500 });
+      console.error(
+        'Erreur lors de la suppression de la session:',
+        deleteError
+      );
+      return NextResponse.json(
+        { error: 'Failed to delete session' },
+        { status: 500 }
+      );
     }
 
-    return NextResponse.json({ 
-      message: 'Session deleted successfully' 
+    return NextResponse.json({
+      message: 'Session deleted successfully',
     });
   } catch (error) {
     console.error('Erreur dans /api/admin/sessions/[sessionId] DELETE:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    );
   }
 }

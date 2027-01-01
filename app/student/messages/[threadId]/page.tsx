@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { useState, useEffect, useCallback } from "react";
-import { useAuth } from "@/hooks/useAuth";
-import { useRouter } from "next/navigation";
+import Link from 'next/link';
+import { useState, useEffect, useCallback } from 'react';
+import { useAuth } from '@/hooks/useAuth';
+import { useRouter } from 'next/navigation';
 import { acknowledgeMessages } from '@/lib/message-read';
-import { useRealtimeThreadMessages } from "@/hooks/useRealtimeThreadMessages";
+import { useRealtimeThreadMessages } from '@/hooks/useRealtimeThreadMessages';
 
 interface Message {
   id: string;
@@ -30,7 +30,11 @@ interface Thread {
   isActive: boolean;
 }
 
-export default function MessageThread({ params }: { params: Promise<{ threadId: string }> }) {
+export default function MessageThread({
+  params,
+}: {
+  params: Promise<{ threadId: string }>;
+}) {
   const { user } = useAuth();
   const _router = useRouter();
   const [resolvedThreadId, setResolvedThreadId] = useState<string | null>(null);
@@ -38,15 +42,15 @@ export default function MessageThread({ params }: { params: Promise<{ threadId: 
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [newMessage, setNewMessage] = useState("");
+  const [newMessage, setNewMessage] = useState('');
   const [sending, setSending] = useState(false);
   const [editingSubject, setEditingSubject] = useState(false);
-  const [subjectInput, setSubjectInput] = useState("");
+  const [subjectInput, setSubjectInput] = useState('');
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    void params.then((p) => {
+    void params.then(p => {
       if (!cancelled) setResolvedThreadId(p.threadId);
     });
     return () => {
@@ -58,21 +62,28 @@ export default function MessageThread({ params }: { params: Promise<{ threadId: 
     if (!resolvedThreadId) return;
     try {
       setLoading(true);
-      const response = await fetch(`/api/student/messages/${resolvedThreadId}`, {
-        credentials: "include",
-      });
+      const response = await fetch(
+        `/api/student/messages/${resolvedThreadId}`,
+        {
+          credentials: 'include',
+        }
+      );
 
       if (response.ok) {
         const data = await response.json();
         setThread(data.thread);
         setMessages(data.messages || []);
-        await acknowledgeMessages(`/api/student/messages/${resolvedThreadId}/read`, data.messages || [], data.memberId);
+        await acknowledgeMessages(
+          `/api/student/messages/${resolvedThreadId}/read`,
+          data.messages || [],
+          data.memberId
+        );
       } else {
-        setError("Erreur lors du chargement de la conversation");
+        setError('Erreur lors du chargement de la conversation');
       }
     } catch (err) {
-      console.error("Erreur lors du chargement de la conversation:", err);
-      setError("Erreur lors du chargement de la conversation");
+      console.error('Erreur lors du chargement de la conversation:', err);
+      setError('Erreur lors du chargement de la conversation');
     } finally {
       setLoading(false);
     }
@@ -97,31 +108,39 @@ export default function MessageThread({ params }: { params: Promise<{ threadId: 
 
     try {
       setSending(true);
-      const response = await fetch(`/api/student/messages/${resolvedThreadId}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include',
-        body: JSON.stringify({ content: newMessage.trim() }),
-      });
+      const response = await fetch(
+        `/api/student/messages/${resolvedThreadId}`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          credentials: 'include',
+          body: JSON.stringify({ content: newMessage.trim() }),
+        }
+      );
 
       if (response.ok) {
         // Message envoyé: recharger le thread pour rafraîchir immédiatement l'affichage
-        setNewMessage("");
-        const refreshed = await fetch(`/api/student/messages/${resolvedThreadId}`, { credentials: 'include' });
+        setNewMessage('');
+        const refreshed = await fetch(
+          `/api/student/messages/${resolvedThreadId}`,
+          { credentials: 'include' }
+        );
         if (refreshed.ok) {
           const refreshedData = await refreshed.json();
           setThread(refreshedData.thread);
           setMessages(refreshedData.messages || []);
         }
-        try { _router.refresh(); } catch {}
+        try {
+          _router.refresh();
+        } catch {}
       } else {
-        setError('Erreur lors de l\'envoi du message');
+        setError("Erreur lors de l'envoi du message");
       }
     } catch (err) {
-      console.error('Erreur lors de l\'envoi du message:', err);
-      setError('Erreur lors de l\'envoi du message');
+      console.error("Erreur lors de l'envoi du message:", err);
+      setError("Erreur lors de l'envoi du message");
     } finally {
       setSending(false);
     }
@@ -131,15 +150,21 @@ export default function MessageThread({ params }: { params: Promise<{ threadId: 
     const date = new Date(dateString);
     const now = new Date();
     const diffInHours = (now.getTime() - date.getTime()) / (1000 * 60 * 60);
-    
+
     if (diffInHours < 1) {
-      return 'À l\'instant';
+      return "À l'instant";
     } else if (diffInHours < 24) {
-      return date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+      return date.toLocaleTimeString('fr-FR', {
+        hour: '2-digit',
+        minute: '2-digit',
+      });
     } else if (diffInHours < 48) {
       return 'Hier';
     } else {
-      return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+      return date.toLocaleDateString('fr-FR', {
+        day: 'numeric',
+        month: 'short',
+      });
     }
   };
 
@@ -151,11 +176,13 @@ export default function MessageThread({ params }: { params: Promise<{ threadId: 
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ subject: subjectInput.trim() })
+        body: JSON.stringify({ subject: subjectInput.trim() }),
       });
       if (res.ok) {
         const data = await res.json();
-        setThread((prev) => prev ? { ...prev, subject: data.thread.subject } : prev);
+        setThread(prev =>
+          prev ? { ...prev, subject: data.thread.subject } : prev
+        );
         setEditingSubject(false);
       } else {
         setError('Erreur lors de la mise à jour du sujet');
@@ -171,7 +198,7 @@ export default function MessageThread({ params }: { params: Promise<{ threadId: 
       setDeleting(true);
       const res = await fetch(`/api/student/messages/${resolvedThreadId}`, {
         method: 'DELETE',
-        credentials: 'include'
+        credentials: 'include',
       });
       if (res.ok) {
         _router.push('/student/messages');
@@ -187,11 +214,13 @@ export default function MessageThread({ params }: { params: Promise<{ threadId: 
 
   if (loading) {
     return (
-      <main className="pb-20 pt-15 lg:pb-25 xl:pb-30">
-        <div className="mx-auto max-w-c-1315 px-4 md:px-8 xl:px-0">
+      <main className="pt-15 pb-20 lg:pb-25 xl:pb-30">
+        <div className="max-w-c-1315 mx-auto px-4 md:px-8 xl:px-0">
           <div className="flex items-center justify-center py-8">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-            <span className="ml-2 text-sm text-waterloo dark:text-manatee">Chargement de la conversation...</span>
+            <div className="border-primary h-8 w-8 animate-spin rounded-full border-b-2"></div>
+            <span className="text-waterloo dark:text-manatee ml-2 text-sm">
+              Chargement de la conversation...
+            </span>
           </div>
         </div>
       </main>
@@ -200,13 +229,15 @@ export default function MessageThread({ params }: { params: Promise<{ threadId: 
 
   if (error || !thread) {
     return (
-      <main className="pb-20 pt-15 lg:pb-25 xl:pb-30">
-        <div className="mx-auto max-w-c-1315 px-4 md:px-8 xl:px-0">
-          <div className="text-center py-8">
-            <p className="text-red-600 dark:text-red-400">{error || 'Conversation non trouvée'}</p>
-            <Link 
-              href="/student/messages" 
-              className="mt-4 inline-block text-primary hover:opacity-90"
+      <main className="pt-15 pb-20 lg:pb-25 xl:pb-30">
+        <div className="max-w-c-1315 mx-auto px-4 md:px-8 xl:px-0">
+          <div className="py-8 text-center">
+            <p className="text-red-600 dark:text-red-400">
+              {error || 'Conversation non trouvée'}
+            </p>
+            <Link
+              href="/student/messages"
+              className="text-primary mt-4 inline-block hover:opacity-90"
             >
               ← Retour aux messages
             </Link>
@@ -217,45 +248,59 @@ export default function MessageThread({ params }: { params: Promise<{ threadId: 
   }
 
   return (
-    <main className="pb-20 pt-15 lg:pb-25 xl:pb-30">
-      <div className="mx-auto max-w-c-1315 px-4 md:px-8 xl:px-0">
+    <main className="pt-15 pb-20 lg:pb-25 xl:pb-30">
+      <div className="max-w-c-1315 mx-auto px-4 md:px-8 xl:px-0">
         {/* Header */}
         <div className="animate_top">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <Link 
-                href="/student/messages" 
+              <Link
+                href="/student/messages"
                 className="text-primary hover:opacity-90"
               >
                 ← Retour
               </Link>
               <div>
                 {!editingSubject ? (
-                  <h1 className="text-3xl font-bold text-black dark:text-white xl:text-sectiontitle3">
+                  <h1 className="xl:text-sectiontitle3 text-3xl font-bold text-black dark:text-white">
                     {thread.subject}
                   </h1>
                 ) : (
                   <div className="flex items-center gap-2">
                     <input
                       value={subjectInput}
-                      onChange={(e) => setSubjectInput(e.target.value)}
-                      className="px-3 py-2 border border-stroke rounded-md dark:border-strokedark dark:bg-blacksection"
+                      onChange={e => setSubjectInput(e.target.value)}
+                      className="border-stroke dark:border-strokedark dark:bg-blacksection rounded-md border px-3 py-2"
                       placeholder="Sujet de la conversation"
                     />
-                    <button onClick={handleEditSubject} className="px-3 py-2 bg-primary text-white rounded-md">Enregistrer</button>
-                    <button onClick={() => setEditingSubject(false)} className="px-3 py-2 border rounded-md">Annuler</button>
+                    <button
+                      onClick={handleEditSubject}
+                      className="bg-primary rounded-md px-3 py-2 text-white"
+                    >
+                      Enregistrer
+                    </button>
+                    <button
+                      onClick={() => setEditingSubject(false)}
+                      className="rounded-md border px-3 py-2"
+                    >
+                      Annuler
+                    </button>
                   </div>
                 )}
-                <p className="mt-2 text-para2 text-waterloo dark:text-manatee">
-                  Conversation créée le {new Date(thread.createdAt).toLocaleDateString('fr-FR')}
+                <p className="text-para2 text-waterloo dark:text-manatee mt-2">
+                  Conversation créée le{' '}
+                  {new Date(thread.createdAt).toLocaleDateString('fr-FR')}
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-3">
               {!editingSubject && (
                 <button
-                  onClick={() => { setSubjectInput(thread.subject); setEditingSubject(true); }}
-                  className="px-4 py-2 border rounded-md hover:bg-gray-50 dark:hover:bg-gray-800"
+                  onClick={() => {
+                    setSubjectInput(thread.subject);
+                    setEditingSubject(true);
+                  }}
+                  className="rounded-md border px-4 py-2 hover:bg-gray-50 dark:hover:bg-gray-800"
                 >
                   Modifier le sujet
                 </button>
@@ -263,7 +308,7 @@ export default function MessageThread({ params }: { params: Promise<{ threadId: 
               <button
                 onClick={handleDeleteThread}
                 disabled={deleting}
-                className="px-4 py-2 border border-red-600 text-red-600 rounded-md hover:bg-red-50 disabled:opacity-50"
+                className="rounded-md border border-red-600 px-4 py-2 text-red-600 hover:bg-red-50 disabled:opacity-50"
               >
                 {deleting ? 'Suppression...' : 'Supprimer'}
               </button>
@@ -272,49 +317,62 @@ export default function MessageThread({ params }: { params: Promise<{ threadId: 
         </div>
 
         {/* Messages */}
-        <div className="mt-10 animate_top rounded-lg border border-stroke bg-white shadow-solid-10 dark:border-strokedark dark:bg-blacksection">
-          <div className="p-6 border-b border-stroke dark:border-strokedark">
+        <div className="animate_top border-stroke shadow-solid-10 dark:border-strokedark dark:bg-blacksection mt-10 rounded-lg border bg-white">
+          <div className="border-stroke dark:border-strokedark border-b p-6">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
-                <span className="text-primary font-medium text-lg">T</span>
+              <div className="bg-primary/10 flex h-10 w-10 items-center justify-center rounded-full">
+                <span className="text-primary text-lg font-medium">T</span>
               </div>
               <div>
                 <h2 className="text-lg font-semibold text-black dark:text-white">
                   Tuteur
                 </h2>
-                <p className="text-sm text-waterloo dark:text-manatee">
-                  Conversation créée le {new Date(thread.createdAt).toLocaleDateString('fr-FR')}
+                <p className="text-waterloo dark:text-manatee text-sm">
+                  Conversation créée le{' '}
+                  {new Date(thread.createdAt).toLocaleDateString('fr-FR')}
                 </p>
               </div>
             </div>
           </div>
 
           {/* Messages List */}
-          <div className="p-6 space-y-4 max-h-96 overflow-y-auto">
+          <div className="max-h-96 space-y-4 overflow-y-auto p-6">
             {messages.length === 0 ? (
-              <div className="text-center py-8">
-                <p className="text-waterloo dark:text-manatee">Aucun message dans cette conversation</p>
+              <div className="py-8 text-center">
+                <p className="text-waterloo dark:text-manatee">
+                  Aucun message dans cette conversation
+                </p>
               </div>
             ) : (
-              messages.map((message) => (
-                <div key={message.id} className={`flex gap-3 ${message.sender?.role === 'STUDENT' ? 'flex-row-reverse' : ''}`}>
-                  <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                    <span className="text-primary font-medium text-sm">
+              messages.map(message => (
+                <div
+                  key={message.id}
+                  className={`flex gap-3 ${message.sender?.role === 'STUDENT' ? 'flex-row-reverse' : ''}`}
+                >
+                  <div className="bg-primary/10 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full">
+                    <span className="text-primary text-sm font-medium">
                       {message.sender?.role === 'STUDENT' ? 'M' : 'T'}
                     </span>
                   </div>
-                  <div className={`flex-1 ${message.sender?.role === 'STUDENT' ? 'text-right' : ''}`}>
-                    <div className={`rounded-lg p-3 ${
-                      message.sender?.role === 'STUDENT'
-                        ? 'bg-primary text-white' 
-                        : 'bg-gray-100 dark:bg-gray-800'
-                    }`}>
+                  <div
+                    className={`flex-1 ${message.sender?.role === 'STUDENT' ? 'text-right' : ''}`}
+                  >
+                    <div
+                      className={`rounded-lg p-3 ${
+                        message.sender?.role === 'STUDENT'
+                          ? 'bg-primary text-white'
+                          : 'bg-gray-100 dark:bg-gray-800'
+                      }`}
+                    >
                       <p className="text-sm">{message.content}</p>
                     </div>
-                    <p className={`text-xs text-waterloo dark:text-manatee mt-1 ${
-                      message.sender?.role === 'STUDENT' ? 'text-right' : ''
-                    }`}>
-                      {message.sender?.name || 'Utilisateur'} • {formatDate(message.createdAt)}
+                    <p
+                      className={`text-waterloo dark:text-manatee mt-1 text-xs ${
+                        message.sender?.role === 'STUDENT' ? 'text-right' : ''
+                      }`}
+                    >
+                      {message.sender?.name || 'Utilisateur'} •{' '}
+                      {formatDate(message.createdAt)}
                     </p>
                   </div>
                 </div>
@@ -323,14 +381,14 @@ export default function MessageThread({ params }: { params: Promise<{ threadId: 
           </div>
 
           {/* Message Composer */}
-          <div className="p-6 border-t border-stroke dark:border-strokedark">
+          <div className="border-stroke dark:border-strokedark border-t p-6">
             <form onSubmit={handleSendMessage} className="flex gap-3">
               <div className="flex-1">
                 <textarea
                   value={newMessage}
-                  onChange={(e) => setNewMessage(e.target.value)}
+                  onChange={e => setNewMessage(e.target.value)}
                   placeholder="Tapez votre message..."
-                  className="w-full p-3 border border-stroke rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary dark:border-strokedark dark:bg-blacksection"
+                  className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full resize-none rounded-lg border p-3 focus:ring-2 focus:outline-none"
                   rows={3}
                   disabled={sending}
                 />
@@ -339,7 +397,7 @@ export default function MessageThread({ params }: { params: Promise<{ threadId: 
                 <button
                   type="submit"
                   disabled={!newMessage.trim() || sending}
-                  className="px-4 py-2 bg-primary text-white rounded-lg hover:opacity-90 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="bg-primary rounded-lg px-4 py-2 text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {sending ? 'Envoi...' : 'Envoyer'}
                 </button>

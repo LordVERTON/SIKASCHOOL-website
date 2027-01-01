@@ -7,7 +7,8 @@ import { supabaseAdmin } from '@/lib/supabase';
 import type { Database } from '@/types/supabase';
 
 type UsersRow = Database['public']['Tables']['profiles']['Row'];
-type AssignmentRow = Database['public']['Tables']['tutor_student_assignments']['Row'];
+type AssignmentRow =
+  Database['public']['Tables']['tutor_student_assignments']['Row'];
 
 type TutorAssignmentRow = AssignmentRow & {
   students: Pick<UsersRow, 'id' | 'email' | 'first_name' | 'last_name'> | null;
@@ -63,12 +64,15 @@ const studentAssignmentSelect = `
 
 export async function GET(
   _request: NextRequest,
-  context: { params: Promise<{ userId: string }> },
+  context: { params: Promise<{ userId: string }> }
 ) {
   try {
     const sessionUser = await getUserSession();
     if (!sessionUser || !canAccessAdminFeatures(sessionUser)) {
-      return NextResponse.json({ error: 'Admin privileges required' }, { status: 401 });
+      return NextResponse.json(
+        { error: 'Admin privileges required' },
+        { status: 401 }
+      );
     }
 
     const params = await context.params;
@@ -76,7 +80,7 @@ export async function GET(
     if (!parsedParams.success) {
       return NextResponse.json(
         { error: 'Invalid user identifier', issues: parsedParams.error.issues },
-        { status: 400 },
+        { status: 400 }
       );
     }
 
@@ -104,21 +108,28 @@ export async function GET(
 
       if (tutorError) {
         console.error('Failed to fetch tutor assignments', tutorError);
-        return NextResponse.json({ error: 'Unable to fetch tutor assignments' }, { status: 500 });
+        return NextResponse.json(
+          { error: 'Unable to fetch tutor assignments' },
+          { status: 500 }
+        );
       }
 
       assignments = tutorAssignments ?? [];
     } else if ((userData as any).role === 'STUDENT') {
-      const { data: studentAssignments, error: studentError } = await supabaseAdmin
-        .from('tutor_student_assignments')
-        .select(studentAssignmentSelect)
-        .eq('student_id', userId)
-        .eq('is_active', true)
-        .order('assigned_at', { ascending: false });
+      const { data: studentAssignments, error: studentError } =
+        await supabaseAdmin
+          .from('tutor_student_assignments')
+          .select(studentAssignmentSelect)
+          .eq('student_id', userId)
+          .eq('is_active', true)
+          .order('assigned_at', { ascending: false });
 
       if (studentError) {
         console.error('Failed to fetch student assignments', studentError);
-        return NextResponse.json({ error: 'Unable to fetch student assignments' }, { status: 500 });
+        return NextResponse.json(
+          { error: 'Unable to fetch student assignments' },
+          { status: 500 }
+        );
       }
 
       assignments = studentAssignments ?? [];
@@ -131,6 +142,9 @@ export async function GET(
     });
   } catch (error) {
     console.error('Unhandled error in admin assignments user route', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    );
   }
 }

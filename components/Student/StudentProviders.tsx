@@ -1,15 +1,11 @@
-"use client";
+'use client';
 
-import { LanguageProvider } from "@/context/LanguageContext";
+import { LanguageProvider } from '@/context/LanguageContext';
 
 export default function StudentProviders({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return (
-    <LanguageProvider>
-      {children}
-    </LanguageProvider>
-  );
+  return <LanguageProvider>{children}</LanguageProvider>;
 }

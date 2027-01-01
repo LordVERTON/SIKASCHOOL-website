@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { LiveKitRoom, VideoConference } from '@livekit/components-react';
 import '@livekit/components-styles';
@@ -12,13 +12,18 @@ type LiveClassProps = {
   onLeavePath?: string;
 };
 
-export default function LiveClass({ serverUrl, token, className, onLeavePath }: LiveClassProps) {
+export default function LiveClass({
+  serverUrl,
+  token,
+  className,
+  onLeavePath,
+}: LiveClassProps) {
   const router = useRouter();
   const [connectionError, setConnectionError] = useState<string | null>(null);
   const [connectionHint, setConnectionHint] = useState<string | null>(null);
   const [enableAudioOnJoin, setEnableAudioOnJoin] = useState(false);
   const [enableVideoOnJoin, setEnableVideoOnJoin] = useState(false);
-  
+
   const roomOptions = useMemo(
     () => ({
       video: enableVideoOnJoin,
@@ -44,14 +49,14 @@ export default function LiveClass({ serverUrl, token, className, onLeavePath }: 
         const leaveButtons = document.querySelectorAll(
           'button[aria-label*="Leave"], button[aria-label*="leave"], button[title*="Leave"], button[title*="leave"], .lk-button[aria-label*="Leave"], .lk-button[aria-label*="leave"]'
         );
-        
+
         leaveButtons.forEach(button => {
           // Supprimer les anciens event listeners
           const newButton = button.cloneNode(true) as HTMLElement;
           button.parentNode?.replaceChild(newButton, button);
-          
+
           // Ajouter le nouvel event listener
-          newButton.addEventListener('click', (e) => {
+          newButton.addEventListener('click', e => {
             e.preventDefault();
             e.stopPropagation();
             redirectToCalendar();
@@ -61,17 +66,17 @@ export default function LiveClass({ serverUrl, token, className, onLeavePath }: 
 
       // Vérifier immédiatement
       checkForLeaveButton();
-      
+
       // Observer les changements dans le DOM pour capturer les boutons qui apparaissent plus tard
       const observer = new MutationObserver(() => {
         checkForLeaveButton();
       });
-      
+
       observer.observe(document.body, {
         childList: true,
-        subtree: true
+        subtree: true,
       });
-      
+
       // Nettoyer l'observer après 30 secondes pour éviter les fuites mémoire
       setTimeout(() => {
         observer.disconnect();
@@ -80,7 +85,7 @@ export default function LiveClass({ serverUrl, token, className, onLeavePath }: 
 
     // Démarrer l'interception après un court délai pour laisser LiveKit se charger
     const timeoutId = setTimeout(handleLeaveButton, 1000);
-    
+
     return () => {
       clearTimeout(timeoutId);
     };
@@ -97,7 +102,10 @@ export default function LiveClass({ serverUrl, token, className, onLeavePath }: 
         return;
       }
 
-      if (typeof navigator === 'undefined' || !navigator.mediaDevices?.enumerateDevices) {
+      if (
+        typeof navigator === 'undefined' ||
+        !navigator.mediaDevices?.enumerateDevices
+      ) {
         return;
       }
 
@@ -105,8 +113,8 @@ export default function LiveClass({ serverUrl, token, className, onLeavePath }: 
         const devices = await navigator.mediaDevices.enumerateDevices();
         if (!isMounted) return;
 
-        const hasMic = devices.some((device) => device.kind === 'audioinput');
-        const hasCamera = devices.some((device) => device.kind === 'videoinput');
+        const hasMic = devices.some(device => device.kind === 'audioinput');
+        const hasCamera = devices.some(device => device.kind === 'videoinput');
 
         setEnableAudioOnJoin(hasMic);
         setEnableVideoOnJoin(hasCamera);
@@ -130,53 +138,53 @@ export default function LiveClass({ serverUrl, token, className, onLeavePath }: 
         [data-lk-recording-button],
         .lk-button[data-lk-recording-button],
         button[data-lk-recording-button],
-        .lk-control-bar button[aria-label*="recording"],
-        .lk-control-bar button[aria-label*="enregistrement"],
-        .lk-control-bar button[title*="recording"],
-        .lk-control-bar button[title*="enregistrement"],
-        .lk-control-bar button[aria-label*="record"],
-        .lk-control-bar button[title*="record"],
-        button[aria-label*="Start recording"],
-        button[aria-label*="Stop recording"],
-        button[title*="Start recording"],
-        button[title*="Stop recording"],
-        .lk-button[aria-label*="recording"],
-        .lk-button[aria-label*="record"],
-        .lk-button[title*="recording"],
-        .lk-button[title*="record"] {
+        .lk-control-bar button[aria-label*='recording'],
+        .lk-control-bar button[aria-label*='enregistrement'],
+        .lk-control-bar button[title*='recording'],
+        .lk-control-bar button[title*='enregistrement'],
+        .lk-control-bar button[aria-label*='record'],
+        .lk-control-bar button[title*='record'],
+        button[aria-label*='Start recording'],
+        button[aria-label*='Stop recording'],
+        button[title*='Start recording'],
+        button[title*='Stop recording'],
+        .lk-button[aria-label*='recording'],
+        .lk-button[aria-label*='record'],
+        .lk-button[title*='recording'],
+        .lk-button[title*='record'] {
           display: none !important;
         }
-        
+
         /* Masquer les indicateurs d'enregistrement */
         .lk-recording-indicator,
         .lk-recording-status,
         [data-lk-recording-status],
         .lk-recording-badge,
         .lk-recording-dot,
-        [class*="recording"],
-        [class*="record"] {
+        [class*='recording'],
+        [class*='record'] {
           display: none !important;
         }
-        
+
         /* Masquer les boutons avec icônes d'enregistrement */
-        .lk-control-bar button svg[data-testid*="recording"],
-        .lk-control-bar button svg[data-testid*="record"],
-        .lk-control-bar button svg path[d*="recording"],
-        .lk-control-bar button svg path[d*="record"] {
+        .lk-control-bar button svg[data-testid*='recording'],
+        .lk-control-bar button svg[data-testid*='record'],
+        .lk-control-bar button svg path[d*='recording'],
+        .lk-control-bar button svg path[d*='record'] {
           display: none !important;
         }
       `}</style>
       {connectionError ? (
         <div className="flex h-full w-full items-center justify-center">
-          <div className="rounded-lg border border-stroke bg-white p-6 text-center dark:border-strokedark dark:bg-blacksection">
-            <h3 className="text-lg font-semibold text-black dark:text-white mb-2">
+          <div className="border-stroke dark:border-strokedark dark:bg-blacksection rounded-lg border bg-white p-6 text-center">
+            <h3 className="mb-2 text-lg font-semibold text-black dark:text-white">
               Erreur de connexion
             </h3>
-            <p className="text-sm text-red-600 dark:text-red-400 mb-4">
+            <p className="mb-4 text-sm text-red-600 dark:text-red-400">
               {connectionError}
             </p>
             {connectionHint && (
-              <p className="mb-4 max-w-md text-sm text-waterloo dark:text-manatee">
+              <p className="text-waterloo dark:text-manatee mb-4 max-w-md text-sm">
                 {connectionHint}
               </p>
             )}
@@ -185,7 +193,7 @@ export default function LiveClass({ serverUrl, token, className, onLeavePath }: 
                 setConnectionError(null);
                 window.location.reload();
               }}
-              className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:opacity-90"
+              className="bg-primary rounded-md px-4 py-2 text-sm font-medium text-white hover:opacity-90"
             >
               Réessayer
             </button>
@@ -201,14 +209,19 @@ export default function LiveClass({ serverUrl, token, className, onLeavePath }: 
           onConnected={() => {
             setConnectionError(null);
           }}
-          onDisconnected={(_reason) => {
+          onDisconnected={_reason => {
             // LiveKit disconnected - toujours rediriger vers le calendrier
             redirectToCalendar();
           }}
-          onError={(error) => {
+          onError={error => {
             console.error('LiveKit connection error', error);
-            if (error.message?.includes('timeout') || error.message?.includes('timed out')) {
-              setConnectionError('Connexion au serveur de visio expirée. Vérifiez votre connexion internet.');
+            if (
+              error.message?.includes('timeout') ||
+              error.message?.includes('timed out')
+            ) {
+              setConnectionError(
+                'Connexion au serveur de visio expirée. Vérifiez votre connexion internet.'
+              );
             } else if (
               error.name === 'NotFoundError' ||
               error.message?.includes('Requested device not found')
@@ -222,8 +235,13 @@ export default function LiveClass({ serverUrl, token, className, onLeavePath }: 
               error.message?.includes('getUserMedia') ||
               error.message?.includes('mediaDevices')
             ) {
-              setConnectionError("Connexion bloquée par le navigateur car la page n'est pas servie en HTTPS.");
-            } else if (error.message?.includes('unauthorized') || error.message?.includes('permission')) {
+              setConnectionError(
+                "Connexion bloquée par le navigateur car la page n'est pas servie en HTTPS."
+              );
+            } else if (
+              error.message?.includes('unauthorized') ||
+              error.message?.includes('permission')
+            ) {
               setConnectionError('Accès refusé. Vérifiez vos permissions.');
             } else {
               setConnectionError('Erreur de connexion au serveur de visio.');

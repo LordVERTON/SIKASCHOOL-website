@@ -26,13 +26,15 @@ function parseEmailList(value: string | undefined): string[] {
   return (
     value
       ?.split(',')
-      .map((email) => email.trim().toLowerCase())
+      .map(email => email.trim().toLowerCase())
       .filter(Boolean) ?? []
   );
 }
 
 export function getAdminNewStudentEmailRecipients(): string[] {
-  const configured = parseEmailList(process.env.ADMIN_NEW_STUDENT_NOTIFY_EMAILS);
+  const configured = parseEmailList(
+    process.env.ADMIN_NEW_STUDENT_NOTIFY_EMAILS
+  );
   return configured.length > 0 ? configured : DEFAULT_ADMIN_NEW_STUDENT_EMAILS;
 }
 
@@ -66,7 +68,9 @@ function getResend(): Resend | null {
 function getFromAddress(): string | null {
   const from = getMailFromAddress();
   if (!from) {
-    console.warn('[email] MAIL_FROM_EMAIL/RESEND_FROM_EMAIL manquant — configurez une adresse d’expéditeur.');
+    console.warn(
+      '[email] MAIL_FROM_EMAIL/RESEND_FROM_EMAIL manquant — configurez une adresse d’expéditeur.'
+    );
     return null;
   }
   return from;
@@ -91,7 +95,9 @@ function getSmtpTransporter(): Transporter | null {
     return smtpTransporter;
   }
 
-  const host = process.env.SMTP_HOST?.trim() || (process.env.NODE_ENV === 'production' ? '' : '127.0.0.1');
+  const host =
+    process.env.SMTP_HOST?.trim() ||
+    (process.env.NODE_ENV === 'production' ? '' : '127.0.0.1');
   if (!host) {
     return null;
   }
@@ -99,7 +105,8 @@ function getSmtpTransporter(): Transporter | null {
   const portRaw = process.env.SMTP_PORT?.trim();
   const parsedPort = portRaw ? Number(portRaw) : 1025;
   const port = Number.isFinite(parsedPort) ? parsedPort : 1025;
-  const secure = (process.env.SMTP_SECURE?.trim() || 'false').toLowerCase() === 'true';
+  const secure =
+    (process.env.SMTP_SECURE?.trim() || 'false').toLowerCase() === 'true';
   const user = process.env.SMTP_USER?.trim();
   const pass = process.env.SMTP_PASS?.trim();
 
@@ -123,7 +130,9 @@ async function sendEmail(payload: EmailPayload): Promise<void> {
   if (provider === 'resend') {
     const resend = getResend();
     if (!resend) {
-      console.warn('[email] MAIL_PROVIDER=resend mais RESEND_API_KEY est absent.');
+      console.warn(
+        '[email] MAIL_PROVIDER=resend mais RESEND_API_KEY est absent.'
+      );
       return;
     }
     const { error } = await resend.emails.send({
@@ -140,7 +149,9 @@ async function sendEmail(payload: EmailPayload): Promise<void> {
 
   const transporter = getSmtpTransporter();
   if (!transporter) {
-    console.warn('[email] SMTP_HOST absent — configurez Mailpit/SMTP pour les emails en local.');
+    console.warn(
+      '[email] SMTP_HOST absent — configurez Mailpit/SMTP pour les emails en local.'
+    );
     return;
   }
 
@@ -184,7 +195,7 @@ async function resolveAdminNotifyUsers(
 ): Promise<Array<{ id: string; email: string; role: string }>> {
   const extra =
     process.env.ADMIN_NOTIFY_EMAILS?.split(',')
-      .map((e) => e.trim().toLowerCase())
+      .map(e => e.trim().toLowerCase())
       .filter(Boolean) ?? [];
   // Explicit notification routing does not grant any application permission.
   const emailSet = new Set(extra);
@@ -236,10 +247,12 @@ export async function insertAdminNewStudentNotifications(
   }
   const studentName = `${newUser.first_name} ${newUser.last_name}`.trim();
   const isBackToSchoolOffer = intakeDetails?.campaign === 'back_to_school';
-  const adminNotifications = admins.map((admin) => ({
+  const adminNotifications = admins.map(admin => ({
     user_id: admin.id,
     type: 'SYSTEM' as const,
-    title: isBackToSchoolOffer ? 'Demande offre de rentrée −15 %' : 'Nouvelle inscription',
+    title: isBackToSchoolOffer
+      ? 'Demande offre de rentrée −15 %'
+      : 'Nouvelle inscription',
     message: isBackToSchoolOffer
       ? `${studentName} (${newUser.email}) souhaite profiter de l’offre de rentrée à −15 %.`
       : `${studentName} (${newUser.email}) vient de s'inscrire sur la plateforme. Veuillez assigner un tuteur à cet élève.`,
@@ -261,7 +274,9 @@ export async function insertAdminNewStudentNotifications(
     is_read: false,
   }));
 
-  const { error } = await supabase.from('notifications').insert(adminNotifications as any);
+  const { error } = await supabase
+    .from('notifications')
+    .insert(adminNotifications as any);
   if (error) {
     console.error('[email] Échec insertion notifications admin :', error);
   }
@@ -291,7 +306,10 @@ export async function insertStudentPasswordChangeNotification(
   } as any);
 
   if (error) {
-    console.error('[email] Échec insertion notification changement mot de passe :', error);
+    console.error(
+      '[email] Échec insertion notification changement mot de passe :',
+      error
+    );
   }
 }
 
@@ -325,11 +343,23 @@ function buildAdminNewStudentHtml(
 ): string {
   const name = `${student.first_name} ${student.last_name}`.trim();
   const details: Array<[string, string | undefined]> = [
-    ['Type de demande', intakeDetails?.campaign === 'back_to_school' ? 'Offre de rentrée — −15 % sur les formules éligibles' : undefined],
+    [
+      'Type de demande',
+      intakeDetails?.campaign === 'back_to_school'
+        ? 'Offre de rentrée — −15 % sur les formules éligibles'
+        : undefined,
+    ],
     ['Civilité', intakeDetails?.civility],
     ['Téléphone', intakeDetails?.phone],
     ['Code postal', intakeDetails?.zip],
-    ['Type de compte', intakeDetails?.accountType === 'parent' ? 'Parent' : intakeDetails?.accountType === 'student' ? 'Élève' : intakeDetails?.accountType],
+    [
+      'Type de compte',
+      intakeDetails?.accountType === 'parent'
+        ? 'Parent'
+        : intakeDetails?.accountType === 'student'
+          ? 'Élève'
+          : intakeDetails?.accountType,
+    ],
     ['Classe / niveau', intakeDetails?.level],
     ['Matière demandée', intakeDetails?.subject],
     ['Objectif', intakeDetails?.goalSummary || intakeDetails?.goal],
@@ -398,7 +428,10 @@ function buildStudentSessionDecisionEmailHtml(params: {
     ? startedAtDate.toLocaleDateString('fr-FR')
     : '';
   const timeLabel = isValidDate
-    ? startedAtDate.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+    ? startedAtDate.toLocaleTimeString('fr-FR', {
+        hour: '2-digit',
+        minute: '2-digit',
+      })
     : '';
   const sessionLabel = dateLabel
     ? `${subjectLabel} du ${dateLabel}${timeLabel ? ` à ${timeLabel}` : ''}`
@@ -433,9 +466,14 @@ function buildTutorNewBookingRequestEmailHtml(params: {
   const subjectLabel = params.subject?.trim() || 'Cours';
   const startedAtDate = new Date(params.startedAt);
   const isValidDate = !Number.isNaN(startedAtDate.getTime());
-  const dateLabel = isValidDate ? startedAtDate.toLocaleDateString('fr-FR') : '';
+  const dateLabel = isValidDate
+    ? startedAtDate.toLocaleDateString('fr-FR')
+    : '';
   const timeLabel = isValidDate
-    ? startedAtDate.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+    ? startedAtDate.toLocaleTimeString('fr-FR', {
+        hour: '2-digit',
+        minute: '2-digit',
+      })
     : '';
   const isBackToSchoolOffer = params.campaign === 'back_to_school';
 
@@ -466,9 +504,14 @@ function buildTutorSessionCancelledEmailHtml(params: {
   const subjectLabel = params.subject?.trim() || 'Cours';
   const startedAtDate = new Date(params.startedAt);
   const isValidDate = !Number.isNaN(startedAtDate.getTime());
-  const dateLabel = isValidDate ? startedAtDate.toLocaleDateString('fr-FR') : '';
+  const dateLabel = isValidDate
+    ? startedAtDate.toLocaleDateString('fr-FR')
+    : '';
   const timeLabel = isValidDate
-    ? startedAtDate.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+    ? startedAtDate.toLocaleTimeString('fr-FR', {
+        hour: '2-digit',
+        minute: '2-digit',
+      })
     : '';
 
   return `
@@ -503,9 +546,14 @@ function buildStudentSessionCancelledEmailHtml(params: {
   const subjectLabel = params.subject?.trim() || 'Cours';
   const startedAtDate = new Date(params.startedAt);
   const isValidDate = !Number.isNaN(startedAtDate.getTime());
-  const dateLabel = isValidDate ? startedAtDate.toLocaleDateString('fr-FR') : '';
+  const dateLabel = isValidDate
+    ? startedAtDate.toLocaleDateString('fr-FR')
+    : '';
   const timeLabel = isValidDate
-    ? startedAtDate.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+    ? startedAtDate.toLocaleTimeString('fr-FR', {
+        hour: '2-digit',
+        minute: '2-digit',
+      })
     : '';
   const tutorLabel = params.tutorName?.trim() || 'Votre tuteur';
   const isGroupSession = (params.studentParticipantsCount ?? 1) > 1;
@@ -554,14 +602,20 @@ export async function sendRegistrationResendEmails(
       return;
     }
     const adminUrl = `${base}${adminPath}`;
-    const studentName = `${options.newUser.first_name} ${options.newUser.last_name}`.trim();
-    const isBackToSchoolOffer = options.intakeDetails?.campaign === 'back_to_school';
+    const studentName =
+      `${options.newUser.first_name} ${options.newUser.last_name}`.trim();
+    const isBackToSchoolOffer =
+      options.intakeDetails?.campaign === 'back_to_school';
     await sendEmail({
       to: adminEmails,
       subject: isBackToSchoolOffer
         ? `[${APP_CONFIG.NAME}] [RENTRÉE −15 %] Nouvelle demande : ${studentName}`
         : `[${APP_CONFIG.NAME}] Nouvelle inscription : ${studentName}`,
-      html: buildAdminNewStudentHtml(options.newUser, adminUrl, options.intakeDetails),
+      html: buildAdminNewStudentHtml(
+        options.newUser,
+        adminUrl,
+        options.intakeDetails
+      ),
     });
   }
 }
@@ -624,9 +678,10 @@ export async function sendTutorNewBookingRequestEmail(options: {
   const notificationsUrl = `${getAppBaseUrl()}/tutor/notifications`;
   await sendEmail({
     to: options.tutorEmail,
-    subject: options.campaign === 'back_to_school'
-      ? `Demande offre de rentrée −15 % - Action requise | ${APP_CONFIG.NAME}`
-      : `Nouvelle demande de cours - Action requise | ${APP_CONFIG.NAME}`,
+    subject:
+      options.campaign === 'back_to_school'
+        ? `Demande offre de rentrée −15 % - Action requise | ${APP_CONFIG.NAME}`
+        : `Nouvelle demande de cours - Action requise | ${APP_CONFIG.NAME}`,
     html: buildTutorNewBookingRequestEmailHtml({
       tutorFirstName: options.tutorFirstName,
       studentName: options.studentName,

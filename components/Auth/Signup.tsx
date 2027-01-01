@@ -1,11 +1,11 @@
-"use client";
-import { toast } from "react-hot-toast";
-import { motion } from "framer-motion";
-import Image from "next/image";
-import Link from "next/link";
-import { useState, type SVGProps } from "react";
-import { useLanguage } from "@/context/LanguageContext";
-import { useRouter } from "next/navigation";
+'use client';
+import { toast } from 'react-hot-toast';
+import { motion } from 'framer-motion';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useState, type SVGProps } from 'react';
+import { useLanguage } from '@/context/LanguageContext';
+import { useRouter } from 'next/navigation';
 
 const EyeIcon = (props: SVGProps<SVGSVGElement>) => (
   <svg
@@ -42,10 +42,10 @@ const EyeOffIcon = (props: SVGProps<SVGSVGElement>) => (
 );
 const Signup = () => {
   const [data, setData] = useState({
-    firstName: "",
-    lastName: "",
-    email: "",
-    password: "",
+    firstName: '',
+    lastName: '',
+    email: '',
+    password: '',
   });
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -54,33 +54,33 @@ const Signup = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     // Validation côté client
     if (!data.firstName.trim()) {
       toast.error('Le prénom est requis');
       return;
     }
-    
+
     if (!data.lastName.trim()) {
       toast.error('Le nom est requis');
       return;
     }
-    
+
     if (!data.email.trim()) {
       toast.error('L’e-mail est requis');
       return;
     }
-    
+
     if (!data.password.trim()) {
       toast.error('Le mot de passe est requis');
       return;
     }
-    
+
     if (data.password.length < 8) {
       toast.error('Le mot de passe doit contenir au moins 8 caractères');
       return;
     }
-    
+
     setLoading(true);
 
     try {
@@ -106,7 +106,7 @@ const Signup = () => {
         toast.error(result.error || 'Erreur lors de la création du compte');
       }
     } catch (error) {
-      console.error('Erreur lors de l\'inscription:', error);
+      console.error("Erreur lors de l'inscription:", error);
       toast.error('Erreur de connexion. Veuillez réessayer.');
     } finally {
       setLoading(false);
@@ -116,9 +116,9 @@ const Signup = () => {
   return (
     <>
       {/* <!-- ===== SignUp Form Start ===== --> */}
-      <section className="pb-12.5 pt-32.5 lg:pb-25 lg:pt-45 xl:pb-30 xl:pt-50">
-        <div className="relative z-1 mx-auto max-w-c-1016 px-7.5 pb-7.5 pt-10 lg:px-15 lg:pt-15 xl:px-20 xl:pt-20">
-          <div className="absolute left-0 top-0 -z-1 h-2/3 w-full rounded-lg bg-linear-to-t from-transparent to-[#dee7ff47] dark:bg-linear-to-t dark:to-[#252A42]"></div>
+      <section className="pt-32.5 pb-12.5 lg:pt-45 lg:pb-25 xl:pt-50 xl:pb-30">
+        <div className="max-w-c-1016 relative z-1 mx-auto px-7.5 pt-10 pb-7.5 lg:px-15 lg:pt-15 xl:px-20 xl:pt-20">
+          <div className="absolute top-0 left-0 -z-1 h-2/3 w-full rounded-lg bg-linear-to-t from-transparent to-[#dee7ff47] dark:bg-linear-to-t dark:to-[#252A42]"></div>
           <div className="absolute bottom-17.5 left-0 -z-1 h-1/3 w-full">
             <Image
               src="/images/shape/shape-dotted-light.svg"
@@ -150,35 +150,38 @@ const Signup = () => {
             whileInView="visible"
             transition={{ duration: 1, delay: 0.1 }}
             viewport={{ once: true }}
-            className="animate_top rounded-lg bg-white px-7.5 pt-7.5 shadow-solid-8 dark:border dark:border-strokedark dark:bg-black xl:px-15 xl:pt-15"
+            className="animate_top shadow-solid-8 dark:border-strokedark rounded-lg bg-white px-7.5 pt-7.5 xl:px-15 xl:pt-15 dark:border dark:bg-black"
           >
-            <h2 className="mb-15 text-center text-3xl font-semibold text-black dark:text-white xl:text-sectiontitle2">
+            <h2 className="xl:text-sectiontitle2 mb-15 text-center text-3xl font-semibold text-black dark:text-white">
               {t.auth.signup?.title}
             </h2>
-
 
             <form onSubmit={handleSubmit}>
               <div className="mb-7.5 flex flex-col gap-7.5 lg:mb-12.5 lg:flex-row lg:justify-between lg:gap-14">
                 <input
                   name="firstName"
                   type="text"
-                  placeholder={t.auth.signup?.firstNamePlaceholder || "First name"}
+                  placeholder={
+                    t.auth.signup?.firstNamePlaceholder || 'First name'
+                  }
                   value={data.firstName}
-                  onChange={(e) =>
+                  onChange={e =>
                     setData({ ...data, [e.target.name]: e.target.value })
                   }
-                  className="w-full border-b border-stroke bg-transparent pb-3.5 focus:border-waterloo focus:placeholder:text-black focus-visible:outline-hidden dark:border-strokedark dark:focus:border-manatee dark:focus:placeholder:text-white lg:w-1/2"
+                  className="border-stroke focus:border-waterloo dark:border-strokedark dark:focus:border-manatee w-full border-b bg-transparent pb-3.5 focus:placeholder:text-black focus-visible:outline-hidden lg:w-1/2 dark:focus:placeholder:text-white"
                 />
 
                 <input
                   name="lastName"
                   type="text"
-                  placeholder={t.auth.signup?.lastNamePlaceholder || "Last name"}
+                  placeholder={
+                    t.auth.signup?.lastNamePlaceholder || 'Last name'
+                  }
                   value={data.lastName}
-                  onChange={(e) =>
+                  onChange={e =>
                     setData({ ...data, [e.target.name]: e.target.value })
                   }
-                  className="w-full border-b border-stroke bg-transparent pb-3.5 focus:border-waterloo focus:placeholder:text-black focus-visible:outline-hidden dark:border-strokedark dark:focus:border-manatee dark:focus:placeholder:text-white lg:w-1/2"
+                  className="border-stroke focus:border-waterloo dark:border-strokedark dark:focus:border-manatee w-full border-b bg-transparent pb-3.5 focus:placeholder:text-black focus-visible:outline-hidden lg:w-1/2 dark:focus:placeholder:text-white"
                 />
               </div>
 
@@ -186,33 +189,45 @@ const Signup = () => {
                 <input
                   name="email"
                   type="email"
-                  placeholder={t.auth.signup?.emailPlaceholder || "Email address"}
+                  placeholder={
+                    t.auth.signup?.emailPlaceholder || 'Email address'
+                  }
                   value={data.email}
-                  onChange={(e) =>
+                  onChange={e =>
                     setData({ ...data, [e.target.name]: e.target.value })
                   }
-                  className="w-full border-b border-stroke bg-transparent pb-3.5 focus:border-waterloo focus:placeholder:text-black focus-visible:outline-hidden dark:border-strokedark dark:focus:border-manatee dark:focus:placeholder:text-white lg:w-1/2"
+                  className="border-stroke focus:border-waterloo dark:border-strokedark dark:focus:border-manatee w-full border-b bg-transparent pb-3.5 focus:placeholder:text-black focus-visible:outline-hidden lg:w-1/2 dark:focus:placeholder:text-white"
                 />
 
                 <div className="relative w-full lg:w-1/2">
                   <input
                     name="password"
-                    type={showPassword ? "text" : "password"}
-                    placeholder={t.auth.signup?.passwordPlaceholder || "Password"}
+                    type={showPassword ? 'text' : 'password'}
+                    placeholder={
+                      t.auth.signup?.passwordPlaceholder || 'Password'
+                    }
                     value={data.password}
-                    onChange={(e) =>
+                    onChange={e =>
                       setData({ ...data, [e.target.name]: e.target.value })
                     }
-                    className="w-full border-b border-stroke bg-transparent pb-3.5 pr-10 focus:border-waterloo focus:placeholder:text-black focus-visible:outline-hidden dark:border-strokedark dark:focus:border-manatee dark:focus:placeholder:text-white"
+                    className="border-stroke focus:border-waterloo dark:border-strokedark dark:focus:border-manatee w-full border-b bg-transparent pr-10 pb-3.5 focus:placeholder:text-black focus-visible:outline-hidden dark:focus:placeholder:text-white"
                   />
                   <button
                     type="button"
-                    aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                    aria-label={
+                      showPassword
+                        ? 'Masquer le mot de passe'
+                        : 'Afficher le mot de passe'
+                    }
                     aria-pressed={showPassword}
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    className="absolute right-0 top-1/2 -translate-y-1/2 text-waterloo transition hover:text-primary dark:text-manatee"
+                    onClick={() => setShowPassword(prev => !prev)}
+                    className="text-waterloo hover:text-primary dark:text-manatee absolute top-1/2 right-0 -translate-y-1/2 transition"
                   >
-                    {showPassword ? <EyeOffIcon className="h-5 w-5" /> : <EyeIcon className="h-5 w-5" />}
+                    {showPassword ? (
+                      <EyeOffIcon className="h-5 w-5" />
+                    ) : (
+                      <EyeIcon className="h-5 w-5" />
+                    )}
                   </button>
                 </div>
               </div>
@@ -224,7 +239,7 @@ const Signup = () => {
                     type="checkbox"
                     className="peer sr-only"
                   />
-                  <span className="border-gray-300 bg-gray-100 text-primary dark:border-gray-600 dark:bg-gray-700 group mt-1 flex h-5 min-w-[20px] items-center justify-center rounded-sm peer-checked:bg-primary">
+                  <span className="text-primary group peer-checked:bg-primary mt-1 flex h-5 min-w-[20px] items-center justify-center rounded-sm border-gray-300 bg-gray-100 dark:border-gray-600 dark:bg-gray-700">
                     <svg
                       className="opacity-0 in-[.group]:peer-checked:opacity-100"
                       width="10"
@@ -243,7 +258,7 @@ const Signup = () => {
                   </span>
                   <label
                     htmlFor="default-checkbox"
-                    className="flex max-w-[425px] cursor-pointer select-none  pl-3"
+                    className="flex max-w-[425px] cursor-pointer pl-3 select-none"
                   >
                     {t.auth.signup?.keepSignedIn}
                   </label>
@@ -253,9 +268,11 @@ const Signup = () => {
                   type="submit"
                   disabled={loading}
                   aria-label="signup with email and password"
-                  className="inline-flex items-center gap-2.5 rounded-full bg-black px-6 py-3 font-medium text-white duration-300 ease-in-out hover:bg-blackho dark:bg-btndark dark:hover:bg-blackho disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="hover:bg-blackho dark:bg-btndark dark:hover:bg-blackho inline-flex items-center gap-2.5 rounded-full bg-black px-6 py-3 font-medium text-white duration-300 ease-in-out disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {loading ? 'Création...' : (t.auth.signup?.submit || 'Créer un compte')}
+                  {loading
+                    ? 'Création...'
+                    : t.auth.signup?.submit || 'Créer un compte'}
                   {!loading && (
                     <svg
                       className="fill-white"
@@ -274,11 +291,11 @@ const Signup = () => {
                 </button>
               </div>
 
-              <div className="mt-12.5 border-t border-stroke py-5 text-center dark:border-strokedark">
+              <div className="border-stroke dark:border-strokedark mt-12.5 border-t py-5 text-center">
                 <p>
-                  {t.auth.signup?.haveAccount}{" "}
+                  {t.auth.signup?.haveAccount}{' '}
                   <Link
-                    className="text-black hover:text-primary dark:text-white dark:hover:text-primary"
+                    className="hover:text-primary dark:hover:text-primary text-black dark:text-white"
                     href="/auth/signin"
                   >
                     {t.auth.signup?.signInLink}

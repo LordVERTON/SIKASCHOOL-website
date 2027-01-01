@@ -81,7 +81,10 @@ try {
   ]) {
     const response = await fetch(`${baseURL}${path}`, { redirect: 'manual' });
     assert.equal(response.status, 307, path);
-    assert.equal(new URL(response.headers.get('location'), baseURL).pathname, '/');
+    assert.equal(
+      new URL(response.headers.get('location'), baseURL).pathname,
+      '/'
+    );
   }
   for (const [path, method] of [
     ['/api/admin/health', 'GET'],

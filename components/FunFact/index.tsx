@@ -1,8 +1,8 @@
-"use client";
-import React from "react";
-import Image from "next/image";
-import { motion } from "framer-motion";
-import { useLanguage } from "@/context/LanguageContext";
+'use client';
+import React from 'react';
+import Image from 'next/image';
+import { motion } from 'framer-motion';
+import { useLanguage } from '@/context/LanguageContext';
 
 const FunFact = () => {
   const { t } = useLanguage();
@@ -11,33 +11,33 @@ const FunFact = () => {
     <>
       {/* <!-- ===== Funfact Start ===== --> */}
       <section className="px-4 py-20 md:px-8 lg:py-22.5 2xl:px-0">
-        <div className="relative z-1 mx-auto max-w-c-1390 rounded-lg bg-linear-to-t from-[#F8F9FF] to-[#DEE7FF] py-22.5 dark:bg-blacksection dark:bg-linear-to-t dark:from-transparent dark:to-transparent dark:stroke-strokedark xl:py-27.5">
+        <div className="max-w-c-1390 dark:bg-blacksection dark:stroke-strokedark relative z-1 mx-auto rounded-lg bg-linear-to-t from-[#F8F9FF] to-[#DEE7FF] py-22.5 xl:py-27.5 dark:bg-linear-to-t dark:from-transparent dark:to-transparent">
           <Image
             width={335}
             height={384}
             src="/images/shape/shape-04.png"
             alt=""
-            className="absolute -left-15 -top-25 -z-1 lg:left-0"
+            className="absolute -top-25 -left-15 -z-1 lg:left-0"
           />
           <Image
             width={132}
             height={132}
             src="/images/shape/shape-05.png"
             alt=""
-            className="absolute bottom-0 right-0 -z-1"
+            className="absolute right-0 bottom-0 -z-1"
           />
 
           <Image
             fill
             src="/images/shape/shape-dotted-light-02.svg"
             alt=""
-            className="absolute left-0 top-0 -z-1 dark:hidden"
+            className="absolute top-0 left-0 -z-1 dark:hidden"
           />
           <Image
             fill
             src="/images/shape/shape-dotted-dark-02.svg"
             alt=""
-            className="absolute left-0 top-0 -z-1 hidden dark:block"
+            className="absolute top-0 left-0 -z-1 hidden dark:block"
           />
 
           <motion.div
@@ -58,7 +58,7 @@ const FunFact = () => {
             viewport={{ once: true }}
             className="animate_top mx-auto mb-12.5 px-4 text-center md:w-4/5 md:px-0 lg:mb-17.5 lg:w-2/3 xl:w-1/2"
           >
-            <h2 className="mb-4 text-3xl font-bold text-black dark:text-white xl:text-sectiontitle3">
+            <h2 className="xl:text-sectiontitle3 mb-4 text-3xl font-bold text-black dark:text-white">
               {t.funFacts.title}
             </h2>
             <p className="mx-auto lg:w-11/12">
@@ -85,10 +85,10 @@ const FunFact = () => {
               viewport={{ once: true }}
               className="animate_top text-center"
             >
-              <h3 className="mb-2.5 text-3xl font-bold text-black dark:text-white xl:text-sectiontitle3">
+              <h3 className="xl:text-sectiontitle3 mb-2.5 text-3xl font-bold text-black dark:text-white">
                 5+
               </h3>
-              <p className="text-lg lg:text-para2">{t.funFacts.years}</p>
+              <p className="lg:text-para2 text-lg">{t.funFacts.years}</p>
             </motion.div>
             <motion.div
               variants={{
@@ -108,10 +108,10 @@ const FunFact = () => {
               viewport={{ once: true }}
               className="animate_top text-center"
             >
-              <h3 className="mb-2.5 text-3xl font-bold text-black dark:text-white xl:text-sectiontitle3">
+              <h3 className="xl:text-sectiontitle3 mb-2.5 text-3xl font-bold text-black dark:text-white">
                 200+
               </h3>
-              <p className="text-lg lg:text-para2">{t.funFacts.families}</p>
+              <p className="lg:text-para2 text-lg">{t.funFacts.families}</p>
             </motion.div>
             <motion.div
               variants={{
@@ -131,10 +131,10 @@ const FunFact = () => {
               viewport={{ once: true }}
               className="animate_top text-center"
             >
-              <h3 className="mb-2.5 text-3xl font-bold text-black dark:text-white xl:text-sectiontitle3">
+              <h3 className="xl:text-sectiontitle3 mb-2.5 text-3xl font-bold text-black dark:text-white">
                 95%
               </h3>
-              <p className="text-lg lg:text-para2">{t.funFacts.success}</p>
+              <p className="lg:text-para2 text-lg">{t.funFacts.success}</p>
             </motion.div>
           </div>
         </div>

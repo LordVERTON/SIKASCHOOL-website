@@ -3,11 +3,11 @@ services:
     image: dunglas/mercure:v0.16
     restart: unless-stopped
     environment:
-      SERVER_NAME: ":80"
-      MERCURE_PUBLISHER_JWT_KEY: "${MERCURE_JWT_SECRET:-dev-mercure-secret}"
-      MERCURE_SUBSCRIBER_JWT_KEY: "${MERCURE_JWT_SECRET:-dev-mercure-secret}"
+      SERVER_NAME: ':80'
+      MERCURE_PUBLISHER_JWT_KEY: '${MERCURE_JWT_SECRET:-dev-mercure-secret}'
+      MERCURE_SUBSCRIBER_JWT_KEY: '${MERCURE_JWT_SECRET:-dev-mercure-secret}'
       MERCURE_EXTRA_DIRECTIVES: |
         cors_origins https://localhost:3000 http://localhost:3000
         anonymous
     ports:
-      - "127.0.0.1:3001:80"
+      - '127.0.0.1:3001:80'

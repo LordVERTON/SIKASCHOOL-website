@@ -13,7 +13,9 @@ export function getStripe(): Promise<Stripe | null> {
   if (!stripePromise) {
     const key = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
     if (!key) {
-      console.warn('[stripe-client] NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY manquant');
+      console.warn(
+        '[stripe-client] NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY manquant'
+      );
       stripePromise = Promise.resolve(null);
     } else {
       stripePromise = loadStripe(key);

@@ -6,7 +6,7 @@ import { updateUserPassword } from '@/lib/user-management';
 
 export async function POST(
   _request: NextRequest,
-  { params }: { params: Promise<{ userId: string }> },
+  { params }: { params: Promise<{ userId: string }> }
 ) {
   const admin = await getUserSession();
   if (!admin || !canAccessAdminFeatures(admin)) {
@@ -24,6 +24,9 @@ export async function POST(
     });
   } catch (error) {
     console.error('[admin/reset-password]', error);
-    return NextResponse.json({ error: 'Failed to reset password' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Failed to reset password' },
+      { status: 500 }
+    );
   }
 }

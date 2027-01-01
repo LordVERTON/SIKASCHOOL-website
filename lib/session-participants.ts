@@ -1,4 +1,4 @@
-import { supabaseAdmin } from "@/lib/supabase";
+import { supabaseAdmin } from '@/lib/supabase';
 
 export async function syncSessionParticipants(
   sessionId: string,
@@ -7,9 +7,9 @@ export async function syncSessionParticipants(
   const participantIds = Array.from(new Set(studentIds.filter(Boolean)));
 
   const { error: deleteError } = await (supabaseAdmin as any)
-    .from("session_participants")
+    .from('session_participants')
     .delete()
-    .eq("session_id", sessionId);
+    .eq('session_id', sessionId);
 
   if (deleteError) {
     return { error: deleteError };
@@ -19,14 +19,14 @@ export async function syncSessionParticipants(
     return { error: null };
   }
 
-  const rows = participantIds.map((studentId) => ({
+  const rows = participantIds.map(studentId => ({
     session_id: sessionId,
     student_id: studentId,
   }));
 
   const { error } = await (supabaseAdmin as any)
-    .from("session_participants")
-    .upsert(rows, { onConflict: "session_id,student_id" });
+    .from('session_participants')
+    .upsert(rows, { onConflict: 'session_id,student_id' });
 
   return { error };
 }
@@ -40,9 +40,9 @@ export async function getSessionParticipantsMap(sessionIds: string[]) {
   }
 
   const { data, error } = await (supabaseAdmin as any)
-    .from("session_participants")
-    .select("session_id, student_id")
-    .in("session_id", ids);
+    .from('session_participants')
+    .select('session_id, student_id')
+    .in('session_id', ids);
 
   if (error) {
     return { participantsMap, error };
@@ -60,14 +60,18 @@ export async function getSessionParticipantsMap(sessionIds: string[]) {
   return { participantsMap, error: null };
 }
 
-export function mergeSessionStudentIds(session: {
-  id: string;
-  student_id?: string | null;
-}, participantsMap: Map<string, string[]>) {
+export function mergeSessionStudentIds(
+  session: {
+    id: string;
+    student_id?: string | null;
+  },
+  participantsMap: Map<string, string[]>
+) {
   return Array.from(
-    new Set([
-      session.student_id,
-      ...(participantsMap.get(session.id) || []),
-    ].filter(Boolean))
+    new Set(
+      [session.student_id, ...(participantsMap.get(session.id) || [])].filter(
+        Boolean
+      )
+    )
   ) as string[];
 }

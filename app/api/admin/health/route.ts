@@ -11,14 +11,23 @@ export async function GET() {
   try {
     const user = await getUserSession();
     if (!user || !canAccessAdminFeatures(user)) {
-      return NextResponse.json({ error: 'Accès refusé' }, { status: 403, headers });
+      return NextResponse.json(
+        { error: 'Accès refusé' },
+        { status: 403, headers }
+      );
     }
     // HEAD + limit: no business records returned, bounded request, no writes/e-mails.
-    const { error } = await supabaseAdmin.from('profiles').select('id', { head: true })
-      .limit(1).abortSignal(AbortSignal.timeout(5000));
+    const { error } = await supabaseAdmin
+      .from('profiles')
+      .select('id', { head: true })
+      .limit(1)
+      .abortSignal(AbortSignal.timeout(5000));
     if (error) throw new Error('Database unavailable');
     return NextResponse.json({ app: 'up', database: 'up' }, { headers });
   } catch {
-    return NextResponse.json({ app: 'up', database: 'unavailable' }, { status: 503, headers });
+    return NextResponse.json(
+      { app: 'up', database: 'unavailable' },
+      { status: 503, headers }
+    );
   }
 }

@@ -30,7 +30,9 @@ export async function GET(_request: NextRequest) {
     if (error) {
       if (isSupabaseUnreachableError(error)) {
         if (process.env.NODE_ENV === 'development') {
-          console.warn('[faqs] Supabase injoignable — mocks. Commande : npx supabase start');
+          console.warn(
+            '[faqs] Supabase injoignable — mocks. Commande : npx supabase start'
+          );
         }
         return NextResponse.json(MOCK_FAQS);
       }
@@ -52,14 +54,16 @@ export async function GET(_request: NextRequest) {
   } catch (error) {
     if (isSupabaseUnreachableError(error)) {
       if (process.env.NODE_ENV === 'development') {
-        console.warn('[faqs] Supabase injoignable — mocks. Commande : npx supabase start');
+        console.warn(
+          '[faqs] Supabase injoignable — mocks. Commande : npx supabase start'
+        );
       }
       return NextResponse.json(MOCK_FAQS);
     }
     console.error('[faqs]', error);
     return NextResponse.json(
       { error: 'Erreur lors de la récupération des FAQ' },
-      { status: 500 },
+      { status: 500 }
     );
   }
 }

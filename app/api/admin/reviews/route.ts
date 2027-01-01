@@ -12,12 +12,17 @@ export async function GET() {
 
     const { data: reviews, error } = await (supabaseAdmin as any)
       .from('reviews')
-      .select('id, student_id, tutor_id, student_name, student_role, content, rating, avatar_url, is_approved, created_at, updated_at')
+      .select(
+        'id, student_id, tutor_id, student_name, student_role, content, rating, avatar_url, is_approved, created_at, updated_at'
+      )
       .order('created_at', { ascending: false });
 
     if (error) {
       console.error('Erreur récupération reviews admin:', error);
-      return NextResponse.json({ error: 'Impossible de récupérer les commentaires' }, { status: 500 });
+      return NextResponse.json(
+        { error: 'Impossible de récupérer les commentaires' },
+        { status: 500 }
+      );
     }
 
     const userIds = Array.from(
@@ -35,12 +40,16 @@ export async function GET() {
         .select('id, first_name, last_name, email, role')
         .in('id', userIds);
 
-      (users || []).forEach((account: any) => usersById.set(account.id, account));
+      (users || []).forEach((account: any) =>
+        usersById.set(account.id, account)
+      );
     }
 
     return NextResponse.json({
       reviews: (reviews || []).map((review: any) => {
-        const student = review.student_id ? usersById.get(review.student_id) : null;
+        const student = review.student_id
+          ? usersById.get(review.student_id)
+          : null;
         const tutor = review.tutor_id ? usersById.get(review.tutor_id) : null;
 
         return {
@@ -49,10 +58,14 @@ export async function GET() {
           tutorId: review.tutor_id,
           studentName:
             review.student_name ||
-            (student ? `${student.first_name || ''} ${student.last_name || ''}`.trim() : 'Élève'),
+            (student
+              ? `${student.first_name || ''} ${student.last_name || ''}`.trim()
+              : 'Élève'),
           studentEmail: student?.email || null,
           studentRole: review.student_role,
-          tutorName: tutor ? `${tutor.first_name || ''} ${tutor.last_name || ''}`.trim() : 'SikaSchool',
+          tutorName: tutor
+            ? `${tutor.first_name || ''} ${tutor.last_name || ''}`.trim()
+            : 'SikaSchool',
           content: review.content,
           rating: Number(review.rating) || 0,
           avatarUrl: review.avatar_url,
@@ -64,6 +77,9 @@ export async function GET() {
     });
   } catch (error) {
     console.error('Erreur API reviews admin:', error);
-    return NextResponse.json({ error: 'Erreur interne du serveur' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Erreur interne du serveur' },
+      { status: 500 }
+    );
   }
 }

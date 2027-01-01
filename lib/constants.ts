@@ -7,10 +7,10 @@ export const USER_ROLES = {
   ADMIN: 'ADMIN',
   TUTOR: 'TUTOR',
   STUDENT: 'STUDENT',
-  PARENT: 'PARENT'
+  PARENT: 'PARENT',
 } as const;
 
-export type UserRole = typeof USER_ROLES[keyof typeof USER_ROLES];
+export type UserRole = (typeof USER_ROLES)[keyof typeof USER_ROLES];
 
 // Routes publiques
 export const PUBLIC_ROUTES = [
@@ -39,7 +39,7 @@ export const PUBLIC_ROUTES = [
   '/api/auth/forgot-password',
   '/api/auth/reset-password',
   '/api/auth/verify-email',
-  '/api/webhooks/stripe'
+  '/api/webhooks/stripe',
 ] as const;
 
 // Redirections par rôle
@@ -47,7 +47,7 @@ export const ROLE_REDIRECTS = {
   [USER_ROLES.ADMIN]: '/tutor', // Les admins accèdent à l'espace tuteur avec administration
   [USER_ROLES.TUTOR]: '/tutor',
   [USER_ROLES.STUDENT]: '/student',
-  [USER_ROLES.PARENT]: '/family'
+  [USER_ROLES.PARENT]: '/family',
 } as const;
 
 // Routes protégées par rôle
@@ -55,7 +55,7 @@ export const PROTECTED_ROUTES = {
   '/student': USER_ROLES.STUDENT,
   '/family': USER_ROLES.PARENT,
   '/tutor': [USER_ROLES.TUTOR, USER_ROLES.ADMIN], // Les admins peuvent aussi accéder à l'espace tuteur
-  '/admin': USER_ROLES.ADMIN
+  '/admin': USER_ROLES.ADMIN,
 } as const;
 
 // Types des challenges SMS temporaires encore utilisés par la 2FA optionnelle.
@@ -63,7 +63,7 @@ export const CREDENTIAL_TYPES = {
   SMS_2FA_ENABLED: 'sms_2fa_enabled',
   SMS_2FA_PHONE: 'sms_2fa_phone',
   SMS_2FA_SETUP: 'sms_2fa_setup',
-  SMS_2FA_LOGIN: 'sms_2fa_login'
+  SMS_2FA_LOGIN: 'sms_2fa_login',
 } as const;
 
 // Messages d'erreur
@@ -72,16 +72,16 @@ export const ERROR_MESSAGES = {
   USER_NOT_FOUND: 'Utilisateur non trouvé ou inactif',
   CREDENTIALS_NOT_FOUND: 'Credentials non trouvés',
   INVALID_PASSWORD: 'Mot de passe invalide',
-  AUTHENTICATION_ERROR: 'Erreur d\'authentification',
+  AUTHENTICATION_ERROR: "Erreur d'authentification",
   SESSION_ERROR: 'Erreur de session',
-  AUTH_CHECK_FAILED: 'Erreur de vérification d\'authentification',
+  AUTH_CHECK_FAILED: "Erreur de vérification d'authentification",
   ACCESS_DENIED: 'Accès refusé. Rôle requis:',
   LOGOUT_FAILED: 'Erreur de déconnexion',
-  
+
   // Général
-  UNKNOWN_ERROR: 'Une erreur inattendue s\'est produite',
+  UNKNOWN_ERROR: "Une erreur inattendue s'est produite",
   NETWORK_ERROR: 'Erreur de connexion réseau',
-  VALIDATION_ERROR: 'Erreur de validation des données'
+  VALIDATION_ERROR: 'Erreur de validation des données',
 } as const;
 
 // Endpoints API
@@ -89,8 +89,8 @@ export const API_ENDPOINTS = {
   AUTH: {
     LOGIN: '/api/auth/login',
     LOGOUT: '/api/auth/logout',
-    ME: '/api/auth/me'
-  }
+    ME: '/api/auth/me',
+  },
 } as const;
 
 // Configuration de l'application
@@ -98,7 +98,5 @@ export const APP_CONFIG = {
   NAME: 'SikaSchool',
   DESCRIPTION: 'Plateforme de cours particuliers',
   VERSION: '1.0.0',
-  SUPPORT_EMAIL: 'support@sikaschool.com'
+  SUPPORT_EMAIL: 'support@sikaschool.com',
 } as const;
-
-

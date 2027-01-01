@@ -7,8 +7,13 @@ const GENERIC_MESSAGE =
 
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => ({}));
-  const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
-  if (!email) return NextResponse.json({ error: 'Adresse e-mail requise' }, { status: 400 });
+  const email =
+    typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
+  if (!email)
+    return NextResponse.json(
+      { error: 'Adresse e-mail requise' },
+      { status: 400 }
+    );
 
   try {
     const { data, error } = await supabaseAdmin.auth.admin.generateLink({

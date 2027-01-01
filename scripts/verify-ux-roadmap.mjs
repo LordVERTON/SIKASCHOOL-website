@@ -17,7 +17,10 @@ const report = {
   checks: [],
   errors: [],
 };
-const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined });
+const browser = await chromium.launch({
+  headless: true,
+  executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined,
+});
 const subjects = ['Mathématiques', 'Français', 'Préparation à un concours'];
 const slots = [0, 1].map(index => ({
   tutorId: `test-tutor-${index}`,
@@ -207,7 +210,9 @@ try {
     const fr = language === 'fr';
     if (startsEmpty) state.availableSlots = [];
     await page.goto(baseUrl);
-    await page.getByRole('radio', { name: 'Mathématiques', exact: true }).check();
+    await page
+      .getByRole('radio', { name: 'Mathématiques', exact: true })
+      .check();
     await page.locator('.sika-hero-grid .sika-button').first().click();
     const dialog = page.getByRole('dialog');
     await dialog.waitFor({ state: 'visible' });

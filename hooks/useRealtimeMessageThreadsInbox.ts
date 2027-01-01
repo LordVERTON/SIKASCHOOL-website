@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import { useEffect, useRef } from "react";
-import { mercureUserTopic, useMercure } from "@/hooks/useMercure";
+import { useEffect, useRef } from 'react';
+import { mercureUserTopic, useMercure } from '@/hooks/useMercure';
 
 /**
  * Invalide la liste des conversations lorsqu’un message accessible à l’utilisateur change (RLS limite les événements).
@@ -27,10 +27,10 @@ export function useRealtimeMessageThreadsInbox(options: {
   useMercure({
     enabled: options.enabled && !!options.userId,
     topics: [options.userId ? mercureUserTopic(options.userId) : null],
-    onMessage: (event) => {
+    onMessage: event => {
       try {
         const payload = JSON.parse(event.data) as { type?: string };
-        if (payload.type === "message" || payload.type === "notification") {
+        if (payload.type === 'message' || payload.type === 'notification') {
           onInvalidateRef.current();
         }
       } catch {

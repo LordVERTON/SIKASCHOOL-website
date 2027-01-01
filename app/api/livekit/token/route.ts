@@ -1,14 +1,17 @@
-import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
-import { createLiveKitToken } from "@/lib/livekit";
-import { getUserSession } from "@/lib/auth";
-import { buildClassRoomName, resolveLiveClassMembership } from "@/lib/livekit-access";
+import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
+import { createLiveKitToken } from '@/lib/livekit';
+import { getUserSession } from '@/lib/auth';
+import {
+  buildClassRoomName,
+  resolveLiveClassMembership,
+} from '@/lib/livekit-access';
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 const BodySchema = z.object({
-  classId: z.string().min(1, "classId is required"),
+  classId: z.string().min(1, 'classId is required'),
 });
 
 export async function POST(req: NextRequest) {
@@ -16,19 +19,19 @@ export async function POST(req: NextRequest) {
     const body = await req.json().catch(() => ({}));
     const parsed = BodySchema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
+      return NextResponse.json({ error: 'Invalid payload' }, { status: 400 });
     }
 
     const user = await getUserSession();
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     const { classId } = parsed.data;
     const membership = await resolveLiveClassMembership(user.id, classId);
 
     if (!membership) {
-      return NextResponse.json({ error: "Access denied" }, { status: 403 });
+      return NextResponse.json({ error: 'Access denied' }, { status: 403 });
     }
 
     const roomName = buildClassRoomName(classId);
@@ -36,7 +39,7 @@ export async function POST(req: NextRequest) {
       identity: user.id,
       name: user.name,
       roomName,
-      roomAdmin: membership.role === "instructor",
+      roomAdmin: membership.role === 'instructor',
       canPublish: true,
       canSubscribe: true,
       canPublishData: true,
@@ -44,7 +47,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ token, role: membership.role, roomName });
   } catch (error) {
-    console.error("LiveKit token endpoint error", error);
-    return NextResponse.json({ error: "Server error" }, { status: 500 });
+    console.error('LiveKit token endpoint error', error);
+    return NextResponse.json({ error: 'Server error' }, { status: 500 });
   }
 }

@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
+import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 
 interface StudentIntakeDetails {
@@ -53,11 +53,11 @@ interface LinkedStudentData {
 
 function getPasswordLastUpdateLabel(value?: string | null): string {
   if (!value) {
-    return "Dernière modification inconnue";
+    return 'Dernière modification inconnue';
   }
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) {
-    return "Dernière modification inconnue";
+    return 'Dernière modification inconnue';
   }
   const diffMs = Date.now() - date.getTime();
   const day = 24 * 60 * 60 * 1000;
@@ -66,40 +66,43 @@ function getPasswordLastUpdateLabel(value?: string | null): string {
   }
   const days = Math.floor(diffMs / day);
   if (days < 30) {
-    return `Dernière modification il y a ${days} jour${days > 1 ? "s" : ""}`;
+    return `Dernière modification il y a ${days} jour${days > 1 ? 's' : ''}`;
   }
   const months = Math.floor(days / 30);
   if (months < 12) {
     return `Dernière modification il y a ${months} mois`;
   }
   const years = Math.floor(months / 12);
-  return `Dernière modification il y a ${years} an${years > 1 ? "s" : ""}`;
+  return `Dernière modification il y a ${years} an${years > 1 ? 's' : ''}`;
 }
 
 function getPasswordLastUpdateTooltip(value?: string | null): string {
   if (!value) {
-    return "Date exacte indisponible";
+    return 'Date exacte indisponible';
   }
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) {
-    return "Date exacte indisponible";
+    return 'Date exacte indisponible';
   }
-  return `Dernière modification le ${date.toLocaleDateString("fr-FR")} à ${date.toLocaleTimeString("fr-FR", {
-    hour: "2-digit",
-    minute: "2-digit",
-  })}`;
+  return `Dernière modification le ${date.toLocaleDateString('fr-FR')} à ${date.toLocaleTimeString(
+    'fr-FR',
+    {
+      hour: '2-digit',
+      minute: '2-digit',
+    }
+  )}`;
 }
 
 export default function StudentProfile() {
   const pathname = usePathname();
-  const isFamily = pathname?.startsWith("/family");
+  const isFamily = pathname?.startsWith('/family');
   const [profile, setProfile] = useState<StudentProfileData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showPasswordForm, setShowPasswordForm] = useState(false);
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [passwordLoading, setPasswordLoading] = useState(false);
   const [passwordMessage, setPasswordMessage] = useState<string | null>(null);
   const [passwordError, setPasswordError] = useState<string | null>(null);
@@ -107,20 +110,26 @@ export default function StudentProfile() {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
-  const [twoFactorPhoneMasked, setTwoFactorPhoneMasked] = useState<string | null>(null);
+  const [twoFactorPhoneMasked, setTwoFactorPhoneMasked] = useState<
+    string | null
+  >(null);
   const [twilioConfigured, setTwilioConfigured] = useState(true);
   const [showTwoFactorSetup, setShowTwoFactorSetup] = useState(false);
-  const [twoFactorPhoneInput, setTwoFactorPhoneInput] = useState("");
-  const [twoFactorCodeInput, setTwoFactorCodeInput] = useState("");
+  const [twoFactorPhoneInput, setTwoFactorPhoneInput] = useState('');
+  const [twoFactorCodeInput, setTwoFactorCodeInput] = useState('');
   const [twoFactorLoading, setTwoFactorLoading] = useState(false);
   const [twoFactorMessage, setTwoFactorMessage] = useState<string | null>(null);
   const [twoFactorError, setTwoFactorError] = useState<string | null>(null);
-  const [linkedStudent, setLinkedStudent] = useState<LinkedStudentData | null>(null);
+  const [linkedStudent, setLinkedStudent] = useState<LinkedStudentData | null>(
+    null
+  );
 
   useEffect(() => {
     const loadProfile = async () => {
       try {
-        const res = await fetch('/api/student/profile', { credentials: 'include' });
+        const res = await fetch('/api/student/profile', {
+          credentials: 'include',
+        });
         if (!res.ok) {
           const err = await res.json().catch(() => ({}));
           throw new Error(err.error || `Erreur ${res.status}`);
@@ -139,11 +148,15 @@ export default function StudentProfile() {
   useEffect(() => {
     const loadTwoFactor = async () => {
       try {
-        const res = await fetch('/api/student/profile/2fa', { credentials: 'include' });
+        const res = await fetch('/api/student/profile/2fa', {
+          credentials: 'include',
+        });
         if (!res.ok) return;
         const data = await res.json();
         setTwoFactorEnabled(Boolean(data.enabled));
-        setTwoFactorPhoneMasked(typeof data.phoneMasked === 'string' ? data.phoneMasked : null);
+        setTwoFactorPhoneMasked(
+          typeof data.phoneMasked === 'string' ? data.phoneMasked : null
+        );
         setTwilioConfigured(Boolean(data.twilioConfigured ?? true));
       } catch {
         // ignore
@@ -157,7 +170,9 @@ export default function StudentProfile() {
 
     const loadLinkedStudent = async () => {
       try {
-        const res = await fetch('/api/family/linked-student', { credentials: 'include' });
+        const res = await fetch('/api/family/linked-student', {
+          credentials: 'include',
+        });
         if (!res.ok) return;
         const data = await res.json();
         setLinkedStudent(data.linkedStudent ?? null);
@@ -173,7 +188,9 @@ export default function StudentProfile() {
     setTwoFactorError(null);
     setTwoFactorMessage(null);
     if (!twoFactorPhoneInput.trim()) {
-      setTwoFactorError("Entrez un numéro au format international, ex: +33612345678");
+      setTwoFactorError(
+        'Entrez un numéro au format international, ex: +33612345678'
+      );
       return;
     }
     setTwoFactorLoading(true);
@@ -182,7 +199,10 @@ export default function StudentProfile() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ action: 'send_setup_code', phone: twoFactorPhoneInput }),
+        body: JSON.stringify({
+          action: 'send_setup_code',
+          phone: twoFactorPhoneInput,
+        }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -201,7 +221,7 @@ export default function StudentProfile() {
     setTwoFactorError(null);
     setTwoFactorMessage(null);
     if (!twoFactorCodeInput.trim()) {
-      setTwoFactorError("Entrez le code reçu par SMS.");
+      setTwoFactorError('Entrez le code reçu par SMS.');
       return;
     }
     setTwoFactorLoading(true);
@@ -225,7 +245,7 @@ export default function StudentProfile() {
       setTwoFactorPhoneMasked(twoFactorPhoneInput);
       setTwoFactorMessage('Double authentification SMS activée avec succès');
       setShowTwoFactorSetup(false);
-      setTwoFactorCodeInput("");
+      setTwoFactorCodeInput('');
     } catch {
       setTwoFactorError('Erreur réseau lors de la vérification.');
     } finally {
@@ -246,12 +266,14 @@ export default function StudentProfile() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setTwoFactorError(data?.error || 'Impossible de désactiver la double authentification');
+        setTwoFactorError(
+          data?.error || 'Impossible de désactiver la double authentification'
+        );
         return;
       }
       setTwoFactorEnabled(false);
       setShowTwoFactorSetup(false);
-      setTwoFactorCodeInput("");
+      setTwoFactorCodeInput('');
       setTwoFactorMessage('Double authentification SMS désactivée');
     } catch {
       setTwoFactorError('Erreur réseau lors de la désactivation.');
@@ -265,15 +287,17 @@ export default function StudentProfile() {
     setPasswordError(null);
 
     if (!currentPassword || !newPassword || !confirmPassword) {
-      setPasswordError("Tous les champs mot de passe sont requis.");
+      setPasswordError('Tous les champs mot de passe sont requis.');
       return;
     }
     if (newPassword.length < 8) {
-      setPasswordError("Le nouveau mot de passe doit contenir au moins 8 caractères.");
+      setPasswordError(
+        'Le nouveau mot de passe doit contenir au moins 8 caractères.'
+      );
       return;
     }
     if (newPassword !== confirmPassword) {
-      setPasswordError("La confirmation du mot de passe ne correspond pas.");
+      setPasswordError('La confirmation du mot de passe ne correspond pas.');
       return;
     }
 
@@ -290,14 +314,16 @@ export default function StudentProfile() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setPasswordError(data?.error || 'Échec de la mise à jour du mot de passe.');
+        setPasswordError(
+          data?.error || 'Échec de la mise à jour du mot de passe.'
+        );
         return;
       }
 
       setPasswordMessage('Mot de passe mis à jour avec succès.');
-      setCurrentPassword("");
-      setNewPassword("");
-      setConfirmPassword("");
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
       setShowPasswordForm(false);
     } catch {
       setPasswordError('Erreur réseau lors de la mise à jour du mot de passe.');
@@ -308,52 +334,54 @@ export default function StudentProfile() {
 
   const preferences = [
     {
-      id: "language",
-      label: "Langue",
+      id: 'language',
+      label: 'Langue',
       value: profile?.language === 'en' ? 'English' : 'Français',
-      options: ["Français", "English"]
+      options: ['Français', 'English'],
     },
     {
-      id: "timezone", 
-      label: "Fuseau horaire",
+      id: 'timezone',
+      label: 'Fuseau horaire',
       value: profile?.timezone || 'Europe/Paris',
-      options: ["Europe/Paris", "Europe/London", "America/New_York"]
+      options: ['Europe/Paris', 'Europe/London', 'America/New_York'],
     },
     {
-      id: "theme",
-      label: "Thème",
-      value: "Système",
-      options: ["Clair", "Sombre", "Système"]
-    }
+      id: 'theme',
+      label: 'Thème',
+      value: 'Système',
+      options: ['Clair', 'Sombre', 'Système'],
+    },
   ];
 
   const notificationSettings = [
     {
-      id: "email",
-      label: "Notifications par e-mail",
-      description: "Recevoir des notifications par e-mail",
-      enabled: profile?.notifications?.email ?? true
+      id: 'email',
+      label: 'Notifications par e-mail',
+      description: 'Recevoir des notifications par e-mail',
+      enabled: profile?.notifications?.email ?? true,
     },
     {
-      id: "push",
-      label: "Notifications push",
-      description: "Recevoir des notifications dans le navigateur",
-      enabled: profile?.notifications?.push ?? true
+      id: 'push',
+      label: 'Notifications push',
+      description: 'Recevoir des notifications dans le navigateur',
+      enabled: profile?.notifications?.push ?? true,
     },
     {
-      id: "sms",
-      label: "Notifications SMS",
-      description: "Recevoir des notifications par SMS",
-      enabled: profile?.notifications?.sms ?? false
-    }
+      id: 'sms',
+      label: 'Notifications SMS',
+      description: 'Recevoir des notifications par SMS',
+      enabled: profile?.notifications?.sms ?? false,
+    },
   ];
 
   if (loading) {
     return (
-      <main className="pb-20 pt-15 lg:pb-25 xl:pb-30">
-        <div className="mx-auto max-w-c-1315 px-4 md:px-8 xl:px-0">
+      <main className="pt-15 pb-20 lg:pb-25 xl:pb-30">
+        <div className="max-w-c-1315 mx-auto px-4 md:px-8 xl:px-0">
           <div className="animate_top mx-auto text-center">
-            <h1 className="text-3xl font-bold text-black dark:text-white xl:text-sectiontitle3">Chargement du profil…</h1>
+            <h1 className="xl:text-sectiontitle3 text-3xl font-bold text-black dark:text-white">
+              Chargement du profil…
+            </h1>
           </div>
         </div>
       </main>
@@ -362,13 +390,15 @@ export default function StudentProfile() {
 
   if (error || !profile) {
     return (
-      <main className="pb-20 pt-15 lg:pb-25 xl:pb-30">
-        <div className="mx-auto max-w-c-1315 px-4 md:px-8 xl:px-0">
+      <main className="pt-15 pb-20 lg:pb-25 xl:pb-30">
+        <div className="max-w-c-1315 mx-auto px-4 md:px-8 xl:px-0">
           <div className="animate_top mx-auto text-center">
-            <h1 className="text-3xl font-bold text-black dark:text-white xl:text-sectiontitle3">
-              {isFamily ? "Profil parent" : "Mon profil"}
+            <h1 className="xl:text-sectiontitle3 text-3xl font-bold text-black dark:text-white">
+              {isFamily ? 'Profil parent' : 'Mon profil'}
             </h1>
-            <p className="mt-4 text-para2 text-waterloo dark:text-manatee">{error || "Profil indisponible"}</p>
+            <p className="text-para2 text-waterloo dark:text-manatee mt-4">
+              {error || 'Profil indisponible'}
+            </p>
           </div>
         </div>
       </main>
@@ -376,32 +406,37 @@ export default function StudentProfile() {
   }
 
   return (
-    <main className="pb-20 pt-15 lg:pb-25 xl:pb-30">
-      <div className="mx-auto max-w-c-1315 px-4 md:px-8 xl:px-0">
+    <main className="pt-15 pb-20 lg:pb-25 xl:pb-30">
+      <div className="max-w-c-1315 mx-auto px-4 md:px-8 xl:px-0">
         <div className="animate_top">
-          <h1 className="text-3xl font-bold text-black dark:text-white xl:text-sectiontitle3">
-            {isFamily ? "Profil parent" : "Mon profil"}
+          <h1 className="xl:text-sectiontitle3 text-3xl font-bold text-black dark:text-white">
+            {isFamily ? 'Profil parent' : 'Mon profil'}
           </h1>
-          <p className="mt-4 text-para2 text-waterloo dark:text-manatee">
+          <p className="text-para2 text-waterloo dark:text-manatee mt-4">
             Gérez vos préférences et informations personnelles.
           </p>
         </div>
 
         {isFamily && (
-          <div className="animate_top mt-8 rounded-lg border border-stroke bg-white p-6 shadow-solid-10 dark:border-strokedark dark:bg-blacksection">
+          <div className="animate_top border-stroke shadow-solid-10 dark:border-strokedark dark:bg-blacksection mt-8 rounded-lg border bg-white p-6">
             <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
               <div>
-                <h2 className="text-lg font-semibold text-black dark:text-white">Élève lié</h2>
-                <p className="mt-2 text-sm text-waterloo dark:text-manatee">
+                <h2 className="text-lg font-semibold text-black dark:text-white">
+                  Élève lié
+                </h2>
+                <p className="text-waterloo dark:text-manatee mt-2 text-sm">
                   {linkedStudent
                     ? `${linkedStudent.firstName} ${linkedStudent.lastName} - ${linkedStudent.email}`
                     : "Aucun élève n'est encore lié à ce compte parent."}
                 </p>
               </div>
-              <p className="text-sm text-waterloo dark:text-manatee lg:max-w-xl">
-                Pour rattacher un élève ou faire vérifier un lien existant, contactez l’équipe SikaSchool.
-                Le lien familial doit être validé avant l’accès aux données de l’élève.
-                {' '}<Link href="/support" className="text-primary underline">Contacter l’équipe</Link>
+              <p className="text-waterloo dark:text-manatee text-sm lg:max-w-xl">
+                Pour rattacher un élève ou faire vérifier un lien existant,
+                contactez l’équipe SikaSchool. Le lien familial doit être validé
+                avant l’accès aux données de l’élève.{' '}
+                <Link href="/support" className="text-primary underline">
+                  Contacter l’équipe
+                </Link>
               </p>
             </div>
           </div>
@@ -410,39 +445,48 @@ export default function StudentProfile() {
         <div className="mt-10 grid gap-7.5 lg:grid-cols-3">
           {/* Profile Info */}
           <div className="lg:col-span-1">
-            <div className="animate_top rounded-lg border border-stroke bg-white p-7.5 shadow-solid-10 dark:border-strokedark dark:bg-blacksection">
+            <div className="animate_top border-stroke shadow-solid-10 dark:border-strokedark dark:bg-blacksection rounded-lg border bg-white p-7.5">
               <div className="text-center">
                 {/* Avatar */}
-                <div className="mx-auto w-24 h-24 rounded-full bg-primary/20 flex items-center justify-center mb-4">
-                  <span className="text-3xl font-bold text-primary">
-                    {profile.name.split(' ').map(n => n[0]).join('')}
+                <div className="bg-primary/20 mx-auto mb-4 flex h-24 w-24 items-center justify-center rounded-full">
+                  <span className="text-primary text-3xl font-bold">
+                    {profile.name
+                      .split(' ')
+                      .map(n => n[0])
+                      .join('')}
                   </span>
                 </div>
-                
-                <h2 className="text-xl font-semibold text-black dark:text-white mb-2">
+
+                <h2 className="mb-2 text-xl font-semibold text-black dark:text-white">
                   {profile.name}
                 </h2>
                 <p className="text-waterloo dark:text-manatee mb-4">
                   {profile.email}
                 </p>
-                
+
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-waterloo dark:text-manatee">Niveau:</span>
-                    <span className="text-black dark:text-white">{profile.level}</span>
+                    <span className="text-waterloo dark:text-manatee">
+                      Niveau:
+                    </span>
+                    <span className="text-black dark:text-white">
+                      {profile.level}
+                    </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-waterloo dark:text-manatee">Membre depuis:</span>
+                    <span className="text-waterloo dark:text-manatee">
+                      Membre depuis:
+                    </span>
                     <span className="text-black dark:text-white">
-                      {new Date(profile.joinDate).toLocaleDateString('fr-FR', { 
-                        month: 'long', 
-                        year: 'numeric' 
+                      {new Date(profile.joinDate).toLocaleDateString('fr-FR', {
+                        month: 'long',
+                        year: 'numeric',
                       })}
                     </span>
                   </div>
                 </div>
-                
-                <button className="mt-6 w-full rounded-md border border-stroke px-4 py-2 text-primary transition hover:opacity-90 dark:border-strokedark">
+
+                <button className="border-stroke text-primary dark:border-strokedark mt-6 w-full rounded-md border px-4 py-2 transition hover:opacity-90">
                   Modifier le profil
                 </button>
               </div>
@@ -453,52 +497,84 @@ export default function StudentProfile() {
           <div className="lg:col-span-2">
             <div className="space-y-6">
               {profile.intake && (
-                <div className="animate_top rounded-lg border border-primary/20 bg-primary/5 p-7.5 shadow-solid-10 dark:border-primary/30 dark:bg-primary/10">
-                  <h3 className="text-lg font-semibold text-black dark:text-white mb-6">
+                <div className="animate_top border-primary/20 bg-primary/5 shadow-solid-10 dark:border-primary/30 dark:bg-primary/10 rounded-lg border p-7.5">
+                  <h3 className="mb-6 text-lg font-semibold text-black dark:text-white">
                     Informations transmises lors de l'inscription
                   </h3>
                   <div className="grid gap-6 md:grid-cols-2">
                     <div>
-                      <p className="text-xs uppercase tracking-wide text-waterloo dark:text-manatee">Responsable légal</p>
+                      <p className="text-waterloo dark:text-manatee text-xs tracking-wide uppercase">
+                        Responsable légal
+                      </p>
                       <p className="mt-1 text-sm text-black dark:text-white">
-                        {profile.intake.civility ? `${profile.intake.civility} ` : ''}
-                        {[profile.intake.guardianFirstName, profile.intake.guardianLastName].filter(Boolean).join(' ') || 'Non communiqué'}
+                        {profile.intake.civility
+                          ? `${profile.intake.civility} `
+                          : ''}
+                        {[
+                          profile.intake.guardianFirstName,
+                          profile.intake.guardianLastName,
+                        ]
+                          .filter(Boolean)
+                          .join(' ') || 'Non communiqué'}
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs uppercase tracking-wide text-waterloo dark:text-manatee">Contact</p>
+                      <p className="text-waterloo dark:text-manatee text-xs tracking-wide uppercase">
+                        Contact
+                      </p>
                       <p className="mt-1 text-sm text-black dark:text-white">
-                        {profile.intake.email || profile.email}<br />
+                        {profile.intake.email || profile.email}
+                        <br />
                         {profile.intake.phone || profile.phone || '—'}
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs uppercase tracking-wide text-waterloo dark:text-manatee">Niveau / Classe</p>
-                      <p className="mt-1 text-sm text-black dark:text-white">{profile.intake.level || profile.level || '—'}</p>
-                    </div>
-                    <div>
-                      <p className="text-xs uppercase tracking-wide text-waterloo dark:text-manatee">Code postal</p>
-                      <p className="mt-1 text-sm text-black dark:text-white">{profile.intake.zip || profile.postalCode || '—'}</p>
-                    </div>
-                    <div>
-                      <p className="text-xs uppercase tracking-wide text-waterloo dark:text-manatee">Matière principale</p>
-                      <p className="mt-1 text-sm text-black dark:text-white">{profile.intake.subject || '—'}</p>
-                    </div>
-                    <div>
-                      <p className="text-xs uppercase tracking-wide text-waterloo dark:text-manatee">Objectif</p>
+                      <p className="text-waterloo dark:text-manatee text-xs tracking-wide uppercase">
+                        Niveau / Classe
+                      </p>
                       <p className="mt-1 text-sm text-black dark:text-white">
-                        {profile.intake.goalSummary || profile.intake.goalOther || profile.intake.goal || profile.academicGoals || '—'}
+                        {profile.intake.level || profile.level || '—'}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-waterloo dark:text-manatee text-xs tracking-wide uppercase">
+                        Code postal
+                      </p>
+                      <p className="mt-1 text-sm text-black dark:text-white">
+                        {profile.intake.zip || profile.postalCode || '—'}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-waterloo dark:text-manatee text-xs tracking-wide uppercase">
+                        Matière principale
+                      </p>
+                      <p className="mt-1 text-sm text-black dark:text-white">
+                        {profile.intake.subject || '—'}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-waterloo dark:text-manatee text-xs tracking-wide uppercase">
+                        Objectif
+                      </p>
+                      <p className="mt-1 text-sm text-black dark:text-white">
+                        {profile.intake.goalSummary ||
+                          profile.intake.goalOther ||
+                          profile.intake.goal ||
+                          profile.academicGoals ||
+                          '—'}
                       </p>
                       {profile.intake.contest && (
-                        <p className="mt-1 text-xs text-waterloo dark:text-manatee">
+                        <p className="text-waterloo dark:text-manatee mt-1 text-xs">
                           Concours ciblé : {profile.intake.contest}
                         </p>
                       )}
                     </div>
                   </div>
                   {profile.academicGoals && (
-                    <div className="mt-4 rounded-md border border-primary/10 bg-white/60 p-4 text-sm text-waterloo dark:border-primary/30 dark:bg-black/30 dark:text-manatee">
-                      <span className="font-medium text-primary">Synthèse pédagogique :</span>{' '}
+                    <div className="border-primary/10 text-waterloo dark:border-primary/30 dark:text-manatee mt-4 rounded-md border bg-white/60 p-4 text-sm dark:bg-black/30">
+                      <span className="text-primary font-medium">
+                        Synthèse pédagogique :
+                      </span>{' '}
                       {profile.academicGoals}
                     </div>
                   )}
@@ -506,41 +582,45 @@ export default function StudentProfile() {
               )}
 
               {/* Personal Information */}
-              <div className="animate_top rounded-lg border border-stroke bg-white p-7.5 shadow-solid-10 dark:border-strokedark dark:bg-blacksection">
-                <h3 className="text-lg font-semibold text-black dark:text-white mb-6">
+              <div className="animate_top border-stroke shadow-solid-10 dark:border-strokedark dark:bg-blacksection rounded-lg border bg-white p-7.5">
+                <h3 className="mb-6 text-lg font-semibold text-black dark:text-white">
                   Informations personnelles
                 </h3>
-                
+
                 <div className="grid gap-6 md:grid-cols-2">
                   <div>
-                    <label className="block text-sm font-medium text-black dark:text-white mb-2">
-                      {isFamily ? "Nom du parent" : "Nom complet"}
+                    <label className="mb-2 block text-sm font-medium text-black dark:text-white">
+                      {isFamily ? 'Nom du parent' : 'Nom complet'}
                     </label>
                     <input
                       type="text"
                       defaultValue={profile.name}
-                      className="w-full p-3 border border-stroke rounded-lg focus:outline-none focus:ring-2 focus:ring-primary dark:border-strokedark dark:bg-blacksection"
+                      className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 focus:ring-2 focus:outline-none"
                     />
                   </div>
-                  
+
                   <div>
-                    <label className="block text-sm font-medium text-black dark:text-white mb-2">
+                    <label className="mb-2 block text-sm font-medium text-black dark:text-white">
                       E-mail
                     </label>
                     <input
                       type="email"
                       defaultValue={profile.email}
-                      className="w-full p-3 border border-stroke rounded-lg focus:outline-none focus:ring-2 focus:ring-primary dark:border-strokedark dark:bg-blacksection"
+                      className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 focus:ring-2 focus:outline-none"
                     />
                   </div>
-                  
+
                   <div>
-                    <label className="block text-sm font-medium text-black dark:text-white mb-2">
+                    <label className="mb-2 block text-sm font-medium text-black dark:text-white">
                       Niveau scolaire
                     </label>
-                    <select 
-                      className="w-full p-3 border border-stroke rounded-lg focus:outline-none focus:ring-2 focus:ring-primary dark:border-strokedark dark:bg-blacksection"
-                      defaultValue={profile.level === 'Terminale' ? 'terminale' : profile.level}
+                    <select
+                      className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 focus:ring-2 focus:outline-none"
+                      defaultValue={
+                        profile.level === 'Terminale'
+                          ? 'terminale'
+                          : profile.level
+                      }
                     >
                       <option value="3eme">3ème</option>
                       <option value="2nde">2nde</option>
@@ -548,19 +628,21 @@ export default function StudentProfile() {
                       <option value="terminale">Terminale</option>
                     </select>
                   </div>
-                  
+
                   <div>
-                    <label className="block text-sm font-medium text-black dark:text-white mb-2">
+                    <label className="mb-2 block text-sm font-medium text-black dark:text-white">
                       Téléphone
                     </label>
                     <input
                       type="tel"
-                      defaultValue={profile.phone || profile.intake?.phone || ''}
-                      className="w-full p-3 border border-stroke rounded-lg focus:outline-none focus:ring-2 focus:ring-primary dark:border-strokedark dark:bg-blacksection"
+                      defaultValue={
+                        profile.phone || profile.intake?.phone || ''
+                      }
+                      className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 focus:ring-2 focus:outline-none"
                     />
                   </div>
                 </div>
-                
+
                 <div className="mt-6 flex justify-end">
                   <button
                     onClick={async () => {
@@ -580,10 +662,12 @@ export default function StudentProfile() {
                         method: 'PATCH',
                         headers: { 'Content-Type': 'application/json' },
                         credentials: 'include',
-                        body: JSON.stringify(payload)
+                        body: JSON.stringify(payload),
                       });
                       if (res.ok) {
-                        const refreshed = await fetch('/api/student/profile', { credentials: 'include' });
+                        const refreshed = await fetch('/api/student/profile', {
+                          credentials: 'include',
+                        });
                         if (refreshed.ok) {
                           const data = await refreshed.json();
                           setProfile(data);
@@ -592,7 +676,7 @@ export default function StudentProfile() {
                         console.error('Échec de la sauvegarde');
                       }
                     }}
-                    className="rounded-md bg-primary px-6 py-2 font-medium text-white transition hover:opacity-90"
+                    className="bg-primary rounded-md px-6 py-2 font-medium text-white transition hover:opacity-90"
                   >
                     Sauvegarder
                   </button>
@@ -600,24 +684,27 @@ export default function StudentProfile() {
               </div>
 
               {/* Preferences */}
-              <div className="animate_top rounded-lg border border-stroke bg-white p-7.5 shadow-solid-10 dark:border-strokedark dark:bg-blacksection">
-                <h3 className="text-lg font-semibold text-black dark:text-white mb-6">
+              <div className="animate_top border-stroke shadow-solid-10 dark:border-strokedark dark:bg-blacksection rounded-lg border bg-white p-7.5">
+                <h3 className="mb-6 text-lg font-semibold text-black dark:text-white">
                   Préférences
                 </h3>
-                
+
                 <div className="space-y-4">
-                  {preferences.map((pref) => (
-                    <div key={pref.id} className="flex items-center justify-between">
+                  {preferences.map(pref => (
+                    <div
+                      key={pref.id}
+                      className="flex items-center justify-between"
+                    >
                       <div>
                         <label className="text-sm font-medium text-black dark:text-white">
                           {pref.label}
                         </label>
-                        <p className="text-xs text-waterloo dark:text-manatee">
+                        <p className="text-waterloo dark:text-manatee text-xs">
                           Valeur actuelle: {pref.value}
                         </p>
                       </div>
-                      <select className="p-2 border border-stroke rounded-lg focus:outline-none focus:ring-2 focus:ring-primary dark:border-strokedark dark:bg-blacksection">
-                        {pref.options.map((option) => (
+                      <select className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection rounded-lg border p-2 focus:ring-2 focus:outline-none">
+                        {pref.options.map(option => (
                           <option key={option} value={option}>
                             {option}
                           </option>
@@ -629,29 +716,32 @@ export default function StudentProfile() {
               </div>
 
               {/* Notifications */}
-              <div className="animate_top rounded-lg border border-stroke bg-white p-7.5 shadow-solid-10 dark:border-strokedark dark:bg-blacksection">
-                <h3 className="text-lg font-semibold text-black dark:text-white mb-6">
+              <div className="animate_top border-stroke shadow-solid-10 dark:border-strokedark dark:bg-blacksection rounded-lg border bg-white p-7.5">
+                <h3 className="mb-6 text-lg font-semibold text-black dark:text-white">
                   Notifications
                 </h3>
-                
+
                 <div className="space-y-4">
-                  {notificationSettings.map((setting) => (
-                    <div key={setting.id} className="flex items-center justify-between">
+                  {notificationSettings.map(setting => (
+                    <div
+                      key={setting.id}
+                      className="flex items-center justify-between"
+                    >
                       <div>
                         <label className="text-sm font-medium text-black dark:text-white">
                           {setting.label}
                         </label>
-                        <p className="text-xs text-waterloo dark:text-manatee">
+                        <p className="text-waterloo dark:text-manatee text-xs">
                           {setting.description}
                         </p>
                       </div>
-                      <label className="relative inline-flex items-center cursor-pointer">
+                      <label className="relative inline-flex cursor-pointer items-center">
                         <input
                           type="checkbox"
                           defaultChecked={setting.enabled}
-                          className="sr-only peer"
+                          className="peer sr-only"
                         />
-                        <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 dark:peer-focus:ring-primary/20 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary"></div>
+                        <div className="peer-focus:ring-primary/20 dark:peer-focus:ring-primary/20 peer peer-checked:bg-primary h-6 w-11 rounded-full bg-gray-200 peer-focus:ring-4 peer-focus:outline-none after:absolute after:top-[2px] after:left-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition-all after:content-[''] peer-checked:after:translate-x-full peer-checked:after:border-white dark:border-gray-600 dark:bg-gray-700"></div>
                       </label>
                     </div>
                   ))}
@@ -659,11 +749,11 @@ export default function StudentProfile() {
               </div>
 
               {/* Security */}
-              <div className="animate_top rounded-lg border border-stroke bg-white p-7.5 shadow-solid-10 dark:border-strokedark dark:bg-blacksection">
-                <h3 className="text-lg font-semibold text-black dark:text-white mb-6">
+              <div className="animate_top border-stroke shadow-solid-10 dark:border-strokedark dark:bg-blacksection rounded-lg border bg-white p-7.5">
+                <h3 className="mb-6 text-lg font-semibold text-black dark:text-white">
                   Sécurité
                 </h3>
-                
+
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
@@ -671,8 +761,10 @@ export default function StudentProfile() {
                         Mot de passe
                       </label>
                       <p
-                        className="text-xs text-waterloo dark:text-manatee"
-                        title={getPasswordLastUpdateTooltip(profile.passwordUpdatedAt)}
+                        className="text-waterloo dark:text-manatee text-xs"
+                        title={getPasswordLastUpdateTooltip(
+                          profile.passwordUpdatedAt
+                        )}
                       >
                         {getPasswordLastUpdateLabel(profile.passwordUpdatedAt)}
                       </p>
@@ -680,92 +772,96 @@ export default function StudentProfile() {
                     <button
                       type="button"
                       onClick={() => {
-                        setShowPasswordForm((prev) => !prev);
+                        setShowPasswordForm(prev => !prev);
                         setPasswordMessage(null);
                         setPasswordError(null);
                       }}
-                      className="rounded-md border border-stroke px-4 py-2 text-primary transition hover:opacity-90 dark:border-strokedark"
+                      className="border-stroke text-primary dark:border-strokedark rounded-md border px-4 py-2 transition hover:opacity-90"
                     >
                       Modifier
                     </button>
                   </div>
                   {showPasswordForm && (
-                    <div className="rounded-lg border border-stroke p-4 dark:border-strokedark">
+                    <div className="border-stroke dark:border-strokedark rounded-lg border p-4">
                       <div className="grid gap-3 md:grid-cols-3">
                         <div className="relative">
                           <input
-                            type={showCurrentPassword ? "text" : "password"}
+                            type={showCurrentPassword ? 'text' : 'password'}
                             placeholder="Mot de passe actuel"
                             value={currentPassword}
-                            onChange={(e) => setCurrentPassword(e.target.value)}
-                            className="w-full rounded-lg border border-stroke p-3 pr-20 focus:outline-none focus:ring-2 focus:ring-primary dark:border-strokedark dark:bg-blacksection"
+                            onChange={e => setCurrentPassword(e.target.value)}
+                            className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 pr-20 focus:ring-2 focus:outline-none"
                           />
                           <button
                             type="button"
-                            onClick={() => setShowCurrentPassword((v) => !v)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-primary hover:underline"
+                            onClick={() => setShowCurrentPassword(v => !v)}
+                            className="text-primary absolute top-1/2 right-3 -translate-y-1/2 text-xs hover:underline"
                           >
-                            {showCurrentPassword ? "Masquer" : "Afficher"}
+                            {showCurrentPassword ? 'Masquer' : 'Afficher'}
                           </button>
                         </div>
                         <div className="relative">
                           <input
-                            type={showNewPassword ? "text" : "password"}
+                            type={showNewPassword ? 'text' : 'password'}
                             placeholder="Nouveau mot de passe"
                             value={newPassword}
-                            onChange={(e) => setNewPassword(e.target.value)}
-                            className="w-full rounded-lg border border-stroke p-3 pr-20 focus:outline-none focus:ring-2 focus:ring-primary dark:border-strokedark dark:bg-blacksection"
+                            onChange={e => setNewPassword(e.target.value)}
+                            className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 pr-20 focus:ring-2 focus:outline-none"
                           />
                           <button
                             type="button"
-                            onClick={() => setShowNewPassword((v) => !v)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-primary hover:underline"
+                            onClick={() => setShowNewPassword(v => !v)}
+                            className="text-primary absolute top-1/2 right-3 -translate-y-1/2 text-xs hover:underline"
                           >
-                            {showNewPassword ? "Masquer" : "Afficher"}
+                            {showNewPassword ? 'Masquer' : 'Afficher'}
                           </button>
                         </div>
                         <div className="relative">
                           <input
-                            type={showConfirmPassword ? "text" : "password"}
+                            type={showConfirmPassword ? 'text' : 'password'}
                             placeholder="Confirmer le mot de passe"
                             value={confirmPassword}
-                            onChange={(e) => setConfirmPassword(e.target.value)}
-                            className="w-full rounded-lg border border-stroke p-3 pr-20 focus:outline-none focus:ring-2 focus:ring-primary dark:border-strokedark dark:bg-blacksection"
+                            onChange={e => setConfirmPassword(e.target.value)}
+                            className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 pr-20 focus:ring-2 focus:outline-none"
                           />
                           <button
                             type="button"
-                            onClick={() => setShowConfirmPassword((v) => !v)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-primary hover:underline"
+                            onClick={() => setShowConfirmPassword(v => !v)}
+                            className="text-primary absolute top-1/2 right-3 -translate-y-1/2 text-xs hover:underline"
                           >
-                            {showConfirmPassword ? "Masquer" : "Afficher"}
+                            {showConfirmPassword ? 'Masquer' : 'Afficher'}
                           </button>
                         </div>
                       </div>
                       {passwordError && (
-                        <p className="mt-3 text-sm text-red-600 dark:text-red-400">{passwordError}</p>
+                        <p className="mt-3 text-sm text-red-600 dark:text-red-400">
+                          {passwordError}
+                        </p>
                       )}
                       {passwordMessage && (
-                        <p className="mt-3 text-sm text-green-600 dark:text-green-400">{passwordMessage}</p>
+                        <p className="mt-3 text-sm text-green-600 dark:text-green-400">
+                          {passwordMessage}
+                        </p>
                       )}
                       <div className="mt-4 flex justify-end">
                         <button
                           type="button"
                           onClick={handlePasswordUpdate}
                           disabled={passwordLoading}
-                          className="rounded-md bg-primary px-5 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
+                          className="bg-primary rounded-md px-5 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
                         >
                           {passwordLoading ? 'Mise à jour...' : 'Enregistrer'}
                         </button>
                       </div>
                     </div>
                   )}
-                  
+
                   <div className="flex items-center justify-between">
                     <div>
                       <label className="text-sm font-medium text-black dark:text-white">
                         Authentification à deux facteurs
                       </label>
-                      <p className="text-xs text-waterloo dark:text-manatee">
+                      <p className="text-waterloo dark:text-manatee text-xs">
                         {twoFactorEnabled
                           ? `Activée par SMS${twoFactorPhoneMasked ? ` (${twoFactorPhoneMasked})` : ''}`
                           : 'Ajoutez une couche de sécurité supplémentaire'}
@@ -778,35 +874,36 @@ export default function StudentProfile() {
                           void handleTwoFactorDisable();
                           return;
                         }
-                        setShowTwoFactorSetup((prev) => !prev);
+                        setShowTwoFactorSetup(prev => !prev);
                         setTwoFactorError(null);
                         setTwoFactorMessage(null);
                       }}
-                      className="rounded-md border border-stroke px-4 py-2 text-primary transition hover:opacity-90 dark:border-strokedark"
+                      className="border-stroke text-primary dark:border-strokedark rounded-md border px-4 py-2 transition hover:opacity-90"
                     >
                       {twoFactorEnabled ? 'Désactiver' : 'Activer'}
                     </button>
                   </div>
                   {!twilioConfigured && (
                     <p className="text-xs text-red-600 dark:text-red-400">
-                      Twilio n&apos;est pas configuré sur le serveur. Ajoutez les variables d&apos;environnement requises.
+                      Twilio n&apos;est pas configuré sur le serveur. Ajoutez
+                      les variables d&apos;environnement requises.
                     </p>
                   )}
                   {!twoFactorEnabled && showTwoFactorSetup && (
-                    <div className="rounded-lg border border-stroke p-4 dark:border-strokedark">
+                    <div className="border-stroke dark:border-strokedark rounded-lg border p-4">
                       <div className="grid gap-3 md:grid-cols-3">
                         <input
                           type="tel"
                           placeholder="Numéro (+336...)"
                           value={twoFactorPhoneInput}
-                          onChange={(e) => setTwoFactorPhoneInput(e.target.value)}
-                          className="w-full rounded-lg border border-stroke p-3 focus:outline-none focus:ring-2 focus:ring-primary dark:border-strokedark dark:bg-blacksection"
+                          onChange={e => setTwoFactorPhoneInput(e.target.value)}
+                          className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 focus:ring-2 focus:outline-none"
                         />
                         <button
                           type="button"
                           onClick={handleTwoFactorSendCode}
                           disabled={twoFactorLoading}
-                          className="rounded-md border border-stroke px-4 py-2 text-primary transition hover:opacity-90 disabled:opacity-60 dark:border-strokedark"
+                          className="border-stroke text-primary dark:border-strokedark rounded-md border px-4 py-2 transition hover:opacity-90 disabled:opacity-60"
                         >
                           Envoyer code
                         </button>
@@ -815,8 +912,12 @@ export default function StudentProfile() {
                           inputMode="numeric"
                           placeholder="Code SMS"
                           value={twoFactorCodeInput}
-                          onChange={(e) => setTwoFactorCodeInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                          className="w-full rounded-lg border border-stroke p-3 focus:outline-none focus:ring-2 focus:ring-primary dark:border-strokedark dark:bg-blacksection"
+                          onChange={e =>
+                            setTwoFactorCodeInput(
+                              e.target.value.replace(/\D/g, '').slice(0, 6)
+                            )
+                          }
+                          className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 focus:ring-2 focus:outline-none"
                         />
                       </div>
                       <div className="mt-3 flex justify-end">
@@ -824,16 +925,20 @@ export default function StudentProfile() {
                           type="button"
                           onClick={handleTwoFactorVerify}
                           disabled={twoFactorLoading}
-                          className="rounded-md bg-primary px-5 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
+                          className="bg-primary rounded-md px-5 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
                         >
                           Vérifier et activer
                         </button>
                       </div>
                       {twoFactorError && (
-                        <p className="mt-3 text-sm text-red-600 dark:text-red-400">{twoFactorError}</p>
+                        <p className="mt-3 text-sm text-red-600 dark:text-red-400">
+                          {twoFactorError}
+                        </p>
                       )}
                       {twoFactorMessage && (
-                        <p className="mt-3 text-sm text-green-600 dark:text-green-400">{twoFactorMessage}</p>
+                        <p className="mt-3 text-sm text-green-600 dark:text-green-400">
+                          {twoFactorMessage}
+                        </p>
                       )}
                     </div>
                   )}
@@ -842,10 +947,10 @@ export default function StudentProfile() {
 
               {/* Danger Zone */}
               <div className="animate_top rounded-lg border border-red-200 bg-red-50 p-7.5 dark:border-red-800 dark:bg-red-900/20">
-                <h3 className="text-lg font-semibold text-red-800 dark:text-red-200 mb-4">
+                <h3 className="mb-4 text-lg font-semibold text-red-800 dark:text-red-200">
                   Zone de danger
                 </h3>
-                
+
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <div>

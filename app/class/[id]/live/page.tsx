@@ -1,11 +1,14 @@
-import { redirect, notFound } from "next/navigation";
-import LiveClass from "@/components/LiveClass";
-import { createLiveKitToken } from "@/lib/livekit";
-import { getUserSession } from "@/lib/auth";
-import { buildClassRoomName, resolveLiveClassMembership } from "@/lib/livekit-access";
+import { redirect, notFound } from 'next/navigation';
+import LiveClass from '@/components/LiveClass';
+import { createLiveKitToken } from '@/lib/livekit';
+import { getUserSession } from '@/lib/auth';
+import {
+  buildClassRoomName,
+  resolveLiveClassMembership,
+} from '@/lib/livekit-access';
 
-export const dynamic = "force-dynamic";
-export const runtime = "nodejs";
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
 
 type PageProps = {
   params?: Promise<{ id: string }>;
@@ -14,7 +17,7 @@ type PageProps = {
 export default async function Page({ params }: PageProps) {
   const user = await getUserSession();
   if (!user) {
-    redirect("/auth/signin");
+    redirect('/auth/signin');
   }
 
   const resolved = params ? await params : undefined;
@@ -30,14 +33,14 @@ export default async function Page({ params }: PageProps) {
 
   const serverUrl = process.env.NEXT_PUBLIC_LIVEKIT_SERVER_URL;
   if (!serverUrl) {
-    throw new Error("NEXT_PUBLIC_LIVEKIT_SERVER_URL is missing");
+    throw new Error('NEXT_PUBLIC_LIVEKIT_SERVER_URL is missing');
   }
 
   const token = await createLiveKitToken({
     identity: user.id,
     name: user.name,
     roomName: buildClassRoomName(classId),
-    roomAdmin: membership.role === "instructor",
+    roomAdmin: membership.role === 'instructor',
     canPublish: true,
     canSubscribe: true,
     canPublishData: true,

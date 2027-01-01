@@ -1,8 +1,15 @@
 import { NextResponse } from 'next/server';
 import { getUserSession } from '@/lib/auth';
 import { supabaseAdmin } from '@/lib/supabase';
-import { runSikaAgent, type StoredMessage, type StoredAttachment } from '@/lib/ai-tutor/agent';
-import { canAccessStudentFeatures, getEffectiveStudentAccess } from '@/lib/student-access';
+import {
+  runSikaAgent,
+  type StoredMessage,
+  type StoredAttachment,
+} from '@/lib/ai-tutor/agent';
+import {
+  canAccessStudentFeatures,
+  getEffectiveStudentAccess,
+} from '@/lib/student-access';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -21,20 +28,28 @@ export async function GET(
     }
     const access = await getEffectiveStudentAccess(user);
     if (!access) {
-      return NextResponse.json({ error: 'Aucun élève lié à ce compte parent' }, { status: 404 });
+      return NextResponse.json(
+        { error: 'Aucun élève lié à ce compte parent' },
+        { status: 404 }
+      );
     }
 
     const { conversationId } = await params;
 
     const { data: convo, error: convoError } = await (supabaseAdmin as any)
       .from('ai_tutor_conversations')
-      .select('id, user_id, title, subject, level, is_active, created_at, updated_at')
+      .select(
+        'id, user_id, title, subject, level, is_active, created_at, updated_at'
+      )
       .eq('id', conversationId)
       .eq('user_id', access.effectiveStudentId)
       .single();
 
     if (convoError || !convo) {
-      return NextResponse.json({ error: 'Conversation introuvable' }, { status: 404 });
+      return NextResponse.json(
+        { error: 'Conversation introuvable' },
+        { status: 404 }
+      );
     }
 
     const { data: rawMessages, error: msgError } = await (supabaseAdmin as any)
@@ -95,7 +110,10 @@ export async function POST(
     }
     const access = await getEffectiveStudentAccess(user);
     if (!access) {
-      return NextResponse.json({ error: 'Aucun élève lié à ce compte parent' }, { status: 404 });
+      return NextResponse.json(
+        { error: 'Aucun élève lié à ce compte parent' },
+        { status: 404 }
+      );
     }
 
     const { conversationId } = await params;
@@ -105,9 +123,9 @@ export async function POST(
     const rawAttachments: unknown = body?.attachments;
     const attachments: StoredAttachment[] = Array.isArray(rawAttachments)
       ? (rawAttachments as any[])
-          .filter((a) => a && typeof a.url === 'string')
+          .filter(a => a && typeof a.url === 'string')
           .slice(0, 6) // max 6 images par message
-          .map((a) => ({
+          .map(a => ({
             kind: 'image' as const,
             url: String(a.url),
             mimeType: a.mimeType ? String(a.mimeType) : undefined,
@@ -131,7 +149,10 @@ export async function POST(
       .single();
 
     if (convoError || !convo) {
-      return NextResponse.json({ error: 'Conversation introuvable' }, { status: 404 });
+      return NextResponse.json(
+        { error: 'Conversation introuvable' },
+        { status: 404 }
+      );
     }
 
     // Charger l'historique récent (on limite pour garder du contexte + la note)
@@ -187,7 +208,7 @@ export async function POST(
     } catch (e: any) {
       console.error('Sika AI agent error:', e);
       const fallback =
-        "Désolé, le tuteur IA est momentanément indisponible (" +
+        'Désolé, le tuteur IA est momentanément indisponible (' +
         (e?.message ? String(e.message).slice(0, 160) : 'erreur inconnue') +
         '). Réessaie dans un instant.';
 
@@ -295,7 +316,10 @@ export async function PATCH(
     }
     const access = await getEffectiveStudentAccess(user);
     if (!access) {
-      return NextResponse.json({ error: 'Aucun élève lié à ce compte parent' }, { status: 404 });
+      return NextResponse.json(
+        { error: 'Aucun élève lié à ce compte parent' },
+        { status: 404 }
+      );
     }
     const { conversationId } = await params;
     const body = await request.json().catch(() => ({}));
@@ -308,7 +332,10 @@ export async function PATCH(
     if (typeof body?.level === 'string') updates.level = body.level;
 
     if (Object.keys(updates).length === 0) {
-      return NextResponse.json({ error: 'Aucun champ à mettre à jour' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Aucun champ à mettre à jour' },
+        { status: 400 }
+      );
     }
 
     const { data, error } = await (supabaseAdmin as any)
@@ -320,7 +347,10 @@ export async function PATCH(
       .single();
 
     if (error || !data) {
-      return NextResponse.json({ error: 'Mise à jour impossible' }, { status: 500 });
+      return NextResponse.json(
+        { error: 'Mise à jour impossible' },
+        { status: 500 }
+      );
     }
 
     return NextResponse.json({ conversation: data });
@@ -341,7 +371,10 @@ export async function DELETE(
     }
     const access = await getEffectiveStudentAccess(user);
     if (!access) {
-      return NextResponse.json({ error: 'Aucun élève lié à ce compte parent' }, { status: 404 });
+      return NextResponse.json(
+        { error: 'Aucun élève lié à ce compte parent' },
+        { status: 404 }
+      );
     }
     const { conversationId } = await params;
 
@@ -352,7 +385,10 @@ export async function DELETE(
       .eq('user_id', access.effectiveStudentId);
 
     if (error) {
-      return NextResponse.json({ error: 'Suppression impossible' }, { status: 500 });
+      return NextResponse.json(
+        { error: 'Suppression impossible' },
+        { status: 500 }
+      );
     }
     return NextResponse.json({ success: true });
   } catch (err) {

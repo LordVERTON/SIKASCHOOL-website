@@ -1,33 +1,33 @@
-"use client";
-import Image from "next/image";
-import danielPortrait from "@/public/images/team/daniel.jpg";
-import SectionHeader from "../Common/SectionHeader";
+'use client';
+import Image from 'next/image';
+import danielPortrait from '@/public/images/team/daniel.jpg';
+import SectionHeader from '../Common/SectionHeader';
 
 const AboutPage = () => {
   const teamMembers = [
     {
       id: 1,
-      name: "Ruudy",
-      image: "/images/team/ruudy.jpg",
-      role: "Tuteur"
+      name: 'Ruudy',
+      image: '/images/team/ruudy.jpg',
+      role: 'Tuteur',
     },
     {
       id: 2,
-      name: "Daniel",
+      name: 'Daniel',
       image: danielPortrait.src,
-      role: "Tuteur"
+      role: 'Tuteur',
     },
     {
       id: 4,
-      name: "Alix",
-      image: "/images/team/alix.jpg",
-      role: "Tutrice"
+      name: 'Alix',
+      image: '/images/team/alix.jpg',
+      role: 'Tutrice',
     },
     {
       id: 5,
-      name: "Nolwen",
-      image: "/images/team/nolwen.jpg",
-      role: "Tutrice"
+      name: 'Nolwen',
+      image: '/images/team/nolwen.jpg',
+      role: 'Tutrice',
     },
   ];
 
@@ -35,22 +35,24 @@ const AboutPage = () => {
     {
       id: 1,
       title: "Redonner de la confiance à l'étudiant...",
-      description: "La patience et l'écoute nous permettent de redonner confiance à l'étudiant, de raviver son intérêt pour la matière et de l'aider à exploiter pleinement son potentiel.",
-      author: "Daniel"
+      description:
+        "La patience et l'écoute nous permettent de redonner confiance à l'étudiant, de raviver son intérêt pour la matière et de l'aider à exploiter pleinement son potentiel.",
+      author: 'Daniel',
     },
     {
       id: 2,
-      title: "Challenger les meilleurs !",
-      description: "Développer une compréhension approfondie des concepts scientifiques, tout en s'appuyant sur des exercices d'application rigoureux pour ancrer solidement les connaissances.",
-      author: "Alix"
-    }
+      title: 'Challenger les meilleurs !',
+      description:
+        "Développer une compréhension approfondie des concepts scientifiques, tout en s'appuyant sur des exercices d'application rigoureux pour ancrer solidement les connaissances.",
+      author: 'Alix',
+    },
   ];
 
   return (
     <>
       {/* <!-- ===== About Page Start ===== --> */}
-      <section className="overflow-hidden pb-20 pt-36 lg:pb-25 xl:pb-30">
-        <div className="mx-auto max-w-c-1315 px-4 md:px-8 xl:px-0">
+      <section className="overflow-hidden pt-36 pb-20 lg:pb-25 xl:pb-30">
+        <div className="max-w-c-1315 mx-auto px-4 md:px-8 xl:px-0">
           {/* <!-- Section Title Start --> */}
           <div className="animate_top mx-auto text-center">
             <SectionHeader
@@ -58,7 +60,7 @@ const AboutPage = () => {
               headerInfo={{
                 title: `Qui sommes nous ?`,
                 subtitle: `On ne naît pas excellent, on le devient !`,
-                description: `Découvrez notre équipe de tuteurs passionnés et notre approche pédagogique unique.`
+                description: `Découvrez notre équipe de tuteurs passionnés et notre approche pédagogique unique.`,
               }}
             />
           </div>
@@ -71,17 +73,20 @@ const AboutPage = () => {
             <h2 className="mb-12 text-center text-3xl font-bold text-black dark:text-white">
               Notre Pédagogie
             </h2>
-            
+
             <div className="grid gap-8 md:grid-cols-2">
-              {pedagogy.map((item) => (
-                <div key={item.id} className="rounded-lg border border-stroke bg-white p-8 shadow-sm dark:border-strokedark dark:bg-blacksection">
+              {pedagogy.map(item => (
+                <div
+                  key={item.id}
+                  className="border-stroke dark:border-strokedark dark:bg-blacksection rounded-lg border bg-white p-8 shadow-sm"
+                >
                   <h3 className="mb-4 text-xl font-semibold text-black dark:text-white">
                     {item.title}
                   </h3>
-                  <p className="mb-6 text-waterloo dark:text-manatee">
+                  <p className="text-waterloo dark:text-manatee mb-6">
                     "{item.description}"
                   </p>
-                  <p className="text-sm font-medium text-primary">
+                  <p className="text-primary text-sm font-medium">
                     - {item.author}
                   </p>
                 </div>
@@ -91,13 +96,13 @@ const AboutPage = () => {
 
           {/* CTA Section */}
           <div className="mb-16 text-center">
-            <div className="rounded-lg border border-primary bg-primary/5 p-8">
+            <div className="border-primary bg-primary/5 rounded-lg border p-8">
               <h3 className="mb-4 text-2xl font-bold text-black dark:text-white">
                 Séance d'essai Gratuite
               </h3>
               <a
                 href="/packs"
-                className="inline-flex items-center justify-center rounded-lg bg-primary px-8 py-3 text-white transition-all duration-300 hover:bg-primaryho"
+                className="bg-primary hover:bg-primaryho inline-flex items-center justify-center rounded-lg px-8 py-3 text-white transition-all duration-300"
               >
                 Voir les formules
               </a>
@@ -109,20 +114,21 @@ const AboutPage = () => {
             <h2 className="mb-12 text-center text-3xl font-bold text-black dark:text-white">
               Rencontrez notre équipe
             </h2>
-            
+
             <div className="grid gap-8 md:grid-cols-3">
-              {teamMembers.map((member) => (
+              {teamMembers.map(member => (
                 <div key={member.id} className="text-center">
                   <div className="mb-4 inline-block overflow-hidden rounded-full">
-                    <div className="h-32 w-32 bg-gray-200 dark:bg-gray-700 rounded-full flex items-center justify-center">
+                    <div className="flex h-32 w-32 items-center justify-center rounded-full bg-gray-200 dark:bg-gray-700">
                       <Image
                         src={member.image}
                         alt={member.name}
                         width={128}
                         height={128}
                         className="h-full w-full object-cover"
-                        onError={(e) => {
-                          e.currentTarget.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' fill='%23f3f4f6'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' dy='.3em' fill='%236b7280' font-size='16'%3E%3C/text%3E%3C/svg%3E";
+                        onError={e => {
+                          e.currentTarget.src =
+                            "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' fill='%23f3f4f6'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' dy='.3em' fill='%236b7280' font-size='16'%3E%3C/text%3E%3C/svg%3E";
                         }}
                       />
                     </div>

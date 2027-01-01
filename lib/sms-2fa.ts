@@ -5,7 +5,12 @@ import { supabaseAdmin } from '@/lib/supabase';
 const OTP_TTL_MS = 10 * 60 * 1000;
 
 function getOtpSecret(): string {
-  return process.env.TWO_FA_OTP_SECRET || process.env.JWT_SECRET || process.env.NEXTAUTH_SECRET || 'fallback-dev-secret';
+  return (
+    process.env.TWO_FA_OTP_SECRET ||
+    process.env.JWT_SECRET ||
+    process.env.NEXTAUTH_SECRET ||
+    'fallback-dev-secret'
+  );
 }
 
 function hashOtp(code: string): string {
@@ -37,16 +42,27 @@ export function maskPhone(phone: string | null | undefined): string | null {
 }
 
 export function isTwilioConfigured(): boolean {
-  return Boolean(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_FROM_PHONE);
+  return Boolean(
+    process.env.TWILIO_ACCOUNT_SID &&
+    process.env.TWILIO_AUTH_TOKEN &&
+    process.env.TWILIO_FROM_PHONE
+  );
 }
 
-export async function sendTwilioSms(to: string, body: string): Promise<{ ok: boolean; error?: string }> {
+export async function sendTwilioSms(
+  to: string,
+  body: string
+): Promise<{ ok: boolean; error?: string }> {
   const sid = process.env.TWILIO_ACCOUNT_SID;
   const token = process.env.TWILIO_AUTH_TOKEN;
   const from = process.env.TWILIO_FROM_PHONE;
 
   if (!sid || !token || !from) {
-    return { ok: false, error: 'Twilio non configuré (TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM_PHONE)' };
+    return {
+      ok: false,
+      error:
+        'Twilio non configuré (TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM_PHONE)',
+    };
   }
 
   const form = new URLSearchParams();
@@ -55,14 +71,17 @@ export async function sendTwilioSms(to: string, body: string): Promise<{ ok: boo
   form.set('Body', body);
 
   const auth = Buffer.from(`${sid}:${token}`).toString('base64');
-  const response = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Basic ${auth}`,
-      'Content-Type': 'application/x-www-form-urlencoded',
-    },
-    body: form.toString(),
-  });
+  const response = await fetch(
+    `https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`,
+    {
+      method: 'POST',
+      headers: {
+        Authorization: `Basic ${auth}`,
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: form.toString(),
+    }
+  );
 
   if (!response.ok) {
     const details = await response.text();
@@ -92,10 +111,15 @@ export async function getSms2faPhone(userId: string): Promise<string | null> {
     .maybeSingle();
 
   if (!data?.is_active) return null;
-  return typeof data.credential_value === 'string' ? data.credential_value : null;
+  return typeof data.credential_value === 'string'
+    ? data.credential_value
+    : null;
 }
 
-export async function saveSms2faPhone(userId: string, phone: string): Promise<void> {
+export async function saveSms2faPhone(
+  userId: string,
+  phone: string
+): Promise<void> {
   await (supabaseAdmin as any).from('user_security_challenges').upsert(
     {
       user_id: userId,
@@ -109,7 +133,10 @@ export async function saveSms2faPhone(userId: string, phone: string): Promise<vo
   );
 }
 
-export async function setSms2faEnabled(userId: string, enabled: boolean): Promise<void> {
+export async function setSms2faEnabled(
+  userId: string,
+  enabled: boolean
+): Promise<void> {
   await (supabaseAdmin as any).from('user_security_challenges').upsert(
     {
       user_id: userId,
@@ -123,7 +150,10 @@ export async function setSms2faEnabled(userId: string, enabled: boolean): Promis
   );
 }
 
-export async function createSetupCode(userId: string, phone: string): Promise<string> {
+export async function createSetupCode(
+  userId: string,
+  phone: string
+): Promise<string> {
   const code = generateOtpCode();
   const expiresAt = new Date(Date.now() + OTP_TTL_MS).toISOString();
   await (supabaseAdmin as any).from('user_security_challenges').upsert(
@@ -140,7 +170,11 @@ export async function createSetupCode(userId: string, phone: string): Promise<st
   return code;
 }
 
-export async function verifySetupCode(userId: string, phone: string, code: string): Promise<boolean> {
+export async function verifySetupCode(
+  userId: string,
+  phone: string,
+  code: string
+): Promise<boolean> {
   const { data } = await (supabaseAdmin as any)
     .from('user_security_challenges')
     .select('credential_value, expires_at, is_active')
@@ -149,7 +183,8 @@ export async function verifySetupCode(userId: string, phone: string, code: strin
     .maybeSingle();
 
   if (!data?.is_active) return false;
-  if (data.expires_at && new Date(data.expires_at).getTime() < Date.now()) return false;
+  if (data.expires_at && new Date(data.expires_at).getTime() < Date.now())
+    return false;
 
   let parsed: any = null;
   try {
@@ -171,7 +206,10 @@ export async function clearSetupCode(userId: string): Promise<void> {
     .eq('credential_type', CREDENTIAL_TYPES.SMS_2FA_SETUP);
 }
 
-export async function createLoginChallenge(userId: string, _phone: string): Promise<{ ticket: string; code: string }> {
+export async function createLoginChallenge(
+  userId: string,
+  _phone: string
+): Promise<{ ticket: string; code: string }> {
   const code = generateOtpCode();
   const ticket = generateTicket();
   const expiresAt = new Date(Date.now() + OTP_TTL_MS).toISOString();
@@ -189,7 +227,11 @@ export async function createLoginChallenge(userId: string, _phone: string): Prom
   return { ticket, code };
 }
 
-export async function verifyLoginChallenge(userId: string, ticket: string, code: string): Promise<boolean> {
+export async function verifyLoginChallenge(
+  userId: string,
+  ticket: string,
+  code: string
+): Promise<boolean> {
   const { data } = await (supabaseAdmin as any)
     .from('user_security_challenges')
     .select('credential_value, expires_at, is_active')
@@ -198,7 +240,8 @@ export async function verifyLoginChallenge(userId: string, ticket: string, code:
     .maybeSingle();
 
   if (!data?.is_active) return false;
-  if (data.expires_at && new Date(data.expires_at).getTime() < Date.now()) return false;
+  if (data.expires_at && new Date(data.expires_at).getTime() < Date.now())
+    return false;
 
   let parsed: any = null;
   try {
@@ -219,4 +262,3 @@ export async function clearLoginChallenge(userId: string): Promise<void> {
     .eq('user_id', userId)
     .eq('credential_type', CREDENTIAL_TYPES.SMS_2FA_LOGIN);
 }
-

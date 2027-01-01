@@ -3,7 +3,10 @@ import { attachNotificationSessions } from '@/lib/notification-sessions';
 import { getUserSession } from '@/lib/auth';
 import { isSupabaseUnreachableError, supabaseAdmin } from '@/lib/supabase';
 import { publishUserMercureUpdate } from '@/lib/mercure';
-import { canAccessStudentFeatures, getEffectiveStudentAccess } from '@/lib/student-access';
+import {
+  canAccessStudentFeatures,
+  getEffectiveStudentAccess,
+} from '@/lib/student-access';
 
 export async function GET() {
   try {
@@ -14,7 +17,10 @@ export async function GET() {
     }
     const access = await getEffectiveStudentAccess(user);
     if (!access) {
-      return NextResponse.json({ error: 'Aucun élève lié à ce compte parent' }, { status: 404 });
+      return NextResponse.json(
+        { error: 'Aucun élève lié à ce compte parent' },
+        { status: 404 }
+      );
     }
     const studentId = access.effectiveStudentId;
 
@@ -28,7 +34,7 @@ export async function GET() {
       if (isSupabaseUnreachableError(error)) {
         if (process.env.NODE_ENV === 'development') {
           console.warn(
-            '[notifications] Supabase injoignable (ex. npx supabase start). Réponse vide.',
+            '[notifications] Supabase injoignable (ex. npx supabase start). Réponse vide.'
           );
         }
         return NextResponse.json([]);
@@ -36,22 +42,30 @@ export async function GET() {
       throw error;
     }
 
-    const formattedNotifications = (notifications || []).map((notification: any) => ({
-      id: notification.id,
-      title: notification.title,
-      message: notification.message,
-      type: notification.type,
-      isRead: notification.is_read,
-      createdAt: notification.created_at,
-      data: notification.data ?? null
-    }));
+    const formattedNotifications = (notifications || []).map(
+      (notification: any) => ({
+        id: notification.id,
+        title: notification.title,
+        message: notification.message,
+        type: notification.type,
+        isRead: notification.is_read,
+        createdAt: notification.created_at,
+        data: notification.data ?? null,
+      })
+    );
 
-    return NextResponse.json(await attachNotificationSessions(formattedNotifications, studentId, 'student'));
+    return NextResponse.json(
+      await attachNotificationSessions(
+        formattedNotifications,
+        studentId,
+        'student'
+      )
+    );
   } catch (error) {
     if (isSupabaseUnreachableError(error)) {
       if (process.env.NODE_ENV === 'development') {
         console.warn(
-          '[notifications] Supabase injoignable (ex. npx supabase start). Réponse vide.',
+          '[notifications] Supabase injoignable (ex. npx supabase start). Réponse vide.'
         );
       }
       return NextResponse.json([]);
@@ -73,7 +87,10 @@ export async function PATCH(request: NextRequest) {
     }
     const access = await getEffectiveStudentAccess(user);
     if (!access) {
-      return NextResponse.json({ error: 'Aucun élève lié à ce compte parent' }, { status: 404 });
+      return NextResponse.json(
+        { error: 'Aucun élève lié à ce compte parent' },
+        { status: 404 }
+      );
     }
     const studentId = access.effectiveStudentId;
 
@@ -93,8 +110,11 @@ export async function PATCH(request: NextRequest) {
       if (error) {
         if (isSupabaseUnreachableError(error)) {
           return NextResponse.json(
-            { error: 'Base de données indisponible', code: 'SUPABASE_UNREACHABLE' },
-            { status: 503 },
+            {
+              error: 'Base de données indisponible',
+              code: 'SUPABASE_UNREACHABLE',
+            },
+            { status: 503 }
           );
         }
         throw error;
@@ -110,7 +130,7 @@ export async function PATCH(request: NextRequest) {
     } else if (notificationId) {
       // Marquer une notification spécifique comme lue
       const updateData = { is_read: true } as any;
-      
+
       const { error } = await (supabaseAdmin as any)
         .from('notifications')
         .update(updateData)
@@ -120,8 +140,11 @@ export async function PATCH(request: NextRequest) {
       if (error) {
         if (isSupabaseUnreachableError(error)) {
           return NextResponse.json(
-            { error: 'Base de données indisponible', code: 'SUPABASE_UNREACHABLE' },
-            { status: 503 },
+            {
+              error: 'Base de données indisponible',
+              code: 'SUPABASE_UNREACHABLE',
+            },
+            { status: 503 }
           );
         }
         throw error;
@@ -141,7 +164,7 @@ export async function PATCH(request: NextRequest) {
     if (isSupabaseUnreachableError(error)) {
       return NextResponse.json(
         { error: 'Base de données indisponible', code: 'SUPABASE_UNREACHABLE' },
-        { status: 503 },
+        { status: 503 }
       );
     }
     console.error('Erreur mise à jour notifications étudiant:', error);

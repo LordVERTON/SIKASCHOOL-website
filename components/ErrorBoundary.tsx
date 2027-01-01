@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { logger } from '@/lib/logger';
@@ -38,11 +38,11 @@ class ErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
-          <div className="max-w-md w-full bg-white dark:bg-gray-800 shadow-lg rounded-lg p-6">
-            <div className="flex items-center justify-center w-12 h-12 mx-auto bg-red-100 dark:bg-red-900 rounded-full mb-4">
+        <div className="flex min-h-screen items-center justify-center bg-gray-50 dark:bg-gray-900">
+          <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-lg dark:bg-gray-800">
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 dark:bg-red-900">
               <svg
-                className="w-6 h-6 text-red-600 dark:text-red-400"
+                className="h-6 w-6 text-red-600 dark:text-red-400"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -55,15 +55,16 @@ class ErrorBoundary extends Component<Props, State> {
                 />
               </svg>
             </div>
-            <h2 className="text-lg font-medium text-gray-900 dark:text-white text-center mb-2">
+            <h2 className="mb-2 text-center text-lg font-medium text-gray-900 dark:text-white">
               Une erreur s'est produite
             </h2>
-            <p className="text-sm text-gray-500 dark:text-gray-400 text-center mb-4">
-              Désolé, quelque chose s'est mal passé. Veuillez rafraîchir la page.
+            <p className="mb-4 text-center text-sm text-gray-500 dark:text-gray-400">
+              Désolé, quelque chose s'est mal passé. Veuillez rafraîchir la
+              page.
             </p>
             <button
               onClick={() => window.location.reload()}
-              className="w-full bg-primary text-white py-2 px-4 rounded-lg hover:bg-primaryho transition-colors"
+              className="bg-primary hover:bg-primaryho w-full rounded-lg px-4 py-2 text-white transition-colors"
             >
               Rafraîchir la page
             </button>

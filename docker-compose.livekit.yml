@@ -5,8 +5,8 @@ services:
     command: --config /etc/livekit.yaml
     ports:
       # Local-development service: never expose it on the LAN by default.
-      - "127.0.0.1:7880:7880"
-      - "127.0.0.1:7881:7881"
-      - "127.0.0.1:7882:7882/udp"
+      - '127.0.0.1:7880:7880'
+      - '127.0.0.1:7881:7881'
+      - '127.0.0.1:7882:7882/udp'
     volumes:
       - ./livekit.local.yaml:/etc/livekit.yaml:ro

@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server';
 import { getUserSession } from '@/lib/auth';
 import { supabaseAdmin } from '@/lib/supabase';
-import { canAccessStudentFeatures, getEffectiveStudentAccess } from '@/lib/student-access';
+import {
+  canAccessStudentFeatures,
+  getEffectiveStudentAccess,
+} from '@/lib/student-access';
 
 export async function GET() {
   try {
@@ -12,7 +15,10 @@ export async function GET() {
 
     const access = await getEffectiveStudentAccess(user);
     if (!access) {
-      return NextResponse.json({ error: 'Aucun élève lié à ce compte parent' }, { status: 404 });
+      return NextResponse.json(
+        { error: 'Aucun élève lié à ce compte parent' },
+        { status: 404 }
+      );
     }
 
     const studentId = access.effectiveStudentId;
@@ -20,7 +26,8 @@ export async function GET() {
     // Récupérer les tuteurs assignés à cet étudiant
     const { data: assignments, error: assignmentsError } = await supabaseAdmin
       .from('tutor_student_assignments')
-      .select(`
+      .select(
+        `
         id,
         tutor_id,
         assigned_at,
@@ -32,14 +39,21 @@ export async function GET() {
           email,
           avatar_url
         )
-      `)
+      `
+      )
       .eq('student_id', studentId)
       .eq('is_active', true)
       .order('assigned_at', { ascending: false });
 
     if (assignmentsError) {
-      console.error('Erreur lors de la récupération des tuteurs assignés:', assignmentsError);
-      return NextResponse.json({ error: 'Erreur lors de la récupération des tuteurs' }, { status: 500 });
+      console.error(
+        'Erreur lors de la récupération des tuteurs assignés:',
+        assignmentsError
+      );
+      return NextResponse.json(
+        { error: 'Erreur lors de la récupération des tuteurs' },
+        { status: 500 }
+      );
     }
 
     const tutorIds = (assignments || [])
@@ -48,17 +62,29 @@ export async function GET() {
 
     let tutorProfilesByUserId = new Map<string, any>();
     if (tutorIds.length > 0) {
-      const { data: tutorProfiles, error: tutorProfilesError } = await (supabaseAdmin as any)
+      const { data: tutorProfiles, error: tutorProfilesError } = await (
+        supabaseAdmin as any
+      )
         .from('tutors')
-        .select('user_id, bio, subjects, experience_years, hourly_rate_cents, is_available, rating, total_reviews')
+        .select(
+          'user_id, bio, subjects, experience_years, hourly_rate_cents, is_available, rating, total_reviews'
+        )
         .in('user_id', tutorIds);
 
       if (tutorProfilesError) {
-        console.error('Erreur lors de la récupération des profils tuteurs:', tutorProfilesError);
-        return NextResponse.json({ error: 'Erreur lors de la récupération des profils tuteurs' }, { status: 500 });
+        console.error(
+          'Erreur lors de la récupération des profils tuteurs:',
+          tutorProfilesError
+        );
+        return NextResponse.json(
+          { error: 'Erreur lors de la récupération des profils tuteurs' },
+          { status: 500 }
+        );
       }
 
-      tutorProfilesByUserId = new Map((tutorProfiles || []).map((profile: any) => [profile.user_id, profile]));
+      tutorProfilesByUserId = new Map(
+        (tutorProfiles || []).map((profile: any) => [profile.user_id, profile])
+      );
     }
 
     const tutors = (assignments || []).map((assignment: any) => {
@@ -72,23 +98,29 @@ export async function GET() {
         email: tutor.email,
         avatar: tutor.avatar_url || '/images/user/user-01.png',
         bio: tutorProfile.bio || '',
-        subjects: Array.isArray(tutorProfile.subjects) ? tutorProfile.subjects : [],
+        subjects: Array.isArray(tutorProfile.subjects)
+          ? tutorProfile.subjects
+          : [],
         experienceYears: Number(tutorProfile.experience_years) || 0,
-        pricePerHour: Math.round((Number(tutorProfile.hourly_rate_cents) || 0) / 100),
+        pricePerHour: Math.round(
+          (Number(tutorProfile.hourly_rate_cents) || 0) / 100
+        ),
         rating: Number(tutorProfile.rating) || 0,
         totalReviews: Number(tutorProfile.total_reviews) || 0,
         isAvailable: tutorProfile.is_available ?? true,
         availability: ['Disponible sur demande'],
         totalSessions: 0,
         assignedAt: assignment.assigned_at,
-        isActive: assignment.is_active
+        isActive: assignment.is_active,
       };
     });
 
     return NextResponse.json({ tutors });
-
   } catch (error) {
     console.error('❌ Erreur API tuteurs assignés:', error);
-    return NextResponse.json({ error: 'Erreur interne du serveur' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Erreur interne du serveur' },
+      { status: 500 }
+    );
   }
 }

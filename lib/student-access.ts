@@ -7,7 +7,9 @@ export function canAccessStudentFeatures<T extends Pick<User, 'role'>>(
   return user?.role === 'STUDENT' || user?.role === 'PARENT';
 }
 
-export function getStudentSpaceBasePath(role: string | null | undefined): '/student' | '/family' {
+export function getStudentSpaceBasePath(
+  role: string | null | undefined
+): '/student' | '/family' {
   return role === 'PARENT' ? '/family' : '/student';
 }
 
@@ -41,15 +43,21 @@ export async function getEffectiveStudentAccess(
   }
 
   // Historic e-mail-only links are preserved, but grant no access until reviewed.
-  const approval = await (supabaseAdmin as any).from('family_link_approvals')
-    .select('student_id').eq('parent_id', user.id);
-  if (approval.error) throw new Error('Family approval temporarily unavailable');
-  const approvedIds = (approval.data || []).map((row: { student_id: string }) => row.student_id);
+  const approval = await (supabaseAdmin as any)
+    .from('family_link_approvals')
+    .select('student_id')
+    .eq('parent_id', user.id);
+  if (approval.error)
+    throw new Error('Family approval temporarily unavailable');
+  const approvedIds = (approval.data || []).map(
+    (row: { student_id: string }) => row.student_id
+  );
   if (!approvedIds.length) return null;
 
   const { data, error } = await (supabaseAdmin as any)
     .from('students')
-    .select(`
+    .select(
+      `
       user_id,
       users:profiles!students_user_id_fkey!inner (
         id,
@@ -60,7 +68,8 @@ export async function getEffectiveStudentAccess(
         role,
         is_active
       )
-    `)
+    `
+    )
     .eq('parents_linked', user.id)
     .in('user_id', approvedIds)
     .eq('users.role', 'STUDENT')
@@ -74,7 +83,12 @@ export async function getEffectiveStudentAccess(
   }
 
   const linked = Array.isArray(data?.users) ? data.users[0] : data?.users;
-  if (!data?.user_id || !linked || linked.role !== 'STUDENT' || !linked.is_active) {
+  if (
+    !data?.user_id ||
+    !linked ||
+    linked.role !== 'STUDENT' ||
+    !linked.is_active
+  ) {
     return null;
   }
 

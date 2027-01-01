@@ -10,7 +10,7 @@ export function setStorageItem(key: string, value: string): boolean {
     if (typeof window === 'undefined') {
       return false; // Server-side rendering
     }
-    
+
     localStorage.setItem(key, value);
     return true;
   } catch (error) {
@@ -27,7 +27,7 @@ export function getStorageItem(key: string): string | null {
     if (typeof window === 'undefined') {
       return null; // Server-side rendering
     }
-    
+
     return localStorage.getItem(key);
   } catch (error) {
     console.error('Failed to get localStorage item:', error);
@@ -43,7 +43,7 @@ export function removeStorageItem(key: string): boolean {
     if (typeof window === 'undefined') {
       return false; // Server-side rendering
     }
-    
+
     localStorage.removeItem(key);
     return true;
   } catch (error) {

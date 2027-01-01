@@ -1,22 +1,22 @@
-import "./globals.css";
-import localFont from "next/font/local";
-import { Inter } from "next/font/google";
-import ThemeProvider from "@/components/ThemeProvider";
+import './globals.css';
+import localFont from 'next/font/local';
+import { Inter } from 'next/font/google';
+import ThemeProvider from '@/components/ThemeProvider';
 
 const sensaWild = localFont({
-  src: "../public/fonts/sensa-wild-fill.woff2",
-  variable: "--font-sika-display",
-  weight: "400",
-  style: "normal",
-  display: "swap",
-  fallback: ["Arial Black", "Arial", "sans-serif"],
+  src: '../public/fonts/sensa-wild-fill.woff2',
+  variable: '--font-sika-display',
+  weight: '400',
+  style: 'normal',
+  display: 'swap',
+  fallback: ['Arial Black', 'Arial', 'sans-serif'],
   adjustFontFallback: false,
 });
 
 const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-sika-body",
-  display: "swap",
+  subsets: ['latin'],
+  variable: '--font-sika-body',
+  display: 'swap',
 });
 
 export default function RootLayout({
@@ -37,5 +37,3 @@ export default function RootLayout({
     </html>
   );
 }
-
-

@@ -15,29 +15,41 @@ function setup() {
       this.options = options;
       sources.push(this);
     }
-    close() { this.closed = true; }
+    close() {
+      this.closed = true;
+    }
   }
-  const client = loadModule('hooks/useMercure.ts', {
-    '@/lib/mercure-topics': topics,
-    react: {
-      useEffect: effect => effects.push(effect),
-      useRef: current => ({ current }),
+  const client = loadModule(
+    'hooks/useMercure.ts',
+    {
+      '@/lib/mercure-topics': topics,
+      react: {
+        useEffect: effect => effects.push(effect),
+        useRef: current => ({ current }),
+      },
     },
-  }, {
-    process: { env: { NEXT_PUBLIC_MERCURE_URL: hubUrl } },
-    URL,
-    EventSource: EventSourceMock,
-  });
-  const server = loadModule('lib/mercure.ts', {
-    '@/lib/mercure-topics': topics,
-  }, {
-    process: { env: { MERCURE_URL: hubUrl, MERCURE_PUBLISHER_JWT: 'test-publisher' } },
-    URLSearchParams,
-    fetch: async (url, options) => {
-      publications.push({ url, options });
-      return { ok: true };
+    {
+      process: { env: { NEXT_PUBLIC_MERCURE_URL: hubUrl } },
+      URL,
+      EventSource: EventSourceMock,
+    }
+  );
+  const server = loadModule(
+    'lib/mercure.ts',
+    {
+      '@/lib/mercure-topics': topics,
     },
-  });
+    {
+      process: {
+        env: { MERCURE_URL: hubUrl, MERCURE_PUBLISHER_JWT: 'test-publisher' },
+      },
+      URLSearchParams,
+      fetch: async (url, options) => {
+        publications.push({ url, options });
+        return { ok: true };
+      },
+    }
+  );
   return { client, server, effects, sources, publications };
 }
 
@@ -64,11 +76,14 @@ test('Mercure publication and browser subscription use the same .com topics and 
   assert.deepEqual(subscription.searchParams.getAll('topic'), expectedTopics);
   assert.equal(source.options.withCredentials, true);
 
-  await api.server.publishMercureUpdate([
-    api.server.mercureUserTopic('user-test'),
-    api.server.mercureThreadTopic('thread-test'),
-    api.server.mercureUserTopic('user-test'),
-  ], { type: 'message', action: 'created', threadId: 'thread-test' });
+  await api.server.publishMercureUpdate(
+    [
+      api.server.mercureUserTopic('user-test'),
+      api.server.mercureThreadTopic('thread-test'),
+      api.server.mercureUserTopic('user-test'),
+    ],
+    { type: 'message', action: 'created', threadId: 'thread-test' }
+  );
   assert.equal(api.publications.length, 1);
   const publication = api.publications[0];
   assert.equal(publication.url, hubUrl);
@@ -85,9 +100,13 @@ test('Mercure publication and browser subscription use the same .com topics and 
 
 test('User updates filter empty recipients and deduplicate .com topics', async () => {
   const api = setup();
-  await api.server.publishUserMercureUpdate(['user-test', '', 'user-test', 'other-user'], {
-    type: 'notification', action: 'read',
-  });
+  await api.server.publishUserMercureUpdate(
+    ['user-test', '', 'user-test', 'other-user'],
+    {
+      type: 'notification',
+      action: 'read',
+    }
+  );
   assert.equal(api.publications.length, 1);
   assert.deepEqual(api.publications[0].options.body.getAll('topic'), [
     'https://sikaschool.com/realtime/users/user-test',
