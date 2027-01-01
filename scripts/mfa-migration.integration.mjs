@@ -434,6 +434,21 @@ try {
     't'
   );
   await sql(`DROP TABLE public.direct_access_default_probe;`);
+  await sql(
+    `CREATE FUNCTION public.direct_access_default_function_probe() RETURNS integer LANGUAGE sql AS 'SELECT 1';`
+  );
+  assert.equal(
+    await sql(`SELECT has_function_privilege('anon', 'public.direct_access_default_function_probe()', 'EXECUTE')
+      OR has_function_privilege('authenticated', 'public.direct_access_default_function_probe()', 'EXECUTE')`),
+    'f'
+  );
+  assert.equal(
+    await sql(
+      `SELECT has_function_privilege('service_role', 'public.direct_access_default_function_probe()', 'EXECUTE')`
+    ),
+    't'
+  );
+  await sql(`DROP FUNCTION public.direct_access_default_function_probe();`);
   console.log(
     'PASS: direct Supabase authenticated sessions cannot read app data, call public functions or regain access through future defaults'
   );

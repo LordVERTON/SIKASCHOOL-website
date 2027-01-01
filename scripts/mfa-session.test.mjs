@@ -865,3 +865,21 @@ test('Direct Supabase data access closure migration revokes browser roles', () =
     /ALTER DEFAULT PRIVILEGES IN SCHEMA public\s+REVOKE ALL ON TABLES FROM anon, authenticated/
   );
 });
+
+test('Global PUBLIC function execute default is revoked for postgres', () => {
+  const sql = readFileSync(
+    new URL(
+      '../supabase/migrations/20270101250000_revoke_public_function_execute_default.sql',
+      import.meta.url
+    ),
+    'utf8'
+  );
+  assert.match(
+    sql,
+    /ALTER DEFAULT PRIVILEGES FOR ROLE postgres\s+REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC/
+  );
+  assert.match(
+    sql,
+    /ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public\s+GRANT EXECUTE ON FUNCTIONS TO service_role/
+  );
+});
