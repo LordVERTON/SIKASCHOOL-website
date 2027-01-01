@@ -70,7 +70,7 @@ flowchart TD
 
 ## Exécution et évaluation
 
-- `POST /api/sessions/update-status` fait passer les séances en cours à `IN_PROGRESS` puis termine celles dont la durée est dépassée.
+- `POST /api/sessions/update-status` est réservé aux administrateurs authentifiés (contrôle d'origine). Il fait passer les séances `SCHEDULED` en cours à `IN_PROGRESS` puis termine les séances `SCHEDULED`/`IN_PROGRESS` dont la durée est dépassée, par lots bornés et mises à jour conditionnelles. Les demandes `PENDING` ne sont jamais modifiées par cette tâche.
 - Le tuteur peut enregistrer une évaluation via `POST /api/tutor/session-assessments`; l’élève consulte via `GET /api/student/assessments`.
 
 ## Tests de recette

@@ -1,5 +1,7 @@
 'use client';
 import { getPaymentStatusLabel } from '@/lib/status-labels';
+import { subscriptionDisplay } from '@/lib/subscription-display';
+import SubscriptionOffers from '@/components/Pricing/SubscriptionOffers';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,6 +44,7 @@ interface SubscriptionRow {
   current_period_start: string | null;
   current_period_end: string | null;
   cancel_at_period_end: boolean;
+  cancel_at: string | null;
   canceled_at: string | null;
 }
 interface OverviewData {
@@ -101,6 +104,15 @@ export default function StudentPaiementsPage() {
     [data]
   );
 
+  const subscription = subscriptionDisplay(data?.subscription);
+  const subscriptionHint = subscription.cancellationDate
+    ? `Résiliation prévue le ${formatDate(subscription.cancellationDate)}`
+    : subscription.paymentRequired
+      ? 'Paiement à régulariser depuis le portail'
+      : data?.subscription
+        ? `Prochain prélèvement le ${formatDate(data.subscription.current_period_end)}`
+        : 'Choisissez votre formule mensuelle ci-dessous';
+
   return (
     <main className="pt-10 pb-20 lg:pb-25 xl:pb-30">
       <div className="max-w-c-1315 mx-auto px-4 md:px-8 xl:px-0">
@@ -143,13 +155,9 @@ export default function StudentPaiementsPage() {
           <StatCard
             loading={loading}
             label="Abonnement"
-            value={data?.subscription ? 'Actif' : 'Aucun'}
-            hint={
-              data?.subscription
-                ? `Prochain prélèvement ${formatDate(data.subscription.current_period_end)}`
-                : 'Souscris pour automatiser tes séances'
-            }
-            accent={data?.subscription ? 'emerald' : 'slate'}
+            value={subscription.label}
+            hint={subscriptionHint}
+            accent={subscription.healthy ? 'emerald' : 'slate'}
             icon={
               <svg
                 width="22"
@@ -233,23 +241,17 @@ export default function StudentPaiementsPage() {
 
         {/* ============== ABONNEMENT ACTIF ============== */}
         {!loading && data?.subscription && (
-          <section className="mt-10 rounded-xl border border-emerald-200 bg-emerald-50 p-6 dark:border-emerald-500/30 dark:bg-emerald-500/10">
+          <section className={`mt-10 rounded-xl border p-6 ${subscription.healthy ? 'border-emerald-200 bg-emerald-50 dark:border-emerald-500/30 dark:bg-emerald-500/10' : 'border-amber-200 bg-amber-50 dark:border-amber-500/30 dark:bg-amber-500/10'}`}>
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <div className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
-                  <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
-                  </span>
-                  Abonnement actif
+                <div className="inline-flex items-center gap-2 text-sm font-semibold">
+                  Abonnement : {subscription.label}
                 </div>
                 <h3 className="mt-1 text-lg font-bold text-black dark:text-white">
                   {planName(data.subscription.plan_id)}
                 </h3>
                 <p className="text-waterloo dark:text-manatee mt-1 text-sm">
-                  {data.subscription.cancel_at_period_end
-                    ? `Résiliation prévue le ${formatDate(data.subscription.current_period_end)}`
-                    : `Prochain prélèvement le ${formatDate(data.subscription.current_period_end)}`}
+                  {subscriptionHint}
                 </p>
               </div>
               <button
@@ -262,6 +264,8 @@ export default function StudentPaiementsPage() {
             </div>
           </section>
         )}
+
+        {!loading && !data?.subscription && <SubscriptionOffers />}
 
         {/* ============== HISTORIQUE ============== */}
         <section className="mt-14">

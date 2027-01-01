@@ -65,6 +65,8 @@ Après activation live : **40 tests locaux ciblés réussis** (`stripe-environme
 
 Ces contrôles établissent la configuration et les refus d'accès. Aucun Checkout live authentifié, paiement réel, événement financier live signé ou renouvellement live n'a été exécuté ; ils ne constituent donc pas une recette transactionnelle live de bout en bout. La réception positive signée et les écritures de crédits restent démontrées en local/sandbox, pas par un événement financier de production.
 
+Une [recette étendue du workflow en sandbox](STRIPE_TEST_WORKFLOW_2027-01-01.md) a ensuite reproduit l'achat d'un pack, les factures et crédits, le cycle d'abonnement, le refus/retry d'un renouvellement et la résiliation depuis le portail. Elle révèle six défauts, notamment les crédits conservés après remboursement, les références de paiement manquantes sur les factures d'abonnement et des états d'abonnement mal affichés. La validation globale reste refusée ; le refus de carte/3DS et le règlement de la séance parent restent à terminer manuellement. Aucun paiement réel n'est impliqué.
+
 Le webhook est obligatoire et reste la source de vérité des crédits. Le retour navigateur ne crédite aucun achat. La RPC atomique est appliquée localement et en production ; aucun changement de schéma n’est nécessaire pour ce lot.
 
 **SK-001 reste ouvert** : la configuration live est raccordée, mais la recette complète succès/refus/renouvellement/résiliation, la contrepassation des crédits remboursés, les litiges et signaux de fraude, les conditions commerciales et la fiscalité restent à valider. Aucune taxe automatique n’est activée sans vérification des obligations et inscriptions applicables. Aucun paiement réel n’est réalisé pour tester l’intégration.

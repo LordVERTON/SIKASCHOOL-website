@@ -49,10 +49,10 @@ export async function GET() {
       supabaseAdmin
         .from('subscriptions')
         .select(
-          'id, stripe_subscription_id, plan_id, level, status, current_period_start, current_period_end, cancel_at_period_end, canceled_at'
+          'id, stripe_subscription_id, plan_id, level, status, current_period_start, current_period_end, cancel_at_period_end, cancel_at, canceled_at'
         )
         .eq('student_id', studentId)
-        .in('status', ['active', 'trialing', 'past_due', 'incomplete'])
+        .in('status', ['active', 'trialing', 'past_due', 'unpaid', 'incomplete', 'paused'])
         .order('created_at', { ascending: false })
         .limit(1)
         .maybeSingle(),

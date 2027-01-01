@@ -6,6 +6,7 @@ import Button from '@/components/Common/Button';
 import Alert from '@/components/Common/Alert';
 import Section, { Container } from '@/components/Common/Section';
 import PlanCard from '@/components/Pricing/PlanCard';
+import SubscriptionOffers from '@/components/Pricing/SubscriptionOffers';
 import { usePlanCheckout } from '@/components/Pricing/usePlanCheckout';
 import { CLIENT_PLANS, getLevelLabel } from '@/lib/payments-catalog';
 
@@ -70,6 +71,7 @@ export default function Packs() {
             ? 'Les économies sont calculées sur le tarif à la séance du même niveau, hors promotion. Le montant total est payé à l’achat du pack.'
             : 'Savings are calculated against single sessions at the same level, excluding promotions. The total is paid when purchasing the pack.'}
         </p>
+        <SubscriptionOffers />
       </Container>
     </Section>
   );

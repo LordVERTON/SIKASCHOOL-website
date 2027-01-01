@@ -1,0 +1,112 @@
+{
+  "files": {
+    ".agents/agent-toolkit/HANDOFF.template.md": {
+      "mode": "copy",
+      "sha256": "11bb19cda798e65a2c897ecf16c43aa7ed27207d16f12436f1e6be20ef7b8d27"
+    },
+    ".agents/agent-toolkit/PROJECT.md": {
+      "mode": "copy",
+      "sha256": "857059752236a85e3fce54419be0462e88dd7a53c8dc5f87c9753daa8c0441ae"
+    },
+    ".agents/agent-toolkit/TOOLS.md": {
+      "mode": "copy",
+      "sha256": "817ae60f5712a6266bb3ac425269856dc1b3867f79df55cda6218dcf932f8b16"
+    },
+    ".agents/skills/at-code-review/SKILL.md": {
+      "mode": "copy",
+      "sha256": "89d89f6b38a09defda7603bed22f6fcac19117a3df055fe0c956700e3db0efb2"
+    },
+    ".agents/skills/at-context-budget/SKILL.md": {
+      "mode": "copy",
+      "sha256": "e27a6671428525b1614b9e2874ce1578bfeae2176215e33882520100024aba0c"
+    },
+    ".agents/skills/at-debugging/SKILL.md": {
+      "mode": "copy",
+      "sha256": "7a37bd5a87510dc08b812839dd0a6163ec9b5f7923931331becf23b127da0e2f"
+    },
+    ".agents/skills/at-next-react/SKILL.md": {
+      "mode": "copy",
+      "sha256": "597701e6e3d05d3607b7be1f51b7d291a4197b80a863b50bc9fdabf10f6b6a8c"
+    },
+    ".agents/skills/at-playwright-checks/SKILL.md": {
+      "mode": "copy",
+      "sha256": "f3997549c0d5e894a085f30fb24be7ee2aaefbee9a62fac40b0ffc36793099f8"
+    },
+    ".agents/skills/at-roadmap-handoff/SKILL.md": {
+      "mode": "copy",
+      "sha256": "2bdede336a42b6095b554467b6786e479a00fcb3ef21bad54ded4ed801db1db1"
+    },
+    ".agents/skills/at-security-review/SKILL.md": {
+      "mode": "copy",
+      "sha256": "16230a1cb8205dd946589d8b0fab22361d75d1c9811f1bc04eeaeff2bf89f5d5"
+    },
+    ".agents/skills/at-supabase-rls/SKILL.md": {
+      "mode": "copy",
+      "sha256": "ba6c49f213eb111a2e10d1eb2832d9813540d45461d8e96818a55e28a80f39e2"
+    },
+    ".agents/skills/at-targeted-search/SKILL.md": {
+      "mode": "copy",
+      "sha256": "212086a0129a5abd20aafcf2039143334ecfb8ba9e8db4ec0b43b93053f1a95b"
+    },
+    ".agents/skills/at-task-validation/SKILL.md": {
+      "mode": "copy",
+      "sha256": "c342244cf6d14e65986bd556316a832a0ae676a22154f25f50564fa5063b1dac"
+    },
+    ".agents/skills/at-vercel-inspection/SKILL.md": {
+      "mode": "copy",
+      "sha256": "9b3c138ca4f28a3319b93266c852a4400d9851a02cd4d4ba9c3227d3333e4791"
+    },
+    ".claude/skills/at-code-review/SKILL.md": {
+      "mode": "copy",
+      "sha256": "89d89f6b38a09defda7603bed22f6fcac19117a3df055fe0c956700e3db0efb2"
+    },
+    ".claude/skills/at-context-budget/SKILL.md": {
+      "mode": "copy",
+      "sha256": "e27a6671428525b1614b9e2874ce1578bfeae2176215e33882520100024aba0c"
+    },
+    ".claude/skills/at-debugging/SKILL.md": {
+      "mode": "copy",
+      "sha256": "7a37bd5a87510dc08b812839dd0a6163ec9b5f7923931331becf23b127da0e2f"
+    },
+    ".claude/skills/at-next-react/SKILL.md": {
+      "mode": "copy",
+      "sha256": "597701e6e3d05d3607b7be1f51b7d291a4197b80a863b50bc9fdabf10f6b6a8c"
+    },
+    ".claude/skills/at-playwright-checks/SKILL.md": {
+      "mode": "copy",
+      "sha256": "f3997549c0d5e894a085f30fb24be7ee2aaefbee9a62fac40b0ffc36793099f8"
+    },
+    ".claude/skills/at-roadmap-handoff/SKILL.md": {
+      "mode": "copy",
+      "sha256": "2bdede336a42b6095b554467b6786e479a00fcb3ef21bad54ded4ed801db1db1"
+    },
+    ".claude/skills/at-security-review/SKILL.md": {
+      "mode": "copy",
+      "sha256": "16230a1cb8205dd946589d8b0fab22361d75d1c9811f1bc04eeaeff2bf89f5d5"
+    },
+    ".claude/skills/at-supabase-rls/SKILL.md": {
+      "mode": "copy",
+      "sha256": "ba6c49f213eb111a2e10d1eb2832d9813540d45461d8e96818a55e28a80f39e2"
+    },
+    ".claude/skills/at-targeted-search/SKILL.md": {
+      "mode": "copy",
+      "sha256": "212086a0129a5abd20aafcf2039143334ecfb8ba9e8db4ec0b43b93053f1a95b"
+    },
+    ".claude/skills/at-task-validation/SKILL.md": {
+      "mode": "copy",
+      "sha256": "c342244cf6d14e65986bd556316a832a0ae676a22154f25f50564fa5063b1dac"
+    },
+    ".claude/skills/at-vercel-inspection/SKILL.md": {
+      "mode": "copy",
+      "sha256": "9b3c138ca4f28a3319b93266c852a4400d9851a02cd4d4ba9c3227d3333e4791"
+    },
+    "AGENTS.md": {
+      "mode": "block",
+      "sha256": "47572b2ee7e1e455168b5b88ba9855a0a0b6322487299c4a2850fd8e8cd9a807"
+    }
+  },
+  "manifest_sha256": "c29ea91112dff66d0219b7498d8d176fca5add5bf21a6f26ce43ff8cb238a521",
+  "project": "sikaschool",
+  "schema": 1,
+  "toolkit_version": "1.0.0"
+}
