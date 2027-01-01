@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { useState } from 'react';
 // import { useConfirm } from '@/components/Common/ConfirmDialog';
@@ -21,13 +21,13 @@ interface AssignmentModalProps {
   onClose: () => void;
 }
 
-export default function AssignmentModal({ 
-  user, 
-  assignments, 
-  availableUsers, 
-  onAssign, 
-  onUnassign, 
-  onClose 
+export default function AssignmentModal({
+  user,
+  assignments,
+  availableUsers,
+  onAssign,
+  onUnassign,
+  onClose,
 }: AssignmentModalProps) {
   const [selectedUserId, setSelectedUserId] = useState('');
   const [notes, setNotes] = useState('');
@@ -36,14 +36,14 @@ export default function AssignmentModal({
 
   const handleAssign = async () => {
     if (!selectedUserId) return;
-    
+
     setIsAssigning(true);
     try {
       await onAssign(selectedUserId, notes);
       setSelectedUserId('');
       setNotes('');
     } catch (error) {
-      console.error('Erreur lors de l\'assignation:', error);
+      console.error("Erreur lors de l'assignation:", error);
     } finally {
       setIsAssigning(false);
     }
@@ -51,7 +51,10 @@ export default function AssignmentModal({
 
   const handleUnassign = async (targetUserId: string) => {
     // eslint-disable-next-line no-alert
-    if (window.confirm('Êtes-vous sûr de vouloir supprimer cette assignation ?')) {
+    const confirmed = window.confirm(
+      'Êtes-vous sûr de vouloir supprimer cette assignation ?'
+    );
+    if (confirmed) {
       try {
         await onUnassign(targetUserId);
       } catch (error) {
@@ -65,9 +68,15 @@ export default function AssignmentModal({
   const targetRoleLabel = isTutor ? 'étudiant' : 'tuteur';
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onTouchMove={(e) => e.preventDefault()}>
-      <div className="bg-white dark:bg-gray-800 rounded-lg p-6 w-full max-w-4xl max-h-[90vh] overflow-y-auto overscroll-contain" style={{ WebkitOverflowScrolling: 'touch' }}>
-        <div className="flex justify-between items-center mb-6">
+    <div
+      className="bg-opacity-50 fixed inset-0 z-50 flex items-center justify-center bg-black"
+      onTouchMove={e => e.preventDefault()}
+    >
+      <div
+        className="max-h-[90vh] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-lg bg-white p-6 dark:bg-gray-800"
+        style={{ WebkitOverflowScrolling: 'touch' }}
+      >
+        <div className="mb-6 flex items-center justify-between">
           <h3 className="text-lg font-medium text-gray-900 dark:text-white">
             Gestion des assignations - {user.first_name} {user.last_name}
           </h3>
@@ -75,29 +84,45 @@ export default function AssignmentModal({
             onClick={onClose}
             className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
           >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            <svg
+              className="h-6 w-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
             </svg>
           </button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {/* Assignations actuelles */}
           <div>
-            <h4 className="text-md font-medium text-gray-900 dark:text-white mb-4">
-              {isTutor ? 'Étudiants assignés' : 'Tuteurs assignés'} ({assignments.length})
+            <h4 className="text-md mb-4 font-medium text-gray-900 dark:text-white">
+              {isTutor ? 'Étudiants assignés' : 'Tuteurs assignés'} (
+              {assignments.length})
             </h4>
-            <div className="space-y-3 max-h-96 overflow-y-auto">
+            <div className="max-h-96 space-y-3 overflow-y-auto">
               {assignments.length === 0 ? (
-                <p className="text-gray-500 dark:text-gray-400 text-sm">
+                <p className="text-sm text-gray-500 dark:text-gray-400">
                   Aucun {targetRoleLabel} assigné
                 </p>
               ) : (
-                assignments.map((assignment) => {
-                  const targetUser = isTutor ? assignment.students : assignment.tutors;
+                assignments.map(assignment => {
+                  const targetUser = isTutor
+                    ? assignment.students
+                    : assignment.tutors;
                   return (
-                    <div key={assignment.id} className="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
-                      <div className="flex justify-between items-start">
+                    <div
+                      key={assignment.id}
+                      className="rounded-lg bg-gray-50 p-4 dark:bg-gray-700"
+                    >
+                      <div className="flex items-start justify-between">
                         <div>
                           <p className="font-medium text-gray-900 dark:text-white">
                             {targetUser?.first_name} {targetUser?.last_name}
@@ -106,17 +131,20 @@ export default function AssignmentModal({
                             {targetUser?.email}
                           </p>
                           {assignment.notes && (
-                            <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
+                            <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
                               Note: {assignment.notes}
                             </p>
                           )}
-                          <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
-                            Assigné le {new Date(assignment.assigned_at).toLocaleDateString()}
+                          <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">
+                            Assigné le{' '}
+                            {new Date(
+                              assignment.assigned_at
+                            ).toLocaleDateString()}
                           </p>
                         </div>
                         <button
                           onClick={() => handleUnassign(targetUser?.id)}
-                          className="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300 text-sm"
+                          className="text-sm text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
                         >
                           Supprimer
                         </button>
@@ -130,39 +158,46 @@ export default function AssignmentModal({
 
           {/* Ajouter une assignation */}
           <div>
-            <h4 className="text-md font-medium text-gray-900 dark:text-white mb-4">
+            <h4 className="text-md mb-4 font-medium text-gray-900 dark:text-white">
               Assigner un {targetRoleLabel}
             </h4>
-            
+
             {/* Liste de tous les utilisateurs disponibles */}
             <div className="mb-4">
-              <h5 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Tous les {targetRoleLabel}s disponibles ({availableUsers.length})
+              <h5 className="mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+                Tous les {targetRoleLabel}s disponibles ({availableUsers.length}
+                )
               </h5>
-              <div className="max-h-48 overflow-y-auto space-y-2">
-                {availableUsers.map((user) => {
-                  const isAlreadyAssigned = assignments.some(a => 
-                    (isTutor ? a.students?.id : a.tutors?.id) === user.id
+              <div className="max-h-48 space-y-2 overflow-y-auto">
+                {availableUsers.map(user => {
+                  const isAlreadyAssigned = assignments.some(
+                    a => (isTutor ? a.students?.id : a.tutors?.id) === user.id
                   );
                   return (
-                    <div 
-                      key={user.id} 
-                      className={`p-2 rounded border text-sm ${
-                        isAlreadyAssigned 
-                          ? 'bg-gray-100 dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400' 
-                          : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700'
+                    <div
+                      key={user.id}
+                      className={`rounded border p-2 text-sm ${
+                        isAlreadyAssigned
+                          ? 'border-gray-300 bg-gray-100 text-gray-500 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400'
+                          : 'border-gray-200 bg-white hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:hover:bg-gray-700'
                       }`}
                     >
-                      <div className="flex justify-between items-center">
+                      <div className="flex items-center justify-between">
                         <div>
-                          <span className="font-medium">{user.first_name} {user.last_name}</span>
-                          <span className="text-gray-500 dark:text-gray-400 ml-2">({user.email})</span>
+                          <span className="font-medium">
+                            {user.first_name} {user.last_name}
+                          </span>
+                          <span className="ml-2 text-gray-500 dark:text-gray-400">
+                            ({user.email})
+                          </span>
                         </div>
-                        <span className={`text-xs px-2 py-1 rounded ${
-                          isAlreadyAssigned 
-                            ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' 
-                            : 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
-                        }`}>
+                        <span
+                          className={`rounded px-2 py-1 text-xs ${
+                            isAlreadyAssigned
+                              ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200'
+                              : 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
+                          }`}
+                        >
                           {isAlreadyAssigned ? 'Assigné' : 'Disponible'}
                         </span>
                       </div>
@@ -173,27 +208,27 @@ export default function AssignmentModal({
             </div>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
                   Sélectionner un {targetRoleLabel}
                 </label>
                 <select
                   value={selectedUserId}
-                  onChange={(e) => setSelectedUserId(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:text-white"
+                  onChange={e => setSelectedUserId(e.target.value)}
+                  className="focus:ring-primary w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                 >
                   <option value="">Choisir un {targetRoleLabel}</option>
-                  {availableUsers.map((user) => {
-                    const isAlreadyAssigned = assignments.some(a => 
-                      (isTutor ? a.students?.id : a.tutors?.id) === user.id
+                  {availableUsers.map(user => {
+                    const isAlreadyAssigned = assignments.some(
+                      a => (isTutor ? a.students?.id : a.tutors?.id) === user.id
                     );
                     return (
-                      <option 
-                        key={user.id} 
+                      <option
+                        key={user.id}
                         value={user.id}
                         disabled={isAlreadyAssigned}
-                        style={{ 
+                        style={{
                           color: isAlreadyAssigned ? '#9CA3AF' : 'inherit',
-                          fontStyle: isAlreadyAssigned ? 'italic' : 'normal'
+                          fontStyle: isAlreadyAssigned ? 'italic' : 'normal',
                         }}
                       >
                         {user.first_name} {user.last_name} ({user.email})
@@ -205,14 +240,14 @@ export default function AssignmentModal({
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
                   Notes (optionnel)
                 </label>
                 <textarea
                   value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
+                  onChange={e => setNotes(e.target.value)}
                   placeholder="Ajouter une note sur cette assignation..."
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:text-white"
+                  className="focus:ring-primary w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                   rows={3}
                 />
               </div>
@@ -220,15 +255,17 @@ export default function AssignmentModal({
               <button
                 onClick={handleAssign}
                 disabled={!selectedUserId || isAssigning}
-                className="w-full bg-primary text-white py-2 px-4 rounded-md hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed"
+                className="bg-primary hover:bg-primary-dark w-full rounded-md px-4 py-2 text-white disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {isAssigning ? 'Assignation...' : `Assigner le ${targetRoleLabel}`}
+                {isAssigning
+                  ? 'Assignation...'
+                  : `Assigner le ${targetRoleLabel}`}
               </button>
             </div>
           </div>
         </div>
       </div>
-      
+
       {/* <ConfirmDialog /> */}
     </div>
   );
