@@ -76,7 +76,11 @@ npm run supabase:start
 npm run supabase:reset    # migrations + seed.sql
 ```
 
-La configuration locale déjà fournie dans `.env.development.local` pointe vers `http://127.0.0.1:54321` et contient les clés de cette instance : aucune variable Supabase supplémentaire n'est à renseigner pour le développement local. Redémarrer **`npm run dev`** après modification des `.env`.
+Reporter l'URL et les clés de **cette instance locale**, obtenues avec `npm run supabase:status`, dans `.env.local`. Ce fichier est l'unique configuration locale de l'application ; ne pas créer de `.env.development.local` concurrent. `supabase:reset` efface les données locales : le réserver à une réinitialisation volontaire. Redémarrer **`npm run dev`** après modification des variables.
+
+Le [rapport de parité du 31 décembre](docs/DEV_PROD_PARITY_2026-12-31.md) décrit les 20 migrations appliquées et le schéma applicatif comparé. `npm run supabase:check-parity` contrôle les structures sans copier de données. Les accès d'exploitation cloud sont isolés dans `.env.operations.local`, d'après `.env.operations.example`, et ne sont jamais chargés par Next.js.
+
+Sur Vercel : Production conserve ses propres variables ; Development correspond à Docker local ; Preview ne reçoit que `NEXT_PUBLIC_PREVIEW_PUBLIC_ONLY=true`. Les previews affichent le site public, redirigent les espaces connectés et bloquent les API privées. `npm run test:preview` compile sans identifiants de services et vérifie ce comportement sur le port local 3100.
 
 Détails migrations, `db push` cloud, dépannage : **[supabase/README.md](supabase/README.md)**.
 

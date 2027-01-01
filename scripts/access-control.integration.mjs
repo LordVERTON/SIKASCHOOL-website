@@ -115,7 +115,7 @@ try {
       email_change text, email_change_token_current text, reauthentication_token text,
       raw_app_meta_data jsonb DEFAULT '{}', raw_user_meta_data jsonb DEFAULT '{}',
       is_super_admin boolean, created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now(),
-      is_sso_user boolean, is_anonymous boolean, phone text
+      is_sso_user boolean, is_anonymous boolean, phone text, banned_until timestamptz
     );
     CREATE TABLE auth.identities (
       id uuid PRIMARY KEY, provider_id text, user_id uuid REFERENCES auth.users(id), identity_data jsonb,
@@ -162,9 +162,10 @@ try {
     '20261021120000_restore_french_accents.sql'
   );
   await sql(`BEGIN;
-    INSERT INTO public.sessions(id,student_id,tutor_id,session_type,level,started_at,topics_covered) VALUES
-      ('50000000-0000-4000-8000-000000000001','${student}','${tutor}','NOTA','COLLEGE',now(),ARRAY['Fonctions derivees','Variations']),
-      ('${id(20)}','${student}','${tutor}','NOTA','COLLEGE',now(),ARRAY['Fonctions derivees','Variations']);
+    ALTER TABLE public.sessions ALTER COLUMN topics_covered TYPE text[] USING CASE WHEN topics_covered IS NULL THEN NULL ELSE string_to_array(topics_covered::text, ', ') END;
+    INSERT INTO public.sessions(id,student_id,tutor_id,session_type,level,subject,status,started_at,topics_covered) VALUES
+      ('50000000-0000-4000-8000-000000000001','${student}','${tutor}','NOTA','COLLEGE','Cours','SCHEDULED',now(),ARRAY['Fonctions derivees','Variations']),
+      ('${id(20)}','${student}','${tutor}','NOTA','COLLEGE','Cours','SCHEDULED',now(),ARRAY['Fonctions derivees','Variations']);
     ${accentMigration}
     DO $$ BEGIN
       IF (SELECT topics_covered FROM public.sessions WHERE id='50000000-0000-4000-8000-000000000001') IS DISTINCT FROM ARRAY['Fonctions dérivées','Variations']
@@ -402,6 +403,25 @@ try {
   );
   console.log(
     'PASS: RLS rejects outsiders and deactivated browser identities; direct message writes denied'
+  );
+  // Validate reset reproducibility without resetting the developer's database.
+  await sql(
+    await readFile(new URL('../supabase/seed.sql', import.meta.url), 'utf8')
+  );
+  const demo = JSON.parse(
+    await sql(`SELECT json_build_object(
+    'users', (SELECT count(*) FROM auth.users WHERE id::text LIKE '00000000-%'),
+    'sessions', (SELECT count(*) FROM public.sessions WHERE id::text LIKE '50000000-%'),
+    'payments', (SELECT count(*) FROM public.session_payments),
+    'approvals', (SELECT count(*) FROM public.family_link_approvals WHERE student_id::text LIKE '00000000-%')
+  )`)
+  );
+  assert.ok(demo.users >= 19);
+  assert.ok(demo.sessions >= 15);
+  assert.ok(demo.payments > 0);
+  assert.ok(demo.approvals > 0);
+  console.log(
+    `PASS: canonical demo seed replayed in disposable DB (${demo.users} users, ${demo.sessions} sessions, ${demo.payments} payments, ${demo.approvals} family approvals)`
   );
 } finally {
   if (started)

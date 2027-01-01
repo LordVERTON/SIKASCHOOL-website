@@ -1,5 +1,7 @@
 # Synchronisation des migrations — 30 décembre 2026
 
+Ce rapport conserve l'état du 30 décembre. La [vérification ultérieure de parité Docker/production](DEV_PROD_PARITY_2026-12-31.md) porte désormais sur 20 migrations et sur les structures réelles, avec validation finale le 1er janvier 2027.
+
 **19 migrations locales et 19 versions enregistrées en production**, sans version
 manquante ou distante supplémentaire, contrôlées à **21:09:36 UTC** sur le projet
 Supabase `ozgfoygyhvhhemneiiny` (PostgreSQL 17.6).

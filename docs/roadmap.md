@@ -1,6 +1,6 @@
 # Roadmap SikaSchool
 
-**Mise à jour documentaire : 30 décembre 2026.** Cette roadmap regroupe les
+**Mise à jour documentaire : 1er janvier 2027.** Cette roadmap regroupe les
 priorités, les tâches et l'analyse STRIDE. Chaque tâche possède un seul
 emplacement et conserve son identifiant, son état et ses critères d'acceptation.
 La priorité P0/P1/P2 détermine l'ordre d'exécution ; les phases organisent les
@@ -463,6 +463,7 @@ datées sont conservées dans l'[historique](#historique-documentaire).
   - Critères d'acceptation :
     - [ ] Chaque P0 a une preuve automatisée.
     - [ ] CI bloque une régression lint/type/build/test.
+  - Lot du 31 décembre, vérifié le 1er janvier : Docker Supabase démarré ; **20 migrations appliquées localement et en production**, aucune différence sur le schéma applicatif comparé. Seed canonique rejoué dans PostgreSQL jetable, types régénérés depuis la base locale, commandes de comparaison réutilisables. Configuration locale consolidée ; secrets Production limités à Production, Development Docker, Preview public sans accès DB. **209 tests**, 27 lectures HTTP authentifiées, 14 scénarios navigateur et webhook local signé réussis ; preview compilée et testée sans clés. Les preuves et limites sont consignées dans [le rapport de parité](DEV_PROD_PARITY_2026-12-31.md). Les autres P0 et les E2E complets restent ouverts.
 
 <a id="tech-011"></a>
 

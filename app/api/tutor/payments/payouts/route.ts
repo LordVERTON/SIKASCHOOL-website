@@ -16,10 +16,10 @@ export async function GET() {
     // Using session_payments as payouts source
     const { data, error } = await (supabaseAdmin as any)
       .from('session_payments')
-      .select('processed_at, created_at, amount_cents, tutor_commission_cents')
+      .select('paid_at, created_at, amount_cents, tutor_commission_cents')
       .eq('tutor_id', user.id)
-      .eq('payment_status', 'PAID')
-      .order('processed_at', { ascending: false, nullsFirst: false })
+      .eq('status', 'PAID')
+      .order('paid_at', { ascending: false, nullsFirst: false })
       .order('created_at', { ascending: false });
 
     if (error) {
@@ -28,8 +28,8 @@ export async function GET() {
     }
 
     const payouts = (data || []).map((p: any) => ({
-      date: p.processed_at || p.created_at,
-      amountCents: p.tutor_commission_cents || p.amount_cents,
+      date: p.paid_at || p.created_at,
+      amountCents: p.tutor_commission_cents ?? p.amount_cents,
       accountMasked: 'FR******************88122**',
     }));
 
@@ -39,5 +39,3 @@ export async function GET() {
     return NextResponse.json({ error: 'Server error' }, { status: 500 });
   }
 }
-
-

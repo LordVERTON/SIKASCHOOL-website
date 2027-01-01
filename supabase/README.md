@@ -26,7 +26,9 @@ npm run supabase:reset
 
 `supabase:reset` cible explicitement la base locale : il applique les migrations puis `seed.sql` (voir `[db.seed]` dans `config.toml`). Les données distantes ne sont jamais modifiées.
 
-`.env.development.local` pointe déjà vers l'API locale (`http://127.0.0.1:54321`) et fournit les clés correspondantes ; aucune configuration Supabase manuelle n'est requise. Contrôler les services avec `npm run supabase:status`, les arrêter avec `npm run supabase:stop` et ouvrir Studio sur `http://127.0.0.1:54323`.
+Reporter les clés de `npm run supabase:status` dans `.env.local`, qui pointe vers l'API locale (`http://127.0.0.1:54321`). Aucun fichier de secrets n'est versionné. Ne pas ajouter de surcharge `.env.development.local`. Contrôler les services avec `npm run supabase:status`, les arrêter avec `npm run supabase:stop` et ouvrir Studio sur `http://127.0.0.1:54323`.
+
+Les commandes avec `--linked` du wrapper `scripts/supabase-cli.mjs` chargent explicitement `.env.operations.local` et vérifient la référence du projet lié. Copier `.env.operations.example` pour le préparer. Le mot de passe de production ne doit pas figurer dans les fichiers chargés par Next.js : il peut aussi perturber la génération locale des types Supabase.
 
 ## Jeu de données de démonstration
 
@@ -67,10 +69,16 @@ Toutes les références Stripe, URLs de reçus et contenus IA du seed sont ficti
 
 ## Cloud (`db push`) et historique désynchronisé
 
-**État vérifié le 30 décembre 2026 :** les 19 fichiers de migration ont une version
-correspondante en production et `db push --linked --dry-run --skip-vault` n'annonce
-plus de migration en attente. Voir le [rapport de synchronisation](../docs/MIGRATIONS_SYNC_2026-12-30.md)
-pour les sauvegardes, les adaptations des anciennes migrations et les limites.
+**État vérifié le 31 décembre 2026 :** les 20 migrations correspondent entre les fichiers, la base Docker et la production. La comparaison du schéma applicatif ne présente aucune différence. Le [rapport de parité](../docs/DEV_PROD_PARITY_2026-12-31.md) précise le périmètre et les limites ; le [rapport du 30 décembre](../docs/MIGRATIONS_SYNC_2026-12-30.md) conserve les preuves du rattrapage précédent.
+
+```bash
+npm run supabase:migrations
+npm run supabase:check-parity
+npm run supabase:types
+npm run supabase:push -- --dry-run
+```
+
+`supabase:check-parity` compare les métadonnées des tables applicatives, contraintes, index, fonctions, triggers, RLS et grants pertinents, ainsi que l'historique des versions. Il ne compare ni les données ni les schémas internes gérés par Supabase Auth/Storage. Rapports locaux ignorés par Git dans `artifacts/dev-schema-sync/`. Le script nécessite Docker et `.env.operations.local`.
 
 ### Déploiement de la migration Auth en production
 

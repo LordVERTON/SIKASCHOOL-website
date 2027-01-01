@@ -1,0 +1,60 @@
+# Parité des environnements — 31 décembre 2026
+
+Les **20 migrations** du dépôt sont appliquées dans PostgreSQL Docker local et dans le projet Supabase de production `ozgfoygyhvhhemneiiny`. La comparaison réelle du schéma applicatif ne présente **aucune différence**. Les données restent propres à chaque environnement ; aucune donnée de production n'a été importée en local.
+
+Dernier contrôle de parité : **1er janvier 2027 à 11:51:11 UTC**. Migration appliquée le 31 décembre ; recette reprise le 1er janvier après redémarrage de Docker Desktop.
+
+## Contrat de base de données
+
+La migration `20261231122223_align_application_schema_contract.sql` corrige les écarts que l'égalité des 19 versions précédentes ne permettait pas de détecter :
+
+- Séances : `topics_covered` texte, contraintes et nullabilité alignées, `completed_at` et note tuteur nullable de 1 à 5. Les sujets incompatibles interrompent la migration plutôt que d'être tronqués.
+- Paiements de séances : noms canoniques `status`, `paid_at`, `platform_commission_cents`, commissions non nulles, statuts incluant `REFUNDED` pour conserver les fixtures existantes. Les alias financiers ambigus ou montants réglés manquants arrêtent la migration.
+- Suppression des anciennes colonnes locales inutilisées et absentes de production ; reprise des trois politiques RLS existantes en production, sans élargir les grants des rôles navigateur.
+- Affectations : identifiants élève/tuteur obligatoires. Les lectures financières admin/tuteur utilisent les colonnes réelles ; la synthèse annuelle ne masque plus une erreur DB par un résultat vide et conserve une commission de zéro.
+
+Sauvegardes avant migration et snapshots conservés localement dans `artifacts/dev-schema-sync/`, ignorés par Git. Aucun seed n'a été exécuté en production. L'ajout d'un statut remboursé ne vaut pas implémentation du remboursement Stripe ni validation de SK-001.
+
+`npm run supabase:check-parity` compare les tables et colonnes applicatives de `public`, types, contraintes, index, fonctions, triggers (dont les triggers applicatifs sur `auth.users`), politiques RLS, séquences sans leur valeur courante, grants pertinents et versions de migration. Les propriétaires, l'ordre physique des colonnes, les données, objets d'extensions et schémas internes Auth/Storage gérés par Supabase sont exclus. Cette preuve ne revendique donc pas l'identité de tous les composants internes de Supabase hébergé et local.
+
+## Variables et services
+
+| Cible | Configuration effective |
+| --- | --- |
+| Application locale | `.env.local` unique : Supabase Docker, secrets locaux indépendants, Mailpit SMTP, LiveKit et Mercure locaux ; clés Stripe de test et configuration IA locale existantes conservées |
+| Exploitation cloud | `.env.operations.local` ignoré, chargé explicitement par les commandes liées ; jamais chargé par Next.js ni exporté vers Vercel |
+| Vercel Production | 14 variables existantes conservées, mêmes noms et valeurs ; portée limitée à Production |
+| Vercel Development | 25 variables correspondant à la configuration locale ; aucun `NODE_ENV` forcé |
+| Vercel Preview | Uniquement `NEXT_PUBLIC_PREVIEW_PUBLIC_ONLY=true`, aucun identifiant de base, auth, mail, paiement ou média |
+
+Les previews renvoient les espaces privés vers l'accueil et refusent les API privées avec HTTP 503. Seuls les GET FAQ, témoignages et matières publiques peuvent lire les endpoints HTTPS publics de `sikaschool.com`, sans transmettre cookies ni autorisation. Aucun client Supabase n'est construit en preview. Les pages sont marquées `noindex, nofollow`.
+
+Cette politique s'applique aux nouveaux builds. Un ancien aperçu de la branche `vercel/react-server-components-cve-vu-1xdatu`, [déploiement GinLA2mw4RC89NFWDfUHuoAZfUv8](https://vercel.com/vertondan-9283s-projects/sikaschool-website/GinLA2mw4RC89NFWDfUHuoAZfUv8), reste présent. Les variables déjà embarquées dans un ancien déploiement ne sont pas retirées rétroactivement par le changement de portée. Son retrait reste à effectuer ; aucune suppression historique n'est revendiquée.
+
+Les valeurs Production n'ont pas été renommées, remplacées ou complétées avec des clés locales. Les intégrations optionnelles absentes en production restent absentes ; aucune recette financière réelle ni requête IA payante n'est revendiquée.
+
+Services locaux : application `https://localhost:3000`, API Supabase `http://127.0.0.1:54321`, Studio `http://127.0.0.1:54323`, Mailpit `http://127.0.0.1:8025`, LiveKit 7880 et Mercure 3001. Mailpit et Mercure sont liés à l'interface locale. `.env.development.local` redondant a été retiré après sauvegarde. Les exemples versionnés ne contiennent aucun secret.
+
+## Reproduction des contrôles
+
+```bash
+npm test
+npm run lint
+npm run type-check
+npm run build
+npm run test:access-db
+npm run test:db
+npm run test:preview
+npm run test:local-env
+npm run test:webhook-local
+npm run test:browser
+npm run supabase:check-parity
+```
+
+`test:access-db` rejoue les 20 migrations, les tests de permissions/concurrence/RLS et le seed dans un conteneur PostgreSQL 17 jetable. Les tables Auth et `auth.uid()` sont des doublures dans ce test. Le seed validé contient 20 comptes, 15 séances, 15 paiements de séances et 6 approbations familiales. `test:db` emploie la vraie base Docker locale et nettoie ses fixtures ; il n'appelle pas Stripe.
+
+`test:preview` compile avec des identifiants de services vides, démarre temporairement sur 3100 et vérifie accueil public, redirections, refus API et absence de requête navigateur vers une base. Il remplace le build `.next` courant ; relancer un build normal avant un `npm start` normal.
+
+Résultats exécutés : **209 tests unitaires réussis**, lint sans avertissement, TypeScript et build Node 24.22.0 réussis ; compilation Preview sans clés et recette navigateur réussies. Les 27 contrôles HTTP réels sur les quatre rôles vérifient notamment les totaux financiers canoniques et les refus admin. Les 14 scénarios navigateur existants passent, avec comptes temporaires nettoyés ; les mutations de récupération/annulation y sont simulées. Le webhook HTTP signé synthétique vérifie le handler et la vraie RPC locale, avec signature invalide, impayé, quatre replays et échec sûr. Aucun paiement externe n'est effectué.
+
+Les contrôles locaux ne clôturent pas TECH-006, TECH-010 ou SK-001 dans leur ensemble. Les critères non démontrés restent ouverts dans [la roadmap](roadmap.md).

@@ -1,11 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
+import { supabaseAdmin as supabase } from '@/lib/supabase';
 import { getUserSession } from '@/lib/auth';
 import { canAccessAdminFeatures } from '@/lib/admin-permissions';
-
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
-const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
 export async function GET(request: NextRequest) {
   try {
@@ -18,7 +14,10 @@ export async function GET(request: NextRequest) {
     const role = searchParams.get('role'); // 'TUTOR' ou 'STUDENT'
 
     if (!role || !['TUTOR', 'STUDENT'].includes(role)) {
-      return NextResponse.json({ error: 'Rôle invalide. Utilisez TUTOR ou STUDENT' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Rôle invalide. Utilisez TUTOR ou STUDENT' },
+        { status: 400 }
+      );
     }
 
     if (role === 'TUTOR') {
@@ -26,7 +25,8 @@ export async function GET(request: NextRequest) {
       // On récupère d'abord tous les tuteurs, puis on ajoute les admins spécifiques
       const { data: tutors, error: tutorsError } = await supabase
         .from('profiles')
-        .select(`
+        .select(
+          `
           id,
           email,
           first_name,
@@ -34,21 +34,32 @@ export async function GET(request: NextRequest) {
           role,
           is_active,
           created_at
-        `)
+        `
+        )
         .eq('role', 'TUTOR')
         .eq('is_active', true)
         .order('first_name', { ascending: true });
 
       if (tutorsError) {
-        console.error('Erreur lors de la récupération des tuteurs:', tutorsError);
-        return NextResponse.json({ error: 'Erreur lors de la récupération des tuteurs' }, { status: 500 });
+        console.error(
+          'Erreur lors de la récupération des tuteurs:',
+          tutorsError
+        );
+        return NextResponse.json(
+          { error: 'Erreur lors de la récupération des tuteurs' },
+          { status: 500 }
+        );
       }
 
       // Récupérer les admins spécifiques qui peuvent être tuteurs
-      const adminEmails = ['daniel.verton@sikaschool.com', 'ruudy.mbouza-bayonne@sikaschool.com'];
+      const adminEmails = [
+        'daniel.verton@sikaschool.com',
+        'ruudy.mbouza-bayonne@sikaschool.com',
+      ];
       const { data: adminTutors, error: adminTutorsError } = await supabase
         .from('profiles')
-        .select(`
+        .select(
+          `
           id,
           email,
           first_name,
@@ -56,14 +67,18 @@ export async function GET(request: NextRequest) {
           role,
           is_active,
           created_at
-        `)
+        `
+        )
         .eq('role', 'ADMIN')
         .in('email', adminEmails)
         .eq('is_active', true)
         .order('first_name', { ascending: true });
 
       if (adminTutorsError) {
-        console.error('Erreur lors de la récupération des admins tuteurs:', adminTutorsError);
+        console.error(
+          'Erreur lors de la récupération des admins tuteurs:',
+          adminTutorsError
+        );
         // On continue même si cette requête échoue
       }
 
@@ -79,13 +94,14 @@ export async function GET(request: NextRequest) {
 
       return NextResponse.json({
         users: uniqueTutors,
-        count: uniqueTutors.length
+        count: uniqueTutors.length,
       });
     } else {
       // Pour les étudiants, garder la logique normale
       const { data: users, error } = await supabase
         .from('profiles')
-        .select(`
+        .select(
+          `
           id,
           email,
           first_name,
@@ -93,24 +109,38 @@ export async function GET(request: NextRequest) {
           role,
           is_active,
           created_at
-        `)
-        .eq('role', role)
+        `
+        )
+        .eq('role', 'STUDENT')
         .eq('is_active', true)
         .order('first_name', { ascending: true });
 
       if (error) {
-        console.error(`Erreur lors de la récupération des ${role.toLowerCase()}s:`, error);
-        return NextResponse.json({ error: `Erreur lors de la récupération des ${role.toLowerCase()}s` }, { status: 500 });
+        console.error(
+          `Erreur lors de la récupération des ${role.toLowerCase()}s:`,
+          error
+        );
+        return NextResponse.json(
+          {
+            error: `Erreur lors de la récupération des ${role.toLowerCase()}s`,
+          },
+          { status: 500 }
+        );
       }
 
       return NextResponse.json({
         users: users || [],
-        count: users?.length || 0
+        count: users?.length || 0,
       });
     }
-
   } catch (error) {
-    console.error('Erreur dans GET /api/admin/assignments/available-users:', error);
-    return NextResponse.json({ error: 'Erreur interne du serveur' }, { status: 500 });
+    console.error(
+      'Erreur dans GET /api/admin/assignments/available-users:',
+      error
+    );
+    return NextResponse.json(
+      { error: 'Erreur interne du serveur' },
+      { status: 500 }
+    );
   }
 }
