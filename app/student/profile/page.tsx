@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
+import LogoutAllDevices from '@/components/Auth/LogoutAllDevices';
 
 interface StudentIntakeDetails {
   civility?: string;
@@ -942,6 +943,10 @@ export default function StudentProfile() {
                       )}
                     </div>
                   )}
+
+                  <div className="border-stroke dark:border-strokedark border-t pt-4">
+                    <LogoutAllDevices />
+                  </div>
                 </div>
               </div>
 

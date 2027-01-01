@@ -171,6 +171,15 @@ export interface Translations {
       haveAccount: string;
       signInLink: string;
     };
+    logoutAll: {
+      button: string;
+      description: string;
+      confirmTitle: string;
+      confirmMessage: string;
+      confirm: string;
+      pending: string;
+      error: string;
+    };
   };
 }
 
@@ -345,6 +354,18 @@ export const translations: Record<Language, Translations> = {
         haveAccount: 'Vous avez déjà un compte ?',
         signInLink: 'Se connecter',
       },
+      logoutAll: {
+        button: 'Se déconnecter de tous les appareils',
+        description:
+          'Ferme toutes vos sessions, y compris sur vos autres appareils.',
+        confirmTitle: 'Se déconnecter de tous les appareils ?',
+        confirmMessage:
+          'Toutes vos sessions seront fermées, y compris sur vos autres appareils. Vous devrez vous reconnecter partout.',
+        confirm: 'Se déconnecter partout',
+        pending: 'Déconnexion en cours…',
+        error:
+          'La déconnexion n’a pas abouti. Réessayez dans quelques instants.',
+      },
     },
   },
   en: {
@@ -513,6 +534,16 @@ export const translations: Record<Language, Translations> = {
         submit: 'Create Account',
         haveAccount: 'Already have an account?',
         signInLink: 'Sign In',
+      },
+      logoutAll: {
+        button: 'Sign out of all devices',
+        description: 'Closes every session, including on your other devices.',
+        confirmTitle: 'Sign out of all devices?',
+        confirmMessage:
+          'All your sessions will be closed, including on your other devices. You will need to sign in again everywhere.',
+        confirm: 'Sign out everywhere',
+        pending: 'Signing out…',
+        error: 'Sign-out did not complete. Please try again in a moment.',
       },
     },
   },

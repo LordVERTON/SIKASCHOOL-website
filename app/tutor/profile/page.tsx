@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { TUTOR_SUBJECTS } from '@/lib/tutor-subjects';
+import LogoutAllDevices from '@/components/Auth/LogoutAllDevices';
 
 interface TutorProfileData {
   id: string;
@@ -1054,6 +1055,10 @@ export default function TutorProfile() {
                       )}
                     </div>
                   )}
+
+                  <div className="border-stroke dark:border-strokedark border-t pt-4">
+                    <LogoutAllDevices />
+                  </div>
                 </div>
               </div>
 
