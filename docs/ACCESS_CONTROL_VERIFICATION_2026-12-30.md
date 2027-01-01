@@ -182,8 +182,9 @@ L'audit Advisors global n'est donc pas réputé effectué.
 
 - Inventaire complet de l'ownership et matrice négative de tous les autres services.
 - Révocation des JWT Auth.js et Supabase après reset, logout ou changement de
-  sécurité : le contrôle `is_active` et cette RLS ne prouvent pas l'invalidation
-  de tous les anciens tokens (TM-07).
+  sécurité (TM-07) : traitée par le lot du 1er janvier 2027 (`session_version`,
+  `revoke_user_sessions`, TTL LiveKit 15 min). Voir la roadmap TECH-006 ; la
+  migration est locale uniquement et la recette déployée reste à faire.
 - Recette applicative déployée, relecture des grants/RLS de toutes les autres tables et recette
   réelle des anciens cookies/tokens ; tests DB/PostgREST et navigateur intégrés.
 - Contrôles Origin/CSRF des autres routes, notamment multipart avatar (TM-11).

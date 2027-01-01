@@ -42,7 +42,23 @@ deployment check. A future CSP must account for LiveKit, Stripe, Supabase,
 fonts and realtime connections before enforcement. HSTS requires validation
 of the canonical HTTPS domain and its subdomains.
 
-### Authorization and payments — 14 November 2026
+### Session revocation — 1 January 2027
+
+- `profiles.session_version` is written into the Auth.js JWT at sign-in and
+  compared with the profile on every `getUserSession` call (same single profile
+  read). A missing or stale generation is refused.
+- The service-only RPC `revoke_user_sessions(user_id)` increments the generation
+  and deletes the user's `auth.sessions` rows (refresh tokens cascade). It runs
+  before password changes and resets, on ban/reactivation and on admin role
+  change. `POST /api/auth/logout` accepts `{ "all": true }` for a global logout;
+  simple logout only clears the cookie.
+- Supabase access tokens stay short (`jwt_expiry = 900` in local config; set the
+  same value in hosted Auth settings). LiveKit tokens are capped at 15 minutes.
+- Migration `20270101120000_session_version_revocation.sql` is local only at
+  this date; production is not migrated yet, and existing cookies must sign in
+  again once it is deployed.
+
+Authorization and payments — 14 November 2026
 
 - Administrator access requires the persisted `ADMIN` profile role. E-mail
   addresses and notification recipients do not grant permissions. A tutor

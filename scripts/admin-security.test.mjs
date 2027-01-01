@@ -23,14 +23,19 @@ test('admin permission matrix rejects every non-admin including former e-mail ex
 });
 test('API session uses the current persisted role and denies inactive profiles', async () => {
   for (const profile of [
-    { role: 'TUTOR', is_active: true },
-    { role: 'ADMIN', is_active: false },
+    { role: 'TUTOR', is_active: true, session_version: 0 },
+    { role: 'ADMIN', is_active: false, session_version: 0 },
     null,
   ]) {
     const api = loadModule('lib/auth.ts', {
       '@/auth': {
         auth: async () => ({
-          user: { id: 'user', email: 'test@example.test', role: 'ADMIN' },
+          user: {
+            id: 'user',
+            email: 'test@example.test',
+            role: 'ADMIN',
+            sessionVersion: 0,
+          },
         }),
       },
       '@/lib/constants': { ROLE_REDIRECTS: {} },

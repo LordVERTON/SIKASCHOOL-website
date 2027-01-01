@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getUserSession } from '@/lib/auth';
 import { supabaseAdmin } from '@/lib/supabase';
 import { canAccessAdminFeatures } from '@/lib/admin-permissions';
-import { setUserActive } from '@/lib/user-management';
+import { revokeUserSessions, setUserActive } from '@/lib/user-management';
 import { originGuard } from '@/lib/api-access';
 
 export async function PUT(
@@ -25,7 +25,7 @@ export async function PUT(
     // Vérifier que l'utilisateur existe
     const { data: existingUser, error: userError } = await supabaseAdmin
       .from('profiles')
-      .select('id, email')
+      .select('id, email, role')
       .eq('id', userId)
       .single();
 
@@ -69,6 +69,12 @@ export async function PUT(
         { error: 'Impossible de mettre à jour l’identité Auth' },
         { status: 500 }
       );
+    }
+
+    // A role change invalidates every existing session, on top of the
+    // per-request persisted role check.
+    if ((existingUser as any).role !== role) {
+      await revokeUserSessions(userId);
     }
 
     const updateData = {

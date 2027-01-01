@@ -14,19 +14,26 @@ export async function getUserSession(): Promise<User | null> {
   const session = await auth();
   const user = session?.user;
   if (!user?.id || !user.email || !user.role) return null;
+  // Cookies issued before session_version existed carry no generation and are
+  // refused, so every existing session signs in again once.
+  const sessionVersion = user.sessionVersion;
+  if (typeof sessionVersion !== 'number') return null;
 
-  // JWT roles can remain valid for days. Recheck revocation and role changes
-  // before an API/service grants access using the service-role database client.
+  // JWT roles can remain valid for days. Recheck revocation, role changes and
+  // the session generation before an API/service grants access using the
+  // service-role database client. This uses the same profile read.
   const { data: profile, error } = await supabaseAdmin
     .from('profiles')
-    .select('role, is_active')
+    .select('role, is_active, session_version')
     .eq('id', user.id)
     .abortSignal(AbortSignal.timeout(5000))
     .maybeSingle();
   if (error) throw new Error('Authorization temporarily unavailable');
   if (
     !profile?.is_active ||
-    !['ADMIN', 'TUTOR', 'STUDENT', 'PARENT'].includes(profile.role)
+    !['ADMIN', 'TUTOR', 'STUDENT', 'PARENT'].includes(profile.role) ||
+    typeof profile.session_version !== 'number' ||
+    profile.session_version !== sessionVersion
   )
     return null;
 

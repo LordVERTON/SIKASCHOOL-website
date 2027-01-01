@@ -413,6 +413,7 @@ export type Database = {
           phone: string | null;
           postal_code: string | null;
           role: Database['public']['Enums']['user_role'];
+          session_version: number;
           stripe_customer_id: string | null;
           timezone: string | null;
           updated_at: string | null;
@@ -434,6 +435,7 @@ export type Database = {
           phone?: string | null;
           postal_code?: string | null;
           role?: Database['public']['Enums']['user_role'];
+          session_version?: number;
           stripe_customer_id?: string | null;
           timezone?: string | null;
           updated_at?: string | null;
@@ -455,6 +457,7 @@ export type Database = {
           phone?: string | null;
           postal_code?: string | null;
           role?: Database['public']['Enums']['user_role'];
+          session_version?: number;
           stripe_customer_id?: string | null;
           timezone?: string | null;
           updated_at?: string | null;
@@ -1289,6 +1292,10 @@ export type Database = {
           tutor_id: string;
           tutor_name: string;
         }[];
+      };
+      revoke_user_sessions: {
+        Args: { p_user_id: string };
+        Returns: number;
       };
     };
     Enums: {

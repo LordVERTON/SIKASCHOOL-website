@@ -111,10 +111,28 @@ export async function verifyUserPassword(
   return !error;
 }
 
+/**
+ * Ends every session of a user: increments the profile session generation
+ * (Auth.js cookies become stale) and deletes the Supabase Auth sessions so
+ * refresh tokens stop working. Access tokens remain valid until their short
+ * expiry.
+ */
+export async function revokeUserSessions(userId: string): Promise<number> {
+  const { data, error } = await supabaseAdmin.rpc('revoke_user_sessions', {
+    p_user_id: userId,
+  });
+  if (error) throw error;
+  if (typeof data !== 'number') throw new Error('Session revocation failed');
+  return data;
+}
+
 export async function updateUserPassword(
   userId: string,
   password: string
 ): Promise<void> {
+  // Revoke first: if the password update then fails, the user only has to sign
+  // in again instead of keeping an old session after a successful change.
+  await revokeUserSessions(userId);
   const { error } = await supabaseAdmin.auth.admin.updateUserById(userId, {
     password,
   });
@@ -125,6 +143,7 @@ export async function setUserActive(
   userId: string,
   active: boolean
 ): Promise<void> {
+  await revokeUserSessions(userId);
   const { error: authError } = await supabaseAdmin.auth.admin.updateUserById(
     userId,
     {

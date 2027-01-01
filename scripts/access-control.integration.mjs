@@ -122,6 +122,10 @@ try {
       provider text, last_sign_in_at timestamptz, created_at timestamptz, updated_at timestamptz,
       UNIQUE(provider_id, provider)
     );
+    CREATE TABLE auth.sessions (
+      id uuid PRIMARY KEY, user_id uuid REFERENCES auth.users(id) ON DELETE CASCADE,
+      created_at timestamptz DEFAULT now()
+    );
     CREATE PUBLICATION supabase_realtime;
   `);
   const migrationFiles = (
@@ -189,6 +193,7 @@ try {
   for (const fn of [
     'approve_family_link(uuid,uuid,uuid,text)',
     'create_authorized_message_thread(uuid,uuid,uuid[],text,text)',
+    'revoke_user_sessions(uuid)',
   ]) {
     for (const role of ['anon', 'authenticated'])
       assert.equal(
@@ -204,6 +209,43 @@ try {
       't'
     );
   }
+  await sql(
+    `INSERT INTO auth.sessions(id, user_id) VALUES ('${id(90)}', '${tutor}');`
+  );
+  assert.equal(
+    await sql(
+      `SET ROLE service_role; SELECT public.revoke_user_sessions('${tutor}');`
+    ),
+    '1'
+  );
+  assert.equal(
+    await sql(
+      `SELECT session_version FROM public.profiles WHERE id = '${tutor}'`
+    ),
+    '1'
+  );
+  assert.equal(
+    await sql(`SELECT count(*) FROM auth.sessions WHERE user_id = '${tutor}'`),
+    '0'
+  );
+  await assert.rejects(
+    sql(
+      `SET ROLE service_role; SELECT public.revoke_user_sessions('${id(91)}');`
+    ),
+    /Profile not found/
+  );
+  await assert.rejects(
+    sql(
+      asUser(
+        tutor,
+        `UPDATE public.profiles SET session_version = session_version + 1 WHERE id = '${tutor}';`
+      )
+    ),
+    /permission denied/
+  );
+  console.log(
+    'PASS: session revocation bumps the profile generation, deletes Supabase sessions and is service-only'
+  );
   await assert.rejects(
     sql(approve(parent, student, tutor)),
     /Administrator required/

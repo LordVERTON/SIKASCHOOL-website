@@ -699,13 +699,18 @@ test('Read-only family route requires PARENT and does not expose an unapproved l
 
 test('Profile authorization errors fail closed and unknown persisted roles never create an API identity', async () => {
   for (const [profile, error] of [
-    [{ role: 'UNKNOWN', is_active: true }, null],
+    [{ role: 'UNKNOWN', is_active: true, session_version: 0 }, null],
     [null, { message: 'private detail' }],
   ]) {
     const api = loadModule('lib/auth.ts', {
       '@/auth': {
         auth: async () => ({
-          user: { id: tutor, email: 'tutor@example.test', role: 'ADMIN' },
+          user: {
+            id: tutor,
+            email: 'tutor@example.test',
+            role: 'ADMIN',
+            sessionVersion: 0,
+          },
         }),
       },
       '@/lib/constants': { ROLE_REDIRECTS: {} },
@@ -837,21 +842,27 @@ for (const [path, method, routePath, body] of guardedCookieRoutes) {
 
 test('Logout mutation rejects cross-origin before signOut', async () => {
   let signOuts = 0;
-  const route = loadModule('app/api/auth/logout/route.ts', {
-    '@/auth': {
-      signOut: async () => {
-        signOuts++;
+  const route = loadModule(
+    'app/api/auth/logout/route.ts',
+    {
+      '@/auth': {
+        signOut: async () => {
+          signOuts++;
+        },
       },
+      '@/lib/auth': { getUserSession: async () => null },
+      '@/lib/user-management': { revokeUserSessions: async () => 1 },
+      '@/lib/api-access': loadModule(
+        'lib/api-access.ts',
+        {
+          'server-only': {},
+          '@/lib/auth': { getUserSession: async () => null },
+        },
+        { URL }
+      ),
     },
-    '@/lib/api-access': loadModule(
-      'lib/api-access.ts',
-      {
-        'server-only': {},
-        '@/lib/auth': { getUserSession: async () => null },
-      },
-      { URL }
-    ),
-  });
+    { URL }
+  );
   const denied = await route.POST(
     new Request(origin + '/api/auth/logout', {
       method: 'POST',

@@ -1,6 +1,9 @@
 import 'server-only';
 import { AccessToken } from 'livekit-server-sdk';
 
+// Tokens stay short so a banned or revoked user loses room access quickly.
+export const LIVEKIT_TOKEN_TTL_SECONDS = 15 * 60;
+
 export type LiveKitTokenParams = {
   identity: string;
   name?: string;
@@ -33,8 +36,9 @@ export async function createLiveKitToken(
     canPublish = true,
     canSubscribe = true,
     canPublishData = true,
-    ttlSeconds = 60 * 60 * 2, // 2 heures au lieu d'1 heure
+    ttlSeconds = LIVEKIT_TOKEN_TTL_SECONDS,
   } = params;
+  const boundedTtlSeconds = Math.min(ttlSeconds, LIVEKIT_TOKEN_TTL_SECONDS);
 
   if (!identity) {
     throw new Error('LiveKit token generation requires a non-empty identity');
@@ -49,7 +53,7 @@ export async function createLiveKitToken(
   const token = new AccessToken(apiKey, apiSecret, {
     identity,
     name,
-    ttl: ttlSeconds,
+    ttl: boundedTtlSeconds,
   });
 
   token.addGrant({

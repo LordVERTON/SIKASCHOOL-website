@@ -59,7 +59,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         const { data: profile, error: profileError } = await supabaseAdmin
           .from('profiles')
-          .select('id, first_name, last_name, role, is_active')
+          .select('id, first_name, last_name, role, is_active, session_version')
           .eq('id', data.user.id)
           .single();
 
@@ -70,6 +70,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           email: data.user.email,
           name: `${profile.first_name} ${profile.last_name}`.trim(),
           role: profile.role as UserRole,
+          sessionVersion:
+            typeof profile.session_version === 'number'
+              ? profile.session_version
+              : 0,
         };
       },
     }),
@@ -79,6 +83,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (user) {
         token.id = user.id;
         token.role = user.role;
+        token.sessionVersion = user.sessionVersion;
       }
       return token;
     },
@@ -86,6 +91,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (session.user) {
         session.user.id = String(token.id || token.sub || '');
         session.user.role = token.role as UserRole;
+        session.user.sessionVersion = token.sessionVersion as
+          number | undefined;
       }
       return session;
     },
