@@ -63,31 +63,21 @@ export async function POST(request: NextRequest) {
       .eq('email', email)
       .maybeSingle();
 
-    let profile = existing;
-    let created = false;
-    if (!profile) {
-      profile = await createApplicationUser({
+    const created = !existing;
+    const profile =
+      existing ||
+      (await createApplicationUser({
         email,
         password: `Sika-${randomBytes(18).toString('base64url')}!`,
         firstName,
         lastName,
         phone,
         role,
-      });
-      created = true;
-    } else {
-      await supabaseAdmin
-        .from('profiles')
-        .update({
-          first_name: firstName,
-          last_name: lastName,
-          phone: phone || null,
-          postal_code: zip || null,
-        })
-        .eq('id', profile.id);
-    }
+      }));
 
-    if (profile.role === 'STUDENT') {
+    // A lead for an existing e-mail never updates that account, its student
+    // record or its notifications. The intake stays a separate admin request.
+    if (created && profile.role === 'STUDENT') {
       await supabaseAdmin.from('students').upsert(
         {
           user_id: profile.id,
@@ -119,11 +109,13 @@ export async function POST(request: NextRequest) {
     await insertAdminNewStudentNotifications(
       supabaseAdmin,
       userForNotifications,
-      intakeDetails
+      intakeDetails,
+      created ? undefined : { existingAccount: true, excludeUserId: profile.id }
     );
     void sendRegistrationResendEmails(supabaseAdmin, {
       newUser: userForNotifications,
       intakeDetails,
+      existingAccount: !created,
     }).catch(error => console.error('[leads/email]', error));
 
     if (created) {

@@ -123,9 +123,10 @@ datées sont conservées dans l'[historique](#historique-documentaire).
   - Menace : [TM-04](#tm-04--lead-anonyme-modifiant-un-compte-existant) ; complément de TECH-001, dont la suppression du reset par lead reste acquise.
   - Fichiers concernés : `app/api/leads/route.ts`, `lib/user-management.ts`, tests lead
   - Travail : conserver l'intake dans une demande distincte ; exiger preuve de possession et autorisation avant modification du profil ou des données élève ; réponse publique générique.
+  - Lot local du 1er janvier 2027 : pour un e-mail déjà présent, `POST /api/leads` ne modifie plus `profiles`, `students`, rôle, mot de passe ni notifications du compte, ne génère aucun lien de récupération et ne lui envoie aucun message. L'intake part dans une notification administrateur distincte (`EXISTING_ACCOUNT_LEAD_REQUEST`, destinataire du compte concerné exclu) et un e-mail administrateur distinct. La réponse publique reste `{ success: true }` pour les deux cas. Sept tests ajoutés dans `scripts/leads-isolation.test.mjs` (création, comptes existants des quatre rôles et état inactif, notification distincte) et un test d'e-mail administrateur distinct dans `scripts/registration-emails.test.mjs`. Recette déployée restante.
   - Critères d'acceptation :
-    - [ ] Un lead anonyme ne modifie aucune donnée d'un compte existant, quel que soit son rôle ou son état actif.
-    - [ ] Création de lead, compte existant et récupération sont testés séparément sans fuite de mot de passe ni régression de TECH-001.
+    - [x] Un lead anonyme ne modifie aucune donnée d'un compte existant, quel que soit son rôle ou son état actif (tests locaux du 1er janvier 2027).
+    - [x] Création de lead, compte existant et récupération sont testés séparément sans fuite de mot de passe ni régression de TECH-001 (tests locaux du 1er janvier 2027).
 
 <a id="tech-014"></a>
 

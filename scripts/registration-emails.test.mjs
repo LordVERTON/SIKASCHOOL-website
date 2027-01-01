@@ -96,3 +96,29 @@ for (const provider of ['smtp', 'resend']) {
     });
   }
 }
+
+test('existing-account lead sends a distinct admin email for a non-student role', async () => {
+  const { emails, deliveries } = setup('resend');
+  await emails.sendRegistrationResendEmails(
+    {},
+    {
+      newUser: {
+        id: 'existing-id',
+        email: 'existing@example.test',
+        first_name: 'Usurpateur',
+        last_name: 'Test',
+        role: 'ADMIN',
+      },
+      intakeDetails: { phone: '0600000000', accountType: 'student' },
+      existingAccount: true,
+    }
+  );
+  assert.equal(deliveries.length, 1);
+  assert.match(deliveries[0].subject, /Nouvelle demande — compte existant/);
+  assert.ok(
+    deliveries[0].html.includes('Aucune donnée du compte n’a été modifiée.')
+  );
+  assert.ok(deliveries[0].html.includes('Ouvrir l’administration'));
+  assert.ok(deliveries[0].html.includes('/tutor/administration'));
+  assert.ok(deliveries[0].html.includes('0600000000'));
+});

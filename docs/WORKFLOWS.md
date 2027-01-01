@@ -19,7 +19,7 @@ flowchart LR
   B --> C1[Étape 1 : niveau + matière + objectifs]
   C1 --> C[Étape 2 : coordonnées]
   C --> D[POST /api/leads]
-  D --> E[Compte créé ou modifié]
+  D --> E[Compte créé ou demande séparée si e-mail existant]
   E --> F[GET créneaux par matière]
   F --> G[Étape 3 : créneau et tuteur proposés]
   G --> H[POST first-session-slots]
@@ -33,7 +33,7 @@ flowchart LR
 | --- | --- |
 | Duplication de modale supprimée localement ; recette et compatibilité | `UX-001` dans `roadmap.md` |
 | Étapes découpées localement ; ordre cible et reprise sécurisée à compléter | `UX-003` dans `roadmap.md` |
-| Compte existant modifiable par lead | `TECH-001` dans `TECHNICAL_AUDIT.md` |
+| Compte existant non modifiable par un lead anonyme | `TECH-013` dans `roadmap.md` |
 | Preuve d'identité et concurrence de créneau | `TECH-003` dans `TECHNICAL_AUDIT.md` |
 | Calendrier public de démonstration | `TECH-008` dans `TECHNICAL_AUDIT.md` |
 

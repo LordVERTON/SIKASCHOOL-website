@@ -239,25 +239,36 @@ async function resolveAdminNotifyUsers(
 export async function insertAdminNewStudentNotifications(
   supabase: ServiceSupabase,
   newUser: NewUserRow,
-  intakeDetails?: RegistrationIntakeDetails
+  intakeDetails?: RegistrationIntakeDetails,
+  options?: { existingAccount?: boolean; excludeUserId?: string }
 ): Promise<void> {
-  const admins = await resolveAdminNotifyUsers(supabase);
+  const admins = (await resolveAdminNotifyUsers(supabase)).filter(
+    admin => admin.id !== options?.excludeUserId
+  );
   if (admins.length === 0) {
     return;
   }
   const studentName = `${newUser.first_name} ${newUser.last_name}`.trim();
   const isBackToSchoolOffer = intakeDetails?.campaign === 'back_to_school';
+  const existingAccount = options?.existingAccount === true;
   const adminNotifications = admins.map(admin => ({
     user_id: admin.id,
     type: 'SYSTEM' as const,
-    title: isBackToSchoolOffer
-      ? 'Demande offre de rentrée −15 %'
-      : 'Nouvelle inscription',
-    message: isBackToSchoolOffer
-      ? `${studentName} (${newUser.email}) souhaite profiter de l’offre de rentrée à −15 %.`
-      : `${studentName} (${newUser.email}) vient de s'inscrire sur la plateforme. Veuillez assigner un tuteur à cet élève.`,
+    title: existingAccount
+      ? 'Nouvelle demande — compte existant'
+      : isBackToSchoolOffer
+        ? 'Demande offre de rentrée −15 %'
+        : 'Nouvelle inscription',
+    message: existingAccount
+      ? `${studentName} (${newUser.email}) a envoyé une demande via le formulaire. Un compte existe déjà avec cet e-mail : aucune donnée du compte n’a été modifiée.`
+      : isBackToSchoolOffer
+        ? `${studentName} (${newUser.email}) souhaite profiter de l’offre de rentrée à −15 %.`
+        : `${studentName} (${newUser.email}) vient de s'inscrire sur la plateforme. Veuillez assigner un tuteur à cet élève.`,
     data: {
-      action: 'NEW_STUDENT_REGISTRATION',
+      action: existingAccount
+        ? 'EXISTING_ACCOUNT_LEAD_REQUEST'
+        : 'NEW_STUDENT_REGISTRATION',
+      existing_account: existingAccount,
       student_id: newUser.id,
       student_name: studentName,
       student_email: newUser.email,
@@ -339,7 +350,8 @@ function buildPasswordResetEmailHtml(params: {
 function buildAdminNewStudentHtml(
   student: NewUserRow,
   adminUrl: string,
-  intakeDetails?: RegistrationIntakeDetails
+  intakeDetails?: RegistrationIntakeDetails,
+  existingAccount = false
 ): string {
   const name = `${student.first_name} ${student.last_name}`.trim();
   const details: Array<[string, string | undefined]> = [
@@ -380,7 +392,11 @@ function buildAdminNewStudentHtml(
   });
 
   return `
-  <p>Un nouvel élève s’est inscrit sur ${APP_CONFIG.NAME}.</p>
+  <p>${
+    existingAccount
+      ? 'Une demande a été envoyée depuis le formulaire pour un e-mail déjà associé à un compte. Aucune donnée du compte n’a été modifiée.'
+      : `Un nouvel élève s’est inscrit sur ${APP_CONFIG.NAME}.`
+  }</p>
   <ul>
     <li><strong>Nom :</strong> ${escapeHtml(name)}</li>
     <li><strong>E-mail :</strong> ${escapeHtml(student.email)}</li>
@@ -392,8 +408,14 @@ function buildAdminNewStudentHtml(
       )
       .join('')}
   </ul>
-  <p>Vous pouvez assigner un ou plusieurs tuteurs depuis l’administration (lien direct vers cet élève) :</p>
-  <p><a href="${adminUrl}">Ouvrir les affectations</a></p>
+  <p>${
+    existingAccount
+      ? 'Consultez l’administration pour traiter cette demande sans modifier le compte existant :'
+      : 'Vous pouvez assigner un ou plusieurs tuteurs depuis l’administration (lien direct vers cet élève) :'
+  }</p>
+  <p><a href="${adminUrl}">${
+    existingAccount ? 'Ouvrir l’administration' : 'Ouvrir les affectations'
+  }</a></p>
   `;
 }
 
@@ -588,15 +610,21 @@ export async function sendRegistrationResendEmails(
   options: {
     newUser: NewUserRow;
     intakeDetails?: RegistrationIntakeDetails;
+    existingAccount?: boolean;
   }
 ): Promise<void> {
   const base = getAppBaseUrl();
-  const adminPath =
-    options.newUser.role === 'STUDENT'
+  const adminPath = options.existingAccount
+    ? '/tutor/administration'
+    : options.newUser.role === 'STUDENT'
       ? `/tutor/administration?tab=assignments&studentId=${encodeURIComponent(options.newUser.id)}`
       : '/tutor/administration?tab=assignments';
 
-  if (options.newUser.role === 'STUDENT' || options.newUser.role === 'PARENT') {
+  if (
+    options.existingAccount ||
+    options.newUser.role === 'STUDENT' ||
+    options.newUser.role === 'PARENT'
+  ) {
     const adminEmails = getAdminNewStudentEmailRecipients();
     if (adminEmails.length === 0) {
       return;
@@ -608,13 +636,16 @@ export async function sendRegistrationResendEmails(
       options.intakeDetails?.campaign === 'back_to_school';
     await sendEmail({
       to: adminEmails,
-      subject: isBackToSchoolOffer
-        ? `[${APP_CONFIG.NAME}] [RENTRÉE −15 %] Nouvelle demande : ${studentName}`
-        : `[${APP_CONFIG.NAME}] Nouvelle inscription : ${studentName}`,
+      subject: options.existingAccount
+        ? `[${APP_CONFIG.NAME}] Nouvelle demande — compte existant : ${studentName}`
+        : isBackToSchoolOffer
+          ? `[${APP_CONFIG.NAME}] [RENTRÉE −15 %] Nouvelle demande : ${studentName}`
+          : `[${APP_CONFIG.NAME}] Nouvelle inscription : ${studentName}`,
       html: buildAdminNewStudentHtml(
         options.newUser,
         adminUrl,
-        options.intakeDetails
+        options.intakeDetails,
+        options.existingAccount === true
       ),
     });
   }
