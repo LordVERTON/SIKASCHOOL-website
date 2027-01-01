@@ -184,7 +184,10 @@ L'audit Advisors global n'est donc pas réputé effectué.
 - Révocation des JWT Auth.js et Supabase après reset, logout ou changement de
   sécurité (TM-07) : traitée par le lot du 1er janvier 2027 (`session_version`,
   `revoke_user_sessions`, TTL LiveKit 15 min). Voir la roadmap TECH-006 ; la
-  migration est locale uniquement et la recette déployée reste à faire.
+  migration est appliquée en production depuis le 1er janvier 2027 et la recette
+  réelle (reset, bannissement, rôle, déconnexion globale) a réussi avec des
+  comptes temporaires supprimés. Seul le réglage `jwt_expiry` hébergé reste à
+  faire.
 - Recette applicative déployée, relecture des grants/RLS de toutes les autres tables et recette
   réelle des anciens cookies/tokens ; tests DB/PostgREST et navigateur intégrés.
 - Contrôles Origin/CSRF des autres routes, notamment multipart avatar (TM-11).

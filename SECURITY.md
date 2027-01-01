@@ -54,9 +54,15 @@ of the canonical HTTPS domain and its subdomains.
   simple logout only clears the cookie.
 - Supabase access tokens stay short (`jwt_expiry = 900` in local config; set the
   same value in hosted Auth settings). LiveKit tokens are capped at 15 minutes.
-- Migration `20270101120000_session_version_revocation.sql` is local only at
-  this date; production is not migrated yet, and existing cookies must sign in
-  again once it is deployed.
+- Migration `20270101120000_session_version_revocation.sql` was applied to
+  production on 1 January 2027 after backups. The production check verified
+  that the migration executor (postgres) owns the function and can delete in
+  `auth.sessions`; cookies were refused and Supabase sessions deleted after
+  password reset, ban, role change and global logout. Existing Auth.js cookies
+  without a generation must sign in again. Hosted `jwt_expiry` still needs to be
+  set to 900 seconds; the current CLI account cannot read or write hosted Auth
+  config (403), so use the Dashboard or a Management API token with
+  `auth_config_write`.
 
 Authorization and payments — 14 November 2026
 
