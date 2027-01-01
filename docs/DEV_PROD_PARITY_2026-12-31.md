@@ -2,7 +2,7 @@
 
 Les **20 migrations** du dépôt sont appliquées dans PostgreSQL Docker local et dans le projet Supabase de production `ozgfoygyhvhhemneiiny`. La comparaison réelle du schéma applicatif ne présente **aucune différence**. Les données restent propres à chaque environnement ; aucune donnée de production n'a été importée en local.
 
-Dernier contrôle de parité : **1er janvier 2027 à 11:51:11 UTC**. Migration appliquée le 31 décembre ; recette reprise le 1er janvier après redémarrage de Docker Desktop.
+Dernier contrôle de parité : **1er janvier 2027 à 13:41:42 UTC**. Migration appliquée le 31 décembre ; recette reprise le 1er janvier après redémarrage de Docker Desktop.
 
 ## Contrat de base de données
 
@@ -55,6 +55,6 @@ npm run supabase:check-parity
 
 `test:preview` compile avec des identifiants de services vides, démarre temporairement sur 3100 et vérifie accueil public, redirections, refus API et absence de requête navigateur vers une base. Il remplace le build `.next` courant ; relancer un build normal avant un `npm start` normal.
 
-Résultats exécutés : **209 tests unitaires réussis**, lint sans avertissement, TypeScript et build Node 24.22.0 réussis ; compilation Preview sans clés et recette navigateur réussies. Les 27 contrôles HTTP réels sur les quatre rôles vérifient notamment les totaux financiers canoniques et les refus admin. Les 14 scénarios navigateur existants passent, avec comptes temporaires nettoyés ; les mutations de récupération/annulation y sont simulées. Le webhook HTTP signé synthétique vérifie le handler et la vraie RPC locale, avec signature invalide, impayé, quatre replays et échec sûr. Aucun paiement externe n'est effectué.
+Résultats exécutés : **225 tests unitaires réussis**, lint sans avertissement, TypeScript et build Node 24.22.0 réussis ; compilation Preview sans clés et recette navigateur réussies. Les 27 contrôles HTTP réels sur les quatre rôles vérifient notamment les totaux financiers canoniques et les refus admin. Les 14 scénarios navigateur existants passent, avec comptes temporaires nettoyés ; les mutations de récupération/annulation y sont simulées. Le webhook HTTP signé synthétique vérifie le handler et la vraie RPC locale, avec signature invalide, impayé, quatre replays et échec sûr. Aucun paiement externe n'est effectué.
 
 Les contrôles locaux ne clôturent pas TECH-006, TECH-010 ou SK-001 dans leur ensemble. Les critères non démontrés restent ouverts dans [la roadmap](roadmap.md).

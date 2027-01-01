@@ -464,7 +464,7 @@ datées sont conservées dans l'[historique](#historique-documentaire).
   - Critères d'acceptation :
     - [ ] Chaque P0 a une preuve automatisée.
     - [ ] CI bloque une régression lint/type/build/test.
-  - Lot du 31 décembre, vérifié le 1er janvier : Docker Supabase démarré ; **20 migrations appliquées localement et en production**, aucune différence sur le schéma applicatif comparé. Seed canonique rejoué dans PostgreSQL jetable, types régénérés depuis la base locale, commandes de comparaison réutilisables. Configuration locale consolidée ; secrets Production limités à Production, Development Docker, Preview public sans accès DB. **209 tests**, 27 lectures HTTP authentifiées, 14 scénarios navigateur et webhook local signé réussis ; preview compilée et testée sans clés. Les preuves et limites sont consignées dans [le rapport de parité](DEV_PROD_PARITY_2026-12-31.md). Les autres P0 et les E2E complets restent ouverts.
+  - Lot du 31 décembre, vérifié le 1er janvier : Docker Supabase démarré ; **20 migrations appliquées localement et en production**, aucune différence sur le schéma applicatif comparé. Seed canonique rejoué dans PostgreSQL jetable, types régénérés depuis la base locale, commandes de comparaison réutilisables. Configuration locale consolidée ; secrets Production limités à Production, Development Docker, Preview public sans accès DB. **225 tests**, 27 lectures HTTP authentifiées, 14 scénarios navigateur et webhook local signé réussis ; preview compilée et testée sans clés. Les preuves et limites sont consignées dans [le rapport de parité](DEV_PROD_PARITY_2026-12-31.md). Les autres P0 et les E2E complets restent ouverts.
 
 <a id="tech-011"></a>
 
