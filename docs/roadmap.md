@@ -606,6 +606,12 @@ datées sont conservées dans l'[historique](#historique-documentaire).
 
 ## Phase 6 — Tests, CI et observabilité
 
+<a id="at-12"></a>
+
+- [x] **[P2][DX][AT-12] Installer Agent Toolkit 1.1.0 en local**
+  - Validation : manifeste conforme, test_ticket.py OK, second --apply sans écriture, sync.py --check conforme.
+  - Codex skills/list : 12 skills actifs dont $at-deliver-ticket. Freebuff et Claude restent à confirmer.
+
 <a id="tech-010"></a>
 
 - [ ] **[P1][TEST][DX][TECH-010] Construire le filet de sécurité et la CI**

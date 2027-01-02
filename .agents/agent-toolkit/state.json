@@ -8,9 +8,17 @@
       "mode": "copy",
       "sha256": "857059752236a85e3fce54419be0462e88dd7a53c8dc5f87c9753daa8c0441ae"
     },
+    ".agents/agent-toolkit/TICKETS.md": {
+      "mode": "copy",
+      "sha256": "dbced92fe2edff6bc68282c7d2dfff3a13a25d6fc6e641a2bd31e265ed04bb26"
+    },
     ".agents/agent-toolkit/TOOLS.md": {
       "mode": "copy",
       "sha256": "817ae60f5712a6266bb3ac425269856dc1b3867f79df55cda6218dcf932f8b16"
+    },
+    ".agents/agent-toolkit/ticket.py": {
+      "mode": "copy",
+      "sha256": "e059393dd4efbd2fccda5f5f011274a879f8014be9be6d2c1d68ab280837b453"
     },
     ".agents/skills/at-code-review/SKILL.md": {
       "mode": "copy",
@@ -23,6 +31,10 @@
     ".agents/skills/at-debugging/SKILL.md": {
       "mode": "copy",
       "sha256": "7a37bd5a87510dc08b812839dd0a6163ec9b5f7923931331becf23b127da0e2f"
+    },
+    ".agents/skills/at-deliver-ticket/SKILL.md": {
+      "mode": "copy",
+      "sha256": "f0dcf0aa9fef72b7c04299cd7e3fdf537aea9c73c286fe26c92cdffcee0994ef"
     },
     ".agents/skills/at-next-react/SKILL.md": {
       "mode": "copy",
@@ -68,6 +80,10 @@
       "mode": "copy",
       "sha256": "7a37bd5a87510dc08b812839dd0a6163ec9b5f7923931331becf23b127da0e2f"
     },
+    ".claude/skills/at-deliver-ticket/SKILL.md": {
+      "mode": "copy",
+      "sha256": "f0dcf0aa9fef72b7c04299cd7e3fdf537aea9c73c286fe26c92cdffcee0994ef"
+    },
     ".claude/skills/at-next-react/SKILL.md": {
       "mode": "copy",
       "sha256": "597701e6e3d05d3607b7be1f51b7d291a4197b80a863b50bc9fdabf10f6b6a8c"
@@ -105,8 +121,8 @@
       "sha256": "47572b2ee7e1e455168b5b88ba9855a0a0b6322487299c4a2850fd8e8cd9a807"
     }
   },
-  "manifest_sha256": "c29ea91112dff66d0219b7498d8d176fca5add5bf21a6f26ce43ff8cb238a521",
+  "manifest_sha256": "f410808ae51cbc52ffe3179e92812318ea065fe3972b1a352cbca4ebd1fd4d54",
   "project": "sikaschool",
   "schema": 1,
-  "toolkit_version": "1.0.0"
+  "toolkit_version": "1.1.0"
 }
