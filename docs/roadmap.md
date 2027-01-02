@@ -47,15 +47,20 @@ cette réorganisation. TECH-001 et TECH-002 restent clos sur leur périmètre li
 
 Référence : checkout `Documents/Projets IT/SIKASCHOOL/SIKASCHOOL-website` sur
 **LORDVERTON**, branche `main`, commit
-`b23ce151a525c82f02ba854606c79fcff881b866`. `origin/main` et
-`git ls-remote --heads origin main` donnent ce même SHA. Le worktree contient
-des modifications locales non commitées, préservées et non attribuées à cette
-mise à jour documentaire : `lib/stripe-webhook.ts`,
-`scripts/stripe-webhook.test.mjs`, `scripts/stripe-webhook.integration.mjs`,
-`lib/subscription-display.ts`, `app/student/paiements/page.tsx` et
-`scripts/subscription-display.test.mjs`. Cette mise à jour ne modifie que la
-roadmap, sans commit, push, migration, déploiement, configuration ni action en
-production.
+`b23ce151a525c82f02ba854606c79fcff881b866` au début du contrôle, identique à
+`origin/main` et à la lecture distante de `main`. Le checkout a reçu des travaux
+concurrents jusqu'à `78a45b63dd6ba63306d152f1727ab346c0b1ced0` sur `main`.
+Les constats ci-dessous intègrent les commits intermédiaires et les rapports
+actualisés ; ils ne sont donc pas limités à `b23ce15`. Une modification de
+`next-env.d.ts` apparue en parallèle est préservée. Cet audit ne réalise que des
+éditions de la roadmap, sans lancer de commit, push, migration, déploiement,
+configuration ou action en production ; les opérations concurrentes ne sont
+pas les siennes.
+
+Dernière lecture distante pendant cet audit : `main` pointe sur
+`ca751e0c2ca83f79543cf472ee8e05dbefcfd530`, soit **8 commits derrière le HEAD
+local `78a45b6`**, sans divergence d'ascendance. Les corrections locales récentes
+ne sont donc pas réputées publiées ou déployées par leur seule présence ici.
 
 Sources Notion : fiches consolidées [Code, fonctionnalités et refonte](https://app.notion.com/p/439173c57e0481a28cd7f59546cf5bd3?pvs=204)
 et [Marketing et promotion](https://app.notion.com/p/439173c57e04811bb75ff46294b73528?pvs=204),
@@ -73,12 +78,13 @@ de production, et un résultat historique reste daté.
 | Priorité / référence unique | État rapproché | Prochaine preuve ou décision requise |
 | --- | --- | --- |
 | P0 — [TECH-003](#tech-003), [SK-011](#sk-011) | Partiel : inscription sans créneau possible, mais POST public encore fondé sur l'e-mail ; pas de reprise durable vérifiée ni de preuve transactionnelle contre les courses. | Identité vérifiée, lien parent/élève effectif, réservation atomique, reprise après déconnexion ; tests négatifs et concurrence. |
-| P0 — [SK-001](#sk-001) | Partiel : achat atomique et RPC/tests de remboursement et facture refusée committés (`e6df728`, `4156934`, `b23ce15`) ; corrections locales non commitées pour Invoice Payments, l'affichage `past_due` et la projection `cancel_at` (webhook 16/16, type-check). Parcours d'achat d'abonnement, garde `409`, retour vers l'espace paiements, libellé « Partiellement remboursé » et montants remboursés testés (`checkout-return` 9/9, `payments-catalog` 16/16, `payments-overview` 1/1) ; options de règle de remboursement documentées, décision métier attendue. | Choisir la règle de crédits après remboursement (A–D) ; recetter refus/3DS et paiement parent en sandbox. Schéma et comportement de production non revérifiés dans cet audit. |
+| P0 — [SK-001](#sk-001) | Partiel : les six défauts ont des corrections dans le code récent ; Invoice Payments, `cancel_at`, montants remboursés et CTA sont présents. Les cartes et la recette hébergée restent à finaliser. | Recetter refus, 3DS, paiement parent et remboursements/abonnement en sandbox ; conserver le plafond sans dette confirmé et vérifier la concurrence d’achat. Pas de nouvelle recette de production. |
 | P0 — [SK-008](#sk-008) | Partiel : sonde administrative en lecture seule et runbook présents. | Surveillance/alerte/rétablissement et restauration isolée avec RPO/RTO, destinataire et responsable approuvés. |
 | P0 — [SK-003](#sk-003) | À reproduire : lien d'historique corrigé ; incident initial depuis un tuteur sans URL/preuve de résolution. | Obtenir URL, rôle et étapes, reproduire puis recetter le parcours tuteur → réservation → connexion/reprise. |
 | P0 — [TECH-006](#tech-006), [TECH-013](#tech-013), [TECH-014](#tech-014), [TECH-015](#tech-015) | Corrections et preuves datées déjà consignées ci-dessous ; couverture globale encore partielle. MFA a une recette déployée contrôlée, hors SMS réel. | Finir la matrice d'accès et les recettes déployées manquantes, l'ordonnancement des transitions et le réglage de durée JWT hébergé. Twilio reste reporté par décision, sans réouvrir les contrôles MFA déjà prouvés. |
-| P0 — [TECH-007](#tech-007) | Partiel : dépendances et plan de correction documentés, dont alertes restantes et en-têtes. | Exécuter le plan compatible et refaire l'audit ; les nombres d'alertes historiques ne sont pas un nouvel audit de ce SHA. |
-| P1 — [SK-002](#sk-002), [SK-006](#sk-006), [UI-001](#ui-001), [A11Y-001](#a11y-001), [A11Y-002](#a11y-002) | Partiel : socle V2, statuts centralisés et recettes publiques historiques ; pas de recette exhaustive actuelle ni lecteur d'écran réel. | Inventaire ci-dessous, validation des contenus, statuts partiels de remboursement et recette des rôles/mobile/accessibilité. |
+| P0 — [TECH-007](#tech-007) | Partiel : plan de dépendances restant ; HSTS et CSP en observation versionnés dans `faa0d8b`, avec tests. | Refaire l'audit des dépendances et vérifier les en-têtes réellement déployés ; une CSP Report-Only n'impose pas de blocage. |
+| P1 — [SK-002](#sk-002), [SK-006](#sk-006), [UI-001](#ui-001), [A11Y-001](#a11y-001), [A11Y-002](#a11y-002) | Partiel : socle V2, statuts dont remboursement partiel, landmarks/labels/drawers corrigés dans les commits du 2 janvier. | Inventaire ci-dessous, validation des contenus, recette globale des rôles/mobile et lecteur d'écran réel ; les tests de source ne remplacent pas cette recette. |
+| P1 — [TECH-010](#tech-010) | Rapport DB du 2 janvier : 26 versions en production pour 27 fichiers locaux ; RPC remboursement à quatre arguments présente. | Décision opérateur sur `20270102130000_explicit_tutor_roles.sql` (change des rôles et révoque des sessions), puis vérification autorisée de parité complète. Le dernier contrôle complet de schéma reste celui du 1er janvier. |
 | P1 — [SK-013](#sk-013) | Clos sur sa recette d'envoi Resend du 30 décembre 2026 (domaine, DNS, variables, envoi réel). Le domaine actif est `sikaschool.com` ; `sikaschool.app` n'est plus utilisé selon le propriétaire (2 janvier 2027). Le contrôle HTTPS/parcours public/erreurs runtime et la recette finale ne sont pas rejoués ici. | Conserver les preuves existantes ; planifier la recette publique finale sur `.com`. Aucune suppression `.app` ni action fournisseur/production à faire dans cet audit. Le contrôle général du site reste dans SK-006/TECH-012. |
 | P1 — [SK-015](#sk-015) | Partiel, nouvel écart qualifié : visio (LiveKit), minuteur et évaluations existent ; tableau blanc et parcours pédagogique complet non démontrés. | Valider le périmètre, puis recette à deux comptes ordinateur/tablette avec droits et confidentialité ; réutiliser les transitions déjà suivies en phase 4. |
 | P2 — [SK-005](#sk-005) | Terminé selon la fiche Notion consolidée ; aucun master, format ni droit contrôlé dans cet audit. | Retrouver et contrôler le master et les droits avant réutilisation, sans relancer la production ni réactiver l'ancienne tâche. |
@@ -108,7 +114,7 @@ automatique de widgets ni nouvelle numérotation des tickets existants.
 | Checklist de mise en ligne | Constat et preuve disponible | Ticket / reste |
 | --- | --- | --- |
 | HTTPS, secrets hors front | Configuration et contrôles historiques consignés dans `DEV_PROD_PARITY_2026-12-31.md` et STRIPE_SETUP ; aucun secret ouvert ni contrôle distant refait ici. | TECH-007 P0, TECH-010 P1 : vérifier certificats, en-têtes et périmètre des variables sur livraison autorisée. |
-| Mentions légales, confidentialité, CGU/CGV, cookies | Page `/donnees-personnelles` et lien footer présents. Approbation juridique, exhaustivité des textes et consentement non établis. | SK-006 P1, UX-002 P0, TECH-016 P1 : validation métier/juridique avant clôture. |
+| Mentions légales, confidentialité, CGU/CGV, cookies | Pages `/donnees-personnelles` et `/cgv`, liens footer et réservation présents ; CGV enrichies dans `c3f495e`/`39509ff`. Approbation juridique, mentions et consentement effectif restent à vérifier. | SK-006 P1, UX-002 P0, TECH-016 P1 : validation métier/juridique avant clôture. |
 | Sauvegarde et restauration | Rapports historiques de migrations/parité et runbook `DATABASE_OPERATIONS.md` ; aucune restauration complète prouvée. | SK-008 P0 : exercice isolé, intégrité, droits et RPO/RTO. |
 | Responsive, contraste, images/vitesse, textes alternatifs | Recettes V2 aux sept largeurs et optimisations d'images existantes ; ni couverture exhaustive actuelle ni CWV p75 de production. | UI-001 P0, A11Y-001/002, UX-005 P1, PERF-001 P2 : recette/mesures et inventaire des alternatives. |
 | Titres/métadonnées, favicon, Open Graph | `app/(site)/head.tsx` et favicons présents ; OG relatif et variante `www` dans la source, pas de validation des rendus de partage/canonique. | TECH-012 P2 : metadata, domaine unique et partage social. |
@@ -128,7 +134,7 @@ Notion. Source : fiche consolidée [Marketing et promotion](https://app.notion.c
 | Carrousel Canva rentrée | À préparer après validation de l'offre : accroche, bénéfice, offre, exports, lien Canva éditable, légendes et textes alternatifs ; dépend de SK-009. | [SK-010](#sk-010) P2. |
 | YouTube Ads | À cadrer et valider humainement : audiences, zone, budget, calendrier, KPI, UTM/consentement, test A/B ; aucun lancement ni dépense automatique. | [SK-007](#sk-007) P2. |
 | Vidéo pour les stages | Fiche Notion consolidée marquée « Terminé » ; master, formats, sous-titres et droits non contrôlés ici. Ne pas relancer la production ni rouvrir la tâche archivée. | [SK-005](#sk-005) P2 ; validation éditoriale et droits requis avant réutilisation. |
-| Calendrier de publication (Instagram, LinkedIn, TikTok) | Suivi administratif à réaliser dans Notion : sujets, canaux, textes/visuels, validations, accès et contenus réellement publiés ; aucun contenu ni accès vérifié ici. | Fiche Marketing ; aucun ticket code tant que le besoin n'est pas validé. |
+| Calendrier de publication (Instagram, LinkedIn, TikTok) | Suivi administratif dans Notion : sujets, canaux, textes/visuels, validations, accès TikTok avec Ruudy et contenus réellement publiés ; aucun contenu ni accès vérifié ici. Le 15 décembre 2027 est une échéance historique de suivi, pas une date de lancement. | Fiche Marketing ; aucun ticket code tant que le besoin n'est pas validé. |
 | Test Pazi.ai | Expérimentation commerciale à cadrer : objectif chiffré, période courte, coût/consommation, validation humaine avant contact, publication ou dépense ; aucune donnée élève/mineur ni identifiant privilégié, vigilance sur les frais de 10 % et les tarifs à revérifier. | Fiche Marketing ; aucun paiement ni outil activé. |
 | Pistes Orlane / ECAM | Pistes historiques de partenariat et de contenu à réexaminer seulement si elles redeviennent d'actualité ; aucun engagement ni preuve actuelle. | [Orlane](https://app.notion.com/p/380173c57e048161a1b7db7bb48741d3), [ECAM](https://app.notion.com/p/380173c57e04817aa334da15e2dea4a5). |
 | Migration du domaine `sikaschool.com` (suite opérationnelle) | Domaine `.com` actif ; `.app` n'est plus utilisé selon le propriétaire (2 janvier 2027). Reste à contrôler : recette publique finale, erreurs runtime et dépendances éventuelles sur `.com`. Aucune action Vercel/Resend faite dans cet audit. | [SK-013](#sk-013) P1 ; preuves Resend du 30 décembre conservées. |
@@ -148,7 +154,7 @@ Source : [fiche Notion du skill](https://app.notion.com/p/429173c57e0481459badec
 
 - **P0 sécurité et intégrité :** finaliser la recette Stripe/SK-001 (dont remboursements et cartes d'abonnement), l'identité et la réservation atomique (TECH-003/SK-011), les permissions/transitions (TECH-006/TECH-013/TECH-014/TECH-015), la disponibilité et la restauration (SK-008), ainsi que les dépendances (TECH-007).
 - **P1 produit et contenus :** qualifier et recetter SK-015, terminer les recettes de statuts/accessibilité/site (SK-002, SK-006, UI-001, A11Y-001/002), puis obtenir les validations métier et éditoriales pour SK-004, SK-009 et SK-010.
-- **Blocages :** décisions commerciales, juridiques et de prix ; accès Vercel/Resend non revérifiés pour la recette publique finale ; Twilio SMS reste reporté par décision ; aucune preuve de production n'est revendiquée par cette synchronisation documentaire.
+- **Blocages :** décisions commerciales, juridiques et de prix ; accès Vercel/Resend non revérifiés pour la recette publique finale ; migration de rôles en attente ; Twilio SMS reste reporté par décision ; aucune nouvelle preuve de production n'est revendiquée par cette synchronisation documentaire.
 
 **Audit documentaire demandé dans Notion :** ce rapprochement conserve les
 identifiants, les états datés et les preuves, mais n'est pas un audit complet
@@ -159,16 +165,21 @@ restent dans leurs fiches : UI-001/SK-006 et TECH-010 reçoivent uniquement les
 écarts propres à SikaSchool. Aucun nouveau skill, service ou chantier transversal
 n'est déclaré livré par cette mise à jour.
 
-**Vérifications de cet audit :** lecture de `AGENTS.md`, du skill de passation,
-de l'état Git local/distant, du diff de la roadmap et des fichiers/tests ciblés.
-Sous Node **26.8.2**, la commande
-`node --test scripts/stripe-webhook.test.mjs scripts/subscription-display.test.mjs scripts/status-labels.test.mjs scripts/payments-catalog.test.mjs scripts/payments-overview.test.mjs scripts/first-session-booking.test.mjs scripts/checkout-return.test.mjs`
-a donné **54 tests réussis, 0 échec** ; `npm run type-check` a réussi après l'ajout de `cancel_at`, de la garde d'abonnement, du retour paiements et de l'affichage des remboursements. Ces tests incluent les modifications
-locales non commitées citées plus haut et ne certifient donc pas leur livraison
-au SHA de référence. Aucun test Docker/DB, navigateur, paiement, envoi d'e-mail,
-lint ou build n'a été relancé dans cet audit documentaire ; les preuves
-antérieures datées restent historiques. Le diff, les liens locaux et les ancres
-de la roadmap sont contrôlés après édition.
+**Vérifications :** lecture des consignes, code et tests ciblés, état Git
+local/distant et diff documentaire. Un contrôle précédent, déjà consigné,
+rapportait 54 tests réussis sous Node 26.8.2 et un type-check réussi ; ce résultat
+reste historique, Node 24.x étant la version déclarée du projet.
+
+Contrôle de reprise sur `78a45b6` sous **Node 24.22.0** : **77 tests réussis,
+0 échec**, avec
+`node --test scripts/stripe-webhook.test.mjs scripts/payments-catalog.test.mjs scripts/status-labels.test.mjs scripts/first-session-booking.test.mjs scripts/subscription-display.test.mjs scripts/checkout-return.test.mjs scripts/payments-overview.test.mjs scripts/refund-approval.test.mjs scripts/a11y-accessibility.test.mjs scripts/security-headers.test.mjs`.
+Ce sont des tests de fonctions, handlers simulés ou sources ; ils ne prouvent
+pas une transaction Stripe hébergée ni le déploiement. Aucun test Docker/DB,
+navigateur, paiement, envoi d'e-mail, lint, type-check ou build relancé dans cette
+reprise documentaire. Les rapports DB et recettes antérieurs sont cités avec
+leur date et leur portée. Diff sans erreur de whitespace ; **233 liens locaux
+et ancres contrôlés, aucune cible manquante ni identifiant HTML dupliqué**
+(253 liens au total, liens externes non parcourus). Aucun statut Notion modifié.
 
 ## Matrice impact / effort
 
@@ -204,7 +215,7 @@ de la roadmap sont contrôlés après édition.
 | [SK-002](#sk-002) | Homogénéiser les statuts français | Medium | Medium | Medium | P1 |
 | [SK-003](#sk-003) | Diagnostiquer et corriger la 404 depuis un tuteur | High | Medium | High | P0 |
 | [SK-004](#sk-004) | Préparer les futurs stages et les accès sociaux | High | Medium | Medium | P1 |
-| [SK-005](#sk-005) | Produire la vidéo des stages | Medium | Medium | Medium | P2 |
+| [SK-005](#sk-005) | Vidéo terminée selon Notion, contrôler avant réutilisation | Medium | Medium | Medium | P2 |
 | [SK-006](#sk-006) | Actualiser et recetter le site | High | High | Medium | P1 |
 | [SK-007](#sk-007) | Planifier YouTube Ads sans lancement automatique | Medium | Medium | High | P2 |
 | [SK-008](#sk-008) | Surveiller la disponibilité DB et préparer la reprise | High | Medium | High | P0 |
@@ -305,6 +316,7 @@ datées sont conservées dans l'[historique](#historique-documentaire).
   - Travail : mise à jour compatible prioritaire de Next.js, audit des alertes restantes, tests de régression, inventaire CSP/HSTS.
   - Lot du 14 novembre : Next.js et ESLint config 16.4.6, Zod 4.6.6, correctifs transitifs compatibles. Dernier audit : 0 critique, 3 hautes (Nodemailer et sa chaîne de dépendances Auth.js), 7 modérées (outils de développement). `SECURITY.md` décrit les en-têtes configurés et l'absence de CSP/HSTS versionnés ; vérification en production encore nécessaire.
   - Contrôle du 1er janvier 2027 : l'audit lancé pendant le lot Stripe a signalé `cross-spawn` 7.0.6 comme critique pour l'exécution Windows. Le lockfile le passe à **7.1.2**, hors des plages signalées, sans changement d'API applicative ; lint, types, 225 tests et build Node 24 passent. L'audit après correction compte **0 critique, 8 hautes et 9 modérées**. Les autres alertes et les en-têtes ne sont pas déclarés résolus par ce correctif ciblé.
+  - Actualisation du 2 janvier 2027 : `faa0d8b` versionne HSTS et une CSP **Report-Only**, avec tests dans `scripts/security-headers.test.mjs` réussis dans la reprise Node 24. `SECURITY.md` est actualisé. Le constat historique d’absence de CSP/HSTS ne décrit donc plus le code ; le déploiement, les violations et le passage éventuel à une CSP imposée restent à recetter. Aucun nouvel audit npm exécuté ici.
   - Plan de mise à jour `next-auth` / `nodemailer` (1er janvier 2027, à exécuter) : l'alerte `next-auth`/`@auth/core` provient uniquement de `nodemailer`, présent en peer `^7.0.7 || ^8.0.5` ; `next-auth` n'a **aucune version corrigée publiée** (dernière beta.32, `@auth/core` 0.41.3, et la suggestion npm `next-auth@1.12.1` n'existe pas). Ne pas rétrograder vers v4 (même dépendance vulnérable) et ne pas lancer `npm audit fix --force`. Seul `lib/registration-emails.ts` utilise nodemailer (objet d'options `host`/`port`/`secure`/`auth` et `sendMail` standard), et la production envoie par Resend. Étapes : (1) `nodemailer` 8.0.11 → 11.4.1 et suppression de `@types/nodemailer` (types inclus depuis 10.x), lockfile mis à jour ; (2) `npm ci --legacy-peer-deps` car le peer `@auth/core` n'accepte pas encore 11 (aucun provider e-mail Auth.js configuré, donc aucun appel runtime) ; (3) durcir `sendEmail` pour valider les adresses et journaliser `EENVELOPE` sans interrompre l'appelant ; (4) recette : `npm test`, `lint`, `type-check`, `build`, envoi réel via Mailpit local (succès + échec SMTP) et parcours inscription/réinitialisation, `test:preview`, `test:local-env`, `test:browser`, `test:webhook-local`, `test:db`, `test:access-db`, `supabase:check-parity`, puis `npm audit` attendu sans alerte nodemailer/next-auth ; (5) consigner la veille `@auth/core` pour élargir le peer à nodemailer 11 et retirer l'exception `--legacy-peer-deps`, retour arrière par revert du lockfile sans migration DB.
   - Critères d'acceptation :
     - [x] Aucune vulnérabilité critique connue ne reste dans le lockfile validé (audit npm du 14 novembre, build et régressions locaux).
@@ -323,6 +335,7 @@ datées sont conservées dans l'[historique](#historique-documentaire).
   - Lot du 14 novembre : récupération du mot de passe, alertes et confirmations migrées vers ce dialog partagé, titres/descriptions associés, Échap et focus testés ; captures mobile/desktop et clair/sombre. La recette lecteur d'écran reste ouverte.
   - Critères d'acceptation :
     - [x] Aucun focus n'atteint l'arrière-plan des modales publiques testées (réservation et menu mobile) ; le choix du tuteur utilise la même primitive.
+    - Complément du 2 janvier : `ca751e0`, `da89e71` et `4e0bcdf` corrigent main/skip links, labels et drawers mobiles élève/tuteur ; tests de source `scripts/a11y-accessibility.test.mjs` réussis. La présence du script navigateur `verify-a11y-2027-01.mjs` n’est pas sa nouvelle exécution dans cet audit ; le lecteur d’écran reste à recetter.
     - [ ] La navigation par landmarks/titres est valide au lecteur d'écran.
 
 <a id="ux-002"></a>
@@ -606,6 +619,8 @@ datées sont conservées dans l'[historique](#historique-documentaire).
     - [ ] CI bloque une régression lint/type/build/test.
   - Lot du 31 décembre, vérifié le 1er janvier : Docker Supabase démarré ; **20 migrations appliquées localement et en production**, aucune différence sur le schéma applicatif comparé. Seed canonique rejoué dans PostgreSQL jetable, types régénérés depuis la base locale, commandes de comparaison réutilisables. Configuration locale consolidée ; secrets Production limités à Production, Development Docker, Preview public sans accès DB. **225 tests**, 27 lectures HTTP authentifiées, 14 scénarios navigateur et webhook local signé réussis ; preview compilée et testée sans clés. Les preuves et limites sont consignées dans [le rapport de parité](DEV_PROD_PARITY_2026-12-31.md). Les autres P0 et les E2E complets restent ouverts.
 
+  - Parité actualisée, rapport `78a45b6` du 2 janvier 2027 : **26 migrations en production pour 27 fichiers locaux**, aucune version distante absente du dépôt ; seule `20270102130000_explicit_tutor_roles.sql` reste non appliquée. Cette migration change des rôles et révoque des sessions : décision opérateur préalable, aucune application dans cet audit. La comparaison complète du schéma n’a pas été relancée ; dernier contrôle complet documenté le 1er janvier. Les signatures RPC vérifiées en production ne suffisent pas à déclarer tous les schémas synchronisés. [Rapport actualisé](DEV_PROD_PARITY_2026-12-31.md).
+
 <a id="tech-011"></a>
 
 - [ ] **[P2][DX][WORKFLOW][TECH-011] Rendre erreurs et funnel observables**
@@ -620,7 +635,7 @@ datées sont conservées dans l'[historique](#historique-documentaire).
 
 ## Backlog complémentaire SIKASCHOOL — demandes du 17 octobre 2026
 
-Les demandes initiales SK-001 à SK-011 restent ouvertes. SK-012, ajoutée le 29 décembre 2026, dispose de son propre périmètre et de preuves de réalisation ci-dessous. Les critères des demandes ouvertes devront être vérifiés lors de leur réalisation. Les liens et chemins cités sont relatifs au dépôt, sauf les références Notion. Les livrables de communication seront produits et validés séparément de cette mise à jour Markdown.
+Les demandes initiales SK-001 à SK-011 conservent leurs identifiants ; SK-005 est terminée selon Notion et n'est pas réactivée. SK-012, SK-013 et SK-014 ont des preuves datées sur leurs périmètres respectifs. SK-015 qualifie l'écart pédagogique transmis depuis la fiche consolidée Code. Les critères des demandes ouvertes restent à vérifier lors de leur réalisation. Les liens et chemins cités sont relatifs au dépôt, sauf les références Notion. Les livrables et décisions marketing restent suivis dans la fiche Notion consolidée, séparément des critères techniques.
 
 ### Critiques : intégrité des paiements, réservation, disponibilité DB et inscription
 
@@ -629,7 +644,7 @@ Les demandes initiales SK-001 à SK-011 restent ouvertes. SK-012, ajoutée le 29
 - [ ] **[P0][PAYMENT][SECURITY][SK-001] Finaliser Stripe**
   - Catégories : paiement, sécurité ; Impact : élevé ; Effort : élevé ; Risque : élevé (montants, crédits et droits).
   - Notion : https://app.notion.com/p/3fc173c57e048172b971e4d20bd74c78
-  - État vérifié : Checkout existe pour packs, séances et abonnements, avec métadonnées élève/plan, codes promotionnels autorisés et création de facture pour les paiements uniques. Portail, consultation, signature webhook et handlers abonnement/remboursement existent. `addCredits` lit puis écrit le solde et le ledger sans transaction ni référence unique appliquée ; son contrôle d'existence ne bloque pas le replay. La migration initiale rend `stripe_checkout_session` unique, mais pas `stripe_invoice_id`, pourtant utilisé comme cible d'upsert. Le remboursement met seulement le paiement à `REFUNDED`. Certaines erreurs DB sont journalisées sans provoquer de retry.
+  - État initial historique, remplacé par les lots suivants : Checkout existait pour packs, séances et abonnements, avec métadonnées élève/plan, codes promotionnels et facture pour paiements uniques. L'ancien `addCredits` n'était pas transactionnel, l'unicité facture manquait et le remboursement ne reprenait pas les crédits. Ne pas utiliser ce constat initial pour décrire le code actuel : TECH-002 et les RPC du 1er janvier ont depuis remplacé ces écritures.
   - Fichiers vérifiés : `lib/stripe.ts`, `lib/payments-catalog.ts`, `app/api/student/payments/checkout/route.ts`, `app/api/webhooks/stripe/route.ts`, `app/api/student/payments/portal/route.ts`, `app/api/student/payments/overview/route.ts`, `lib/student-access.ts`, `supabase/migrations/20260101120000_initial_schema.sql`, `supabase/migrations/20260912143000_move_users_to_supabase_auth.sql`, [STRIPE_SETUP.md](STRIPE_SETUP.md), [workflow paiements](workflows/04-payments.md).
   - Travail : auditer l'existant puis finaliser les parcours d'achat, renouvellement, échec, annulation, remboursement et accès aux factures ; réconcilier catalogue affiché, montants payés, ledger et droits. Faire réaliser l'atomicité dans TECH-002, y compris l'unicité de l'attribution par facture afin que deux types d'événements relatifs à une même facture ne créditent pas deux fois. Vérifier le statut de paiement avant attribution, les erreurs/retries DB et les événements désordonnés. Corriger ensuite les garanties excessives et les références `users` devenues `profiles` dans les guides. Préparer une checklist go-live avec responsable, configuration test/live, fiscalité, réconciliation et retour arrière.
   - Lot du 14 novembre : TECH-002 livré localement ; Checkout parent renvoyé vers `/family/paiements`, erreurs sûres, pages success/cancel respectant l'espace du rôle et sans promesse de crédit/prélèvement non vérifiée. Abonnements synchronisés depuis l'état courant Stripe, événement d'échec tardif empêché de déclasser un paiement payé/remboursé ; remboursement partiel ne classe plus le total comme remboursé. Guides corrigés. Recette Stripe test, factures réelles et politique de reprise des crédits remboursés restent ouverts.
@@ -640,7 +655,21 @@ Les demandes initiales SK-001 à SK-011 restent ouvertes. SK-012, ajoutée le 29
   - Règle de remboursement des crédits validée et implémentée localement le 2 janvier 2027 : option B + garde-fou C. Migration `20270102120000_cap_stripe_refund_without_debt.sql` : `apply_stripe_refund` plafonne le retrait au solde disponible, refuse sans validation explicite (`p_manual_approval = true`) quand le retrait dépasse les séances restantes, et ne crée jamais de solde négatif. Exemple pack 8 séances/144 €, 5 consommées, 3 restantes, remboursement 72 € : refusé sans validation, puis 3 séances retirées et solde 0 après validation. Tests `scripts/stripe-credits.integration.mjs` (12 scénarios : dans le solde, plafonnement, refus, replay, absence de dette) et scénario ajouté à `scripts/stripe-webhook.integration.mjs` (5 scénarios : refus HTTP 500, validation manuelle, replay HTTP 200) réussis le 2 janvier 2027, 0 échec ; migration appliquée à la base Docker locale uniquement, aucune action en production. Restent ouverts : statut de l'abonnement après remboursement, validation CGV/juridique et déploiement de la migration.
   - Validation manuelle des remboursements hors plafond (2 janvier 2027) : route `POST /api/admin/payments/refund-approval` réservée au rôle `ADMIN` actif avec contrôle d'origine, limitée à un identifiant d'événement `evt_...` ; l'événement `charge.refunded` est relu chez Stripe (environnement et type vérifiés) puis appliqué via `service_role` avec `p_manual_approval = true`, ce qui interdit de saisir un paiement ou un montant arbitraire. Section « Remboursement hors plafond » ajoutée dans l'onglet Paiements de `/tutor/administration`. Test unitaire `scripts/refund-approval.test.mjs` ; procédure documentée dans [le rapport Stripe](STRIPE_TEST_WORKFLOW_2027-01-01.md). Le suivi des événements en échec reste le tableau de bord Stripe, sans stockage local ni alerte.
   - Vérification du parcours d'achat d'abonnement et options de remboursement (2 janvier 2027) : entrées dans `/packs` et l'espace paiements (`SubscriptionOffers`), branche Checkout `mode: 'subscription'` testée pour élève et parent avec Stripe simulé (`scripts/checkout-return.test.mjs`, 9/9) ; aucun paiement réseau. Garde ajoutée dans `app/api/student/payments/checkout/route.ts` : un plan `SUBSCRIPTION` est refusé en `409` si l'élève effectif possède déjà un abonnement dans un statut actif (`active`, `trialing`, `past_due`, `unpaid`, `incomplete`, `paused`) ; `usePlanCheckout` affiche le message. Le test simulé couvre élève et parent, sans création de session Stripe. Limite : garde de type vérification avant création, sans contrainte atomique contre deux requêtes simultanées. Affichage des remboursements ajouté le 2 janvier 2027 : libellé « Partiellement remboursé » dans `lib/status-labels.ts`, `refunded_amount_cents` exposé par l'API overview et montant « Remboursé : … » affiché dans l'historique de l'espace paiements ; tests dans `status-labels`, `payments-catalog` et `payments-overview`. Constat restant : un remboursement ne change pas le statut de l'abonnement. Retour de connexion corrigé le 2 janvier 2027 : `SubscriptionOffers` conserve le chemin courant via `getCheckoutReturnPath`, et `getPublicOfferReturnPath` accepte `/student/paiements` et `/family/paiements` puis normalise selon le rôle ; test dans `scripts/payments-catalog.test.mjs`. Les options de règle pour les crédits après remboursement sont préparées dans [le rapport Stripe](STRIPE_TEST_WORKFLOW_2027-01-01.md) ; la règle de dette proportionnelle restait inchangée en attendant la validation métier, puis a été remplacée par le lot suivant.
-  - Dépendances bloquantes : TECH-002 pour l'atomicité ; UX-002 et validation métier des prix, taxes, annulations et remboursements pour la recette commerciale. Coordination : TECH-010 pour les tests, TECH-011 et SK-008 pour les alertes/reprise. Le go-live et tout paiement réel nécessitent une décision explicite ultérieure.
+  - État actualisé au 2 janvier 2027 : les commits `89014d2`, `06f5ed5` et `259c8df` complètent les premiers lots `57700a8`/`4156934`/`e6df728`/`b23ce15`. Le rapport DB committé dans `78a45b6` constate à 03:29 UTC 26 migrations sur 27 en production et la RPC remboursement à quatre arguments ; il ne constitue pas une nouvelle comparaison complète du schéma ni une recette financière. [Portée du contrôle](DEV_PROD_PARITY_2026-12-31.md).
+  - **Décision métier reconfirmée le 2 janvier 2027 :** conserver le retrait proportionnel cumulé, plafonné au solde disponible, sans dette et avec validation admin si le solde est insuffisant. Cette décision remplace la règle de dette antérieure de `20270101220000` et confirme le comportement de `20270102120000`. Le remboursement intégral d’une facture résilie immédiatement l’abonnement selon `259c8df` ; les mentions commerciales/juridiques restent à recetter.
+  - État actualisé des six défauts historiques :
+
+    | Défaut historique | État du code / preuve | Reste avant validation |
+    | --- | --- | --- |
+    | Crédits conservés après remboursement | RPC de contrepassation cumulative ; règle actuelle plafonnée au solde, validation admin hors plafond ; route d'approbation et tests mock présents. Le rapport du 2 janvier consigne 12 scénarios PostgreSQL et 5 scénarios webhook réussis. | Règle de plafond sans dette confirmée ; conserver les preuves SQL datées et recetter remboursements du sandbox, refus puis validation admin/replay ; pas d'affirmation de recette financière live. |
+    | Remboursement d'abonnement introuvable | Invoice Payments et repli par facture implémentés dans `lib/stripe-webhook.ts`, avec tests unitaires. | Vérifier les références historiques nulles, les mappings ambigus et le remboursement d'un abonnement réellement acheté dans Checkout sandbox. |
+    | Nouvelle facture refusée absente | `record_stripe_failed_invoice` branchée ; tests mock de création et repli métadonnées ; tests SQL FAILED → PAID et échec tardif présents. | Recette sandbox du refus/relance : même facture visible, zéro crédit à l'échec, pas de déclassement après paiement/remboursement. |
+    | `past_due` affiché actif | `subscriptionDisplay` et écran paiements utilisent le vrai statut, avec tests dédiés ; libellé et montant du remboursement partiel ajoutés. | Recette visuelle élève/parent et FR/EN ; les tests de fonction ne couvrent pas toute l'interface. |
+    | Résiliation planifiée masquée | Colonne/types, lecture overview et écriture webhook de `cancel_at` présents ; tests dédiés. | Recetter portail → affichage → échéance, y compris `cancel_at_period_end=false`, et résiliation immédiate lors d'un remboursement intégral. |
+    | Aucun bouton d'abonnement | `SubscriptionOffers` monté dans Packs et paiements, retour de connexion et garde `409` testés. `PlanCard` distingue désormais « Abonnement mensuel », prix par mois et séances par mois en FR/EN ; quatre tests de rendu passent pour les douze formules. | Présentation corrigée et inspectée sur mobile ; achat utilisateur dans Checkout sandbox à terminer. La vérification avant création ne ferme pas la course entre deux requêtes simultanées. |
+
+  - Recette encore requise : refus de carte et 3D Secure dans Checkout hébergé, paiement d'une séance par un parent jusqu'au crédit de l'enfant approuvé, abonnement via le CTA, remboursements réels du sandbox et nettoyage des fixtures historiques après inventaire autorisé. Le rapport du 1er janvier reste une preuve historique ; lire aussi ses compléments du 2 janvier. SK-001 reste ouverte pour litiges/fraude, avoirs/factures, fiscalité et conditions commerciales non validés.
+  - Dépendances : TECH-002 livré pour l'achat atomique, à préserver ; UX-002 et validations métier/juridiques pour la recette commerciale. Coordination : TECH-010 pour les tests, TECH-011 et SK-008 pour les alertes/reprise. L'activation live a sa preuve historique ci-dessus ; elle ne vaut pas validation des correctifs récents ni autorisation de paiement réel.
   - Critères d'acceptation :
     - [ ] En environnement Stripe de test, packs, séances et abonnements couvrent succès, refus/échec, abandon/annulation, renouvellement et résiliation ; aucun retour navigateur ne crédite un achat.
     - [x] Les tests de TECH-002 prouvent une transaction paiement/ledger/solde atomique ; replays, concurrence, interruption/retry et événements distincts pour une même facture ne créent ni double crédit ni perte (PostgreSQL local).
@@ -654,7 +683,7 @@ Les demandes initiales SK-001 à SK-011 restent ouvertes. SK-012, ajoutée le 29
 - [ ] **[P0][BUG][BOOKING][SK-003] Corriger la 404 lors de la réservation depuis un tuteur**
   - Catégories : bug, réservation ; Impact : élevé ; Effort : moyen ; Risque : élevé (régression de navigation ou d'autorisation).
   - Notion : https://app.notion.com/p/3fc173c57e0481c8a7e0f48bf2ebb3de
-  - État vérifié : `/student/tutors` ouvre `CreateSessionModal` avec `preselectedTutorId`, puis soumet à `/api/sessions` ; `/family/tutors` réexporte la même page. `/booking` existe mais affiche encore le calendrier mock de 2024 (TECH-008). Aucune route de fiche tuteur dynamique publique/privée n'a été trouvée dans `app/`. La 404 signalée n'a pas été reproduite ; une API peut aussi renvoyer 404 pour un parent sans élève lié. Ne pas conclure à une route absente sans identifier la requête fautive.
+  - État vérifié : `/student/tutors` ouvre `CreateSessionModal` avec `preselectedTutorId`, puis soumet à `/api/sessions` ; `/family/tutors` réexporte la même page. `/booking` monte désormais le formulaire réel partagé via `BookingCalendar` (TECH-008) ; le calendrier mock de 2024 est un constat historique dépassé. Aucune route de fiche tuteur dynamique publique/privée n'a été trouvée dans `app/`. La 404 signalée n'a pas été reproduite ; une API peut aussi renvoyer 404 pour un parent sans élève lié. Ne pas conclure à une route absente sans identifier la requête fautive.
   - Fichiers vérifiés : `app/student/tutors/page.tsx`, `app/family/tutors/page.tsx`, `components/Student/CreateSessionModal.tsx`, `app/api/sessions/route.ts`, `lib/student-access.ts`, `app/(site)/booking/page.tsx`, `components/Booking/BookingCalendar.tsx`, `components/Booking/TutorSelectionModal.tsx`, `auth.ts`, `proxy.ts`, `next.config.js`.
   - Travail : consigner d'abord URL exacte, page d'origine, clic, rôle/session, paramètres tuteur, appareil, réponse HTTP et chaîne de redirections, en distinguant 404 de page et d'API. Tracer le bouton ou l'éventuelle fiche concernée, puis corriger route, paramètres ou reprise après connexion selon la cause démontrée. Conserver le tuteur choisi sans contourner les contrôles d'assignation, de rôle et d'élève effectif.
   - Dépendances : reproduction documentée avant correction ; coordination avec TECH-008 pour la destination réelle de réservation et UX-001 si le CTA public traverse la modale partagée. Ne pas recopier leur refonte dans ce correctif.
@@ -670,7 +699,7 @@ Les demandes initiales SK-001 à SK-011 restent ouvertes. SK-012, ajoutée le 29
 - [ ] **[P0][OPS][SUPABASE][SK-008] Contrôler la disponibilité de la base**
   - Catégories : exploitation, Supabase ; Impact : élevé ; Effort : moyen ; Risque : élevé (panne, secrets, reprise).
   - Notion : https://app.notion.com/p/3fc173c57e0481acbb96fda328d484c9
-  - État vérifié : `lib/supabase.ts` expose les clients anon/service role et un détecteur d'erreurs réseau ; aucun health check DB dédié ni ordonnanceur de surveillance n'a été trouvé dans les fichiers examinés. Le README décrit l'hébergement et Supabase local/cloud, sans preuve de surveillance en production. `supabase/README.md` recommande une sauvegarde avant migration, sans exercice complet de restauration. Le GET `/api/admin/resend/health` envoie réellement un e-mail : il ne convient pas à une sonde DB non destructive.
+  - État initial historique : `lib/supabase.ts` expose les clients anon/service role et un détecteur d'erreurs réseau ; aucun health check DB dédié ni ordonnanceur de surveillance n'a été trouvé dans les fichiers examinés. Le README décrit l'hébergement et Supabase local/cloud, sans preuve de surveillance en production. `supabase/README.md` recommande une sauvegarde avant migration, sans exercice complet de restauration. Le GET `/api/admin/resend/health` envoie réellement un e-mail : il ne convient pas à une sonde DB non destructive.
   - Fichiers vérifiés : `lib/supabase.ts`, `app/api/student/dashboard/route.ts`, `app/api/sessions/route.ts`, `app/api/leads/first-session-slots/route.ts`, `app/api/webhooks/stripe/route.ts`, `app/api/admin/resend/health/route.ts`, `next.config.js`, `package.json`, `README.md`, `supabase/README.md`.
   - Travail : inventorier les dépendances DB des parcours critiques, puis définir une sonde serveur en lecture seule, bornée et sans retour de données métier, séparant app accessible et DB joignable. Proposition initiale à valider : toutes les 5 minutes, timeout 5 secondes, alerte après 3 échecs, rétablissement après 2 succès ; limiter charge et doublons. Désigner destinataire, escalade et maintenance. Documenter diagnostic, restauration, réconciliation des écritures interrompues et reprise des webhooks ; fixer RPO/RTO, rétention, chiffrement et emplacement des sauvegardes avec un responsable.
   - Lot du 14 novembre : sonde administrative HEAD/limit 1, timeout 5 s par lecture (autorisation et sonde, au plus 10 s d'attente DB), réponses sans donnée métier et `no-store`, carte de résultat/relance. Contrôle réel en local et panne simulée au navigateur ; runbook dans `DATABASE_OPERATIONS.md`. Ni ordonnanceur ni alerte externe activés, aucune restauration exécutée.
@@ -696,6 +725,8 @@ Les demandes initiales SK-001 à SK-011 restent ouvertes. SK-012, ajoutée le 29
     - [ ] La reprise conserve les besoins utiles après déconnexion/changement d'appareil ; session autorisée ou lien vérifié sont requis. E-mail seul, jeton expiré/réutilisé et accès d'un tiers sont refusés.
     - [ ] La confirmation revérifie disponibilité et lien parent/élève ; double clic, deux onglets, replay et concurrence ne créent jamais deux premières séances ni deux assignations.
     - [ ] Notifications et e-mails distinguent inscription sans créneau et demande réellement enregistrée ; rappels ne se dupliquent pas. Tests parent/élève, desktop/mobile, réseau lent et indisponibilité passent avec preuve de non-régression P0.
+
+Les suggestions ECAM de suivi individuel (notes, régularité, indicateurs), statistiques agrégées et enquête de satisfaction restent **à qualifier, sans engagement de livraison** : les écrans de statistiques et évaluations existants ne prouvent pas ces besoins validés. Rapprocher les fonctions pédagogiques de SK-015, les preuves de UX-005 et les droits/conservation de TECH-006/TECH-016. Toute rémunération affichée attend une décision sur le périmètre et le public. [Source historique ECAM](https://app.notion.com/p/380173c57e04817aa334da15e2dea4a5).
 
 ### Messagerie transactionnelle
 
@@ -746,8 +777,9 @@ Les demandes initiales SK-001 à SK-011 restent ouvertes. SK-012, ajoutée le 29
 - [ ] **[P1][I18N][UX][SK-002] Homogénéiser les statuts français**
   - Catégories : traduction, UX ; Impact : moyen ; Effort : moyen ; Risque : moyen (sémantique et compatibilité FR/EN).
   - Notion : https://app.notion.com/p/3fc173c57e048139a176ff9c2d85bf52
-  - État vérifié : `lib/translations.ts` fournit déjà FR/EN. Le dashboard élève et les séances admin traduisent déjà les cinq statuts principaux localement ; les paiements élève ont aussi un mapping. Des valeurs brutes restent rendues, notamment `payment.status` en administration et certains statuts de l'historique tuteur.
+  - État initial historique : `lib/translations.ts` fournit déjà FR/EN. Le dashboard élève et les séances admin traduisent déjà les cinq statuts principaux localement ; les paiements élève ont aussi un mapping. Des valeurs brutes restent rendues, notamment `payment.status` en administration et certains statuts de l'historique tuteur.
   - Fichiers vérifiés : `lib/translations.ts`, `app/student/page.tsx`, `app/tutor/page.tsx`, `app/tutor/administration/page.tsx`, `app/student/paiements/page.tsx`, `app/student/notifications/page.tsx`, `app/tutor/notifications/page.tsx`, `app/family/tutors/page.tsx`, `lib/registration-emails.ts`, [cycle des séances](workflows/03-session-lifecycle.md).
+  - Mise à jour du 2 janvier : libellé `PARTIALLY_REFUNDED` et montant remboursé ajoutés ; tests de mapping, overview et présentation réussis sous Node 24. La recette exhaustive écrans/notifications/e-mails FR/EN reste ouverte.
   - Travail : inventorier tous les rendus de statuts (dashboards, calendriers, historiques, paiements, notifications et e-mails), centraliser les libellés par domaine/langue et supprimer les fallbacks techniques visibles. Définir notamment PENDING → « En attente », SCHEDULED → « Programmée », IN_PROGRESS → « En cours », COMPLETED → « Terminée », CANCELLED → « Annulée », avec accord adapté à l'objet ; couvrir aussi paiements et abonnements. Préserver strictement valeurs DB/API et logique de transition.
   - Dépendances : glossaire métier FR/EN validé ; coordination UX-006 pour le vocabulaire, sans recopier la normalisation des liens.
   - Lot du 14 novembre : `lib/status-labels.ts` centralise séances/paiements/abonnements FR/EN et le fallback neutre, sans toucher aux valeurs DB/API. Adoption dans dix écrans partagés (dont parents), suppression des enums bruts des paiements admin et de l'historique de revenus tuteur. Historique responsive corrigé pour les libellés longs. Notifications/e-mails et glossaire métier restent à recetter.
@@ -814,8 +846,9 @@ Les demandes initiales SK-001 à SK-011 restent ouvertes. SK-012, ajoutée le 29
 - [ ] **[P1][MARKETING][UX][SK-004] Stages d'été et accès aux réseaux sociaux**
   - Catégories : marketing, UX ; Impact : élevé ; Effort : moyen ; Risque : moyen (offre périmée ou parcours trompeur).
   - Notion : https://app.notion.com/p/3fc173c57e0481aca354eb1ecbd899a3
-  - État vérifié : malgré son nom, `StagePromo` affiche actuellement l'offre de rentrée -15 % via les traductions et émet `lead:open` avec la campagne `back_to_school`. Ce composant n'est donc pas une inscription aux stages d'été. Le Footer comporte déjà des liens Instagram et WhatsApp ; ils restent à recetter et leurs comptes officiels à confirmer.
+  - État initial historique : malgré son nom, `StagePromo` affichait l'offre de rentrée -15 % via les traductions et émet `lead:open` avec la campagne `back_to_school`. Ce composant n'est donc pas une inscription aux stages d'été. Le Footer comporte déjà des liens Instagram et WhatsApp ; ils restent à recetter et leurs comptes officiels à confirmer.
   - Fichiers vérifiés : `components/StagePromo/index.tsx`, `app/(site)/page.tsx`, `components/Header/index.tsx`, `components/Header/menuData.tsx`, `components/Footer/index.tsx`, `lib/translations.ts`, `app/(site)/head.tsx`, `app/(site)/ClientProviders.tsx`.
+  - État du code au 2 janvier : `StagePromo` retourne `null` sans campagne active ; `lib/campaigns.ts` désactive la campagne historique faute de période future approuvée. Les tests de bornes sont réussis. Aucun stage futur ni accès réseau social n'est validé par ce code.
   - Travail : faire confirmer offre, public, prochaines dates futures, lieux/en ligne, tarifs, capacité et visuels des stages ; spécifier présentation et parcours d'inscription avec responsable du traitement. Prévoir campagne distincte de la rentrée, activation datée et fallback neutre. Inventorier et recetter les liens sociaux existants, définir les accès manquants après validation des comptes ; traiter les changements partagés de navigation dans UX-006.
   - Dépendances : validation de l'offre et des dates futures par l'équipe ; coordination UX-004 (place de campagne), UX-006 (liens), UX-001 (CTA/modale), TECH-012 (SEO). Dépend de SK-011/TECH-003 si le parcours retenu utilise l'inscription lead avec choix différé ; SK-001 seulement si un paiement est retenu.
   - Critères d'acceptation :
@@ -829,8 +862,9 @@ Les demandes initiales SK-001 à SK-011 restent ouvertes. SK-012, ajoutée le 29
 - [ ] **[P1][PROMO][PAYMENT][SK-009] Offre de rentrée -15 %**
   - Catégories : promotion, paiement ; Impact : élevé ; Effort : moyen ; Risque : élevé (prix, fiscalité et validité).
   - Notion : https://app.notion.com/p/3fc173c57e04810194acd02523bc2bbd
-  - État vérifié : Pricing et les traductions affichent déjà -15 %, sans période contrôlée ; Checkout autorise déjà `allow_promotion_codes: true` pour paiement unique et abonnement. Les prix sont définis dans les deux catalogues et envoyés via `price_data`. Cela ne prouve ni l'existence d'un coupon Stripe configuré ni l'application d'une remise cohérente en production.
+  - État initial historique : Pricing et les traductions affichaient -15 %, sans période contrôlée ; Checkout autorise déjà `allow_promotion_codes: true` pour paiement unique et abonnement. Les prix sont définis dans les deux catalogues et envoyés via `price_data`. Cela ne prouve ni l'existence d'un coupon Stripe configuré ni l'application d'une remise cohérente en production.
   - Fichiers vérifiés : `components/Pricing/index.tsx`, `components/Packs/index.tsx`, `components/StagePromo/index.tsx`, `lib/translations.ts`, `lib/payments-catalog.ts`, `lib/stripe.ts`, `app/api/student/payments/checkout/route.ts`, [STRIPE_SETUP.md](STRIPE_SETUP.md).
+  - État actuel : les offres publiques utilisent le catalogue partagé et aucune campagne future n'est active par défaut ; le comportement de dates est testé. La remise commerciale, son coupon et sa recette Checkout restent à faire après validation métier.
   - Travail : faire approuver périmètre des formules, prix de référence, éligibilité, début/fin/fuseau, nombre d'utilisations, durée sur abonnement, non-cumul, taxe, remboursement et CGV. Préparer coupon/promotion compatible avec le catalogue réellement utilisé, puis affichage du prix avant/après, conditions et désactivation hors période. Choisir avec SK-001 si des Stripe Prices persistants sont nécessaires ; ne pas supposer qu'autoriser la saisie de codes applique automatiquement -15 %.
   - Dépendances bloquantes : SK-001 et UX-002 pour la fiabilité/cohérence tarifaire ; nouvelle décision commerciale et validation des conditions légales. Coordination SK-006 pour l'affichage et la recette. Aucune offre de septembre 2026 ne sera activée sans nouvelle décision ; prévoir une période future approuvée.
   - Critères d'acceptation :
@@ -843,12 +877,13 @@ Les demandes initiales SK-001 à SK-011 restent ouvertes. SK-012, ajoutée le 29
 
 <a id="sk-005"></a>
 
-- [ ] **[P2][CONTENT][VIDEO][SK-005] Vidéo pour les stages**
-  - Catégories : production de contenu, vidéo ; Impact : moyen ; Effort : moyen ; Risque : moyen (droits et mineurs).
-  - Notion : https://app.notion.com/p/3fc173c57e04812f8cf3d212b90fcbd9
-  - État vérifié : les références éditoriales de l'offre se trouvent dans `StagePromo` et les traductions ; ces fichiers ne constituent ni une vidéo ni un brief de tournage validé. Il s'agit d'une production de contenu, sans fonctionnalité à coder.
-  - Synchronisation du 2 janvier 2027 : la fiche Notion consolidée marque cette production « Terminé » ; aucun master, export ni autorisation n'a été contrôlé dans cet audit. Le ticket reste ouvert comme trace de vérification avant réutilisation, sans relancer la production ni rouvrir la tâche archivée.
-  - Fichiers vérifiés pour le contexte : `components/StagePromo/index.tsx`, `lib/translations.ts`, `app/(site)/page.tsx`, `components/Footer/index.tsx`.
+- [x] **[P2][CONTENT][VIDEO][SK-005] Vidéo pour les stages — terminée selon Notion, livrables non audités**
+  - Source historique : https://app.notion.com/p/3fc173c57e04812f8cf3d212b90fcbd9 ; état « Terminé » transmis par la [fiche Marketing consolidée](https://app.notion.com/p/439173c57e04811bb75ff46294b73528?pvs=204).
+  - Portée : production éditoriale déclarée terminée, sans preuve de master/exports/droits examinée dans cet audit. Ne pas relancer la production ni réactiver la tâche archivée. Avant toute réutilisation, retrouver le master, formats 9:16/16:9, sous-titres, miniature et description ; vérifier dates/CTA et droits, notamment des mineurs. Ces contrôles éditoriaux restent dans Notion ; l'intégration éventuelle dépend de SK-004/SK-006/SK-007.
+
+<details>
+<summary>Brief et critères historiques conservés, sans réouverture</summary>
+
   - Travail : produire brief de tournage, script/storyboard séquencé, liste de plans, voix/texte, CTA et destination ; définir master YouTube 16:9 et déclinaisons Shorts/réseaux 9:16 avec durée, résolution, zones sûres, miniature et exports attendus. Prévoir sous-titres relus et fichier de sous-titres séparé ; nommer responsables de tournage, montage et validation.
   - Dépendance bloquante : SK-004 pour l'offre, les prochaines dates et le CTA approuvés ; validation des droits visuels/musiques, des personnes filmées et des autorisations parentales pour les mineurs. Coordination SK-007 si la vidéo sert de création publicitaire.
   - Critères d'acceptation :
@@ -856,6 +891,8 @@ Les demandes initiales SK-001 à SK-011 restent ouvertes. SK-012, ajoutée le 29
     - [ ] Offre et dates correspondent à SK-004 ; toutes les variantes et sous-titres sont relus et adaptés au mobile.
     - [ ] Droits des images/musiques et autorisations des personnes, dont représentants légaux des mineurs, sont consignés avant usage.
     - [ ] Master, déclinaisons, miniature et sous-titres reçoivent la validation éditoriale avant toute publication ; une checklist Markdown ne vaut pas production de la vidéo.
+
+</details>
 
 <a id="sk-010"></a>
 

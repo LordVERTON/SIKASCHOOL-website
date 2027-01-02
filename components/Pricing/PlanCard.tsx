@@ -20,6 +20,7 @@ export default function PlanCard({
   headingLevel?: 'h2' | 'h3';
 }) {
   const fr = language === 'fr';
+  const subscription = plan.kind === 'SUBSCRIPTION';
   const { perSessionCents, referenceCents, savingsCents } =
     getPlanPricing(plan);
   const level = getLevelLabel(plan.level, language);
@@ -30,23 +31,34 @@ export default function PlanCard({
       >
         {plan.kind === 'PACK'
           ? `Pack ${plan.badge}`
-          : fr
-            ? 'À la séance'
-            : 'Single session'}
+          : subscription
+            ? fr
+              ? 'Abonnement mensuel'
+              : 'Monthly subscription'
+            : fr
+              ? 'À la séance'
+              : 'Single session'}
       </p>
       <Heading className="mt-4 text-2xl font-bold">{level}</Heading>
       <p className="text-primary mt-5 text-3xl font-bold">
         {formatEuros(plan.priceCents)}
+        {subscription && (
+          <span className="text-base font-normal">
+            {fr ? ' / mois' : ' / month'}
+          </span>
+        )}
       </p>
       <p className="mt-2 text-sm">
         {plan.sessions ?? 1}{' '}
         {fr
           ? plan.sessions === 1
-            ? 'séance · TTC'
-            : 'séances · TTC'
+            ? 'séance'
+            : 'séances'
           : plan.sessions === 1
-            ? 'session · incl. tax'
-            : 'sessions · incl. tax'}
+            ? 'session'
+            : 'sessions'}
+        {subscription && (fr ? ' / mois' : ' / month')}
+        {fr ? ' · TTC' : ' · incl. tax'}
       </p>
       <p className="mt-3 font-semibold">
         {formatEuros(perSessionCents)} / {fr ? 'séance' : 'session'}

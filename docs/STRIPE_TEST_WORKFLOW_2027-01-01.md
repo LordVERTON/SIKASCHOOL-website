@@ -122,3 +122,13 @@ Limites : la route exige une session `ADMIN` et ne remplace pas la décision mé
 3. **Information et preuve** : le libellé `PARTIALLY_REFUNDED` et les montants remboursés sont ajoutés dans l'espace paiements ; restent la facture/avoir et les mentions CGV à valider.
 4. **Parcours d'achat** : le second abonnement est refusé par la garde `409` testée et le retour de connexion depuis l'espace paiements est corrigé ; reste à décider si un changement de formule doit être permis plus tard.
 5. **Déploiement** : la migration locale n'est pas appliquée en production ; recette sandbox/production à effectuer avant mise en service.
+
+
+## Reprise locale et sandbox — 2 janvier 2027
+
+- Règle métier reconfirmée : plafond au solde restant, aucune dette, validation admin si la reprise proportionnelle excède ce solde. L’ancienne option de dette est abandonnée.
+- Cartes d’abonnement corrigées dans `components/Pricing/PlanCard.tsx` : type mensuel, prix par mois et quatre séances par mois, FR/EN. Quatre nouveaux tests rendent réellement les cartes React pour les douze formules et protègent aussi les packs/séances ; capture mobile de l’espace famille inspectée.
+- Validation Node 24.22.0 : **81 tests ciblés réussis**, lint ciblé sur le composant et son test, TypeScript sans erreur. **12 scénarios PostgreSQL locaux** et **5 scénarios HTTP du webhook signé** réussis, dont contrepassations cumulées, refus hors plafond, approbation manuelle, replay et abonnement. Ces scénarios HTTP utilisent des événements synthétiques, sans appel Stripe live.
+- Paiement parent historique confirmé indépendamment dans Stripe sandbox : Checkout `cs_test_[identifiant masque]`, séance Lycée 30 EUR, `complete/paid`, PaymentIntent `succeeded`, bon enfant dans les métadonnées ; overview local du parent : paiement PAID et une séance Lycée. Carte fictive terminant par 4242, aucune authentification 3DS : ce résultat ne valide pas les cas refus/3DS.
+- Limites actuelles : PostgreSQL Docker est retombé en récupération après un redémarrage limité à son conteneur ; création d’une nouvelle fixture interrompue. Brave ne fournit pas son état accessible et l’ouverture du Checkout dans le navigateur intégré expire. Un nouveau Checkout carte sandbox de 30 EUR a été créé via API en reprenant les métadonnées de la séance parent ; il reste un test distinct du clic applicatif. Refus de carte, 3DS et achat d’abonnement hébergé **non validés** à ce stade.
+- Aucune migration, configuration ou transaction en production ; aucun commit/push pendant cette reprise. Les preuves synthétiques restent sous `artifacts/stripe-e2e/`, ignorées par Git.
