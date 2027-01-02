@@ -3,8 +3,9 @@
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
+import type { CheckoutReturnPath } from '@/lib/public-offer-return';
 
-export function usePlanCheckout(returnPath: '/packs' | '/book-online') {
+export function usePlanCheckout(returnPath: CheckoutReturnPath) {
   const router = useRouter();
   const { language } = useLanguage();
   const [pendingPlan, setPendingPlan] = useState<string | null>(null);
@@ -40,14 +41,25 @@ export function usePlanCheckout(returnPath: '/packs' | '/book-online') {
         body: JSON.stringify({ planId }),
       });
       const checkout = await checkoutResponse.json();
-      if (!checkoutResponse.ok || !checkout?.url)
+      if (!checkoutResponse.ok || !checkout?.url) {
+        if (checkoutResponse.status === 409)
+          throw new Error(
+            typeof checkout?.error === 'string' && checkout.error
+              ? checkout.error
+              : 'Un abonnement est déjà actif pour cet élève.'
+          );
         throw new Error('checkout_unavailable');
+      }
       window.location.assign(checkout.url);
-    } catch {
+    } catch (error) {
       setError(
-        fr
-          ? 'Impossible de préparer le paiement. Réessayez dans quelques instants.'
-          : 'Unable to prepare checkout. Please try again shortly.'
+        error instanceof Error &&
+          error.message !== 'checkout_unavailable' &&
+          error.message !== 'auth_unavailable'
+          ? error.message
+          : fr
+            ? 'Impossible de préparer le paiement. Réessayez dans quelques instants.'
+            : 'Unable to prepare checkout. Please try again shortly.'
       );
     } finally {
       pending.current = false;

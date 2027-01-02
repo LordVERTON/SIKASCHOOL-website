@@ -14,6 +14,7 @@ const paymentLabels: Labels = {
   PAID: ['Payé', 'Paid'],
   COMPLETED: ['Payé', 'Paid'],
   FAILED: ['Échec du paiement', 'Payment failed'],
+  PARTIALLY_REFUNDED: ['Partiellement remboursé', 'Partially refunded'],
   REFUNDED: ['Remboursé', 'Refunded'],
   CANCELED: ['Annulé', 'Canceled'],
   CANCELLED: ['Annulé', 'Canceled'],

@@ -11,6 +11,7 @@ import {
   CLIENT_PLANS,
   LEVEL_COLORS,
   formatEuros,
+  getRefundedAmountLabel,
   type PlanLevel,
 } from '@/lib/payments-catalog';
 
@@ -29,6 +30,7 @@ interface PaymentRow {
   amount_cents: number;
   currency: string;
   status: string;
+  refunded_amount_cents?: number | null;
   receipt_url: string | null;
   hosted_invoice_url: string | null;
   invoice_pdf_url: string | null;
@@ -105,13 +107,7 @@ export default function StudentPaiementsPage() {
   );
 
   const subscription = subscriptionDisplay(data?.subscription);
-  const subscriptionHint = subscription.cancellationDate
-    ? `Résiliation prévue le ${formatDate(subscription.cancellationDate)}`
-    : subscription.paymentRequired
-      ? 'Paiement à régulariser depuis le portail'
-      : data?.subscription
-        ? `Prochain prélèvement le ${formatDate(data.subscription.current_period_end)}`
-        : 'Choisissez votre formule mensuelle ci-dessous';
+  const subscriptionHint = subscription.hint;
 
   return (
     <main className="pt-10 pb-20 lg:pb-25 xl:pb-30">
@@ -157,7 +153,13 @@ export default function StudentPaiementsPage() {
             label="Abonnement"
             value={subscription.label}
             hint={subscriptionHint}
-            accent={subscription.healthy ? 'emerald' : 'slate'}
+            accent={
+              subscription.healthy
+                ? 'emerald'
+                : subscription.paymentRequired
+                  ? 'amber'
+                  : 'slate'
+            }
             icon={
               <svg
                 width="22"
@@ -241,7 +243,9 @@ export default function StudentPaiementsPage() {
 
         {/* ============== ABONNEMENT ACTIF ============== */}
         {!loading && data?.subscription && (
-          <section className={`mt-10 rounded-xl border p-6 ${subscription.healthy ? 'border-emerald-200 bg-emerald-50 dark:border-emerald-500/30 dark:bg-emerald-500/10' : 'border-amber-200 bg-amber-50 dark:border-amber-500/30 dark:bg-amber-500/10'}`}>
+          <section
+            className={`mt-10 rounded-xl border p-6 ${subscription.healthy ? 'border-emerald-200 bg-emerald-50 dark:border-emerald-500/30 dark:bg-emerald-500/10' : 'border-amber-200 bg-amber-50 dark:border-amber-500/30 dark:bg-amber-500/10'}`}
+          >
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <div className="inline-flex items-center gap-2 text-sm font-semibold">
@@ -333,7 +337,12 @@ export default function StudentPaiementsPage() {
                         </div>
                       </td>
                       <td className="px-5 py-3 font-semibold text-black dark:text-white">
-                        {formatEuros(p.amount_cents)}
+                        <div>{formatEuros(p.amount_cents)}</div>
+                        {getRefundedAmountLabel(p.refunded_amount_cents) && (
+                          <div className="text-waterloo dark:text-manatee mt-1 text-xs font-normal">
+                            {getRefundedAmountLabel(p.refunded_amount_cents)}
+                          </div>
+                        )}
                       </td>
                       <td className="px-5 py-3">
                         <StatusPill status={p.status} />
@@ -420,7 +429,7 @@ function StatCard({
   value: string;
   hint?: string;
   icon?: React.ReactNode;
-  accent: 'primary' | 'emerald' | 'sky' | 'slate';
+  accent: 'primary' | 'emerald' | 'sky' | 'slate' | 'amber';
   loading?: boolean;
 }) {
   const accentClass =
@@ -430,7 +439,9 @@ function StatCard({
         ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300'
         : accent === 'sky'
           ? 'bg-sky-500/10 text-sky-600 dark:text-sky-300'
-          : 'bg-gray-500/10 text-gray-600 dark:text-gray-300';
+          : accent === 'amber'
+            ? 'bg-amber-500/10 text-amber-600 dark:text-amber-300'
+            : 'bg-gray-500/10 text-gray-600 dark:text-gray-300';
 
   return (
     <div className="border-stroke shadow-solid-3 dark:border-strokedark dark:bg-blacksection rounded-xl border bg-white p-5">
@@ -477,6 +488,10 @@ function StatusPill({ status }: { status: string }) {
     FAILED: {
       bg: 'bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300',
       label: 'Échec',
+    },
+    PARTIALLY_REFUNDED: {
+      bg: 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300',
+      label: 'Partiellement remboursé',
     },
     REFUNDED: {
       bg: 'bg-gray-200 text-gray-800 dark:bg-gray-500/20 dark:text-gray-300',

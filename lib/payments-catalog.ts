@@ -185,6 +185,13 @@ export function formatEuros(cents: number): string {
   }).format(cents / 100);
 }
 
+export function getRefundedAmountLabel(
+  refundedAmountCents: number | null | undefined
+): string | null {
+  if (!refundedAmountCents || refundedAmountCents <= 0) return null;
+  return `Remboursé : ${formatEuros(refundedAmountCents)}`;
+}
+
 /** Compare à autant de séances à l'unité du même niveau, en centimes. */
 export function getPlanPricing(plan: ClientPlan) {
   const sessions = plan.sessions ?? 1;

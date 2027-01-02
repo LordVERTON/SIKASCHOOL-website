@@ -341,34 +341,67 @@ try {
 
   const subscriptionInvoiceId = `in_local_${suffix}_subscription`;
   const subscriptionIntentId = `pi_local_${suffix}_subscription`;
-  const seededSubscription = await db.rpc('apply_stripe_payment', {
-    p_event_id: `evt_local_${suffix}_subscription_paid`,
-    p_payment: {
-      student_id: studentId,
-      plan_id: 'abonnement_superieur',
-      kind: 'SUBSCRIPTION',
-      level: 'SUPERIEUR',
-      sessions_count: 4,
-      amount_cents: 9900,
-      currency: 'EUR',
-      stripe_checkout_session: null,
-      stripe_invoice_id: subscriptionInvoiceId,
-      stripe_payment_intent: subscriptionIntentId,
-      stripe_subscription_id: `sub_local_${suffix}_subscription`,
-      stripe_customer_id: `cus_local_${suffix}`,
-      paid_at: new Date().toISOString(),
-      hosted_invoice_url: null,
-      invoice_pdf_url: null,
+  const paidSubscriptionInvoice = {
+    id: subscriptionInvoiceId,
+    object: 'invoice',
+    status: 'paid',
+    amount_paid: 9900,
+    currency: 'eur',
+    customer: `cus_local_${suffix}`,
+    parent: {
+      subscription_details: {
+        subscription: `sub_local_${suffix}_subscription`,
+        metadata: {
+          ...meta,
+          plan_id: 'abonnement_superieur',
+          plan_kind: 'SUBSCRIPTION',
+          plan_level: 'SUPERIEUR',
+          sessions_count: '4',
+        },
+      },
     },
-  });
-  assert.equal(seededSubscription.error, null);
+    status_transitions: { paid_at: Math.floor(Date.now() / 1000) },
+    hosted_invoice_url: null,
+    invoice_pdf: null,
+    payments: {
+      object: 'list',
+      data: [
+        {
+          id: `inpay_local_${suffix}`,
+          object: 'invoice_payment',
+          status: 'paid',
+          payment: {
+            type: 'payment_intent',
+            payment_intent: subscriptionIntentId,
+          },
+        },
+      ],
+    },
+  };
+  assert.equal(
+    await post(
+      paidSubscriptionInvoice,
+      true,
+      'invoice.payment_succeeded',
+      `evt_local_${suffix}_subscription_paid`
+    ),
+    200
+  );
   const subscriptionRows = await db
     .from('payments')
-    .select('id, status, refunded_amount_cents, refunded_sessions')
+    .select(
+      'id, status, refunded_amount_cents, refunded_sessions, stripe_payment_intent'
+    )
     .eq('student_id', studentId)
     .eq('stripe_invoice_id', subscriptionInvoiceId);
   assert.equal(subscriptionRows.error, null);
   assert.equal(subscriptionRows.data.length, 1);
+  assert.equal(subscriptionRows.data[0].status, 'PAID');
+  assert.equal(
+    subscriptionRows.data[0].stripe_payment_intent,
+    subscriptionIntentId
+  );
+  assert.equal(subscriptionRows.data[0].refunded_amount_cents, 0);
   const subscriptionPaymentId = subscriptionRows.data[0].id;
   const readSubscriptionRefundState = async () => {
     const [paymentResult, balanceResult, ledgerResult] = await Promise.all([

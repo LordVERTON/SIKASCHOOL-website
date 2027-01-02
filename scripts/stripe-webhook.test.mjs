@@ -17,8 +17,10 @@ function setup({
     id: '20000000-0000-4000-8000-000000000001',
     stripe_invoice_id: null,
   },
+  invoiceFallbackPayment = null,
+  invoicePayments = [],
 } = {}) {
-  const calls = { rpc: [], queries: [], retrieves: [] };
+  const calls = { rpc: [], queries: [], retrieves: [], invoicePayments: [] };
   const db = {
     rpc: async (name, payload) => {
       calls.rpc.push({ name, payload });
@@ -48,10 +50,19 @@ function setup({
           query.filter = { key, values };
           return chain;
         },
-        maybeSingle: async () => ({
-          data: dbError ? null : refundPayment,
-          error: dbError,
-        }),
+        maybeSingle: async () => {
+          const byInvoice = query.filters?.some(
+            filter => filter.key === 'stripe_invoice_id'
+          );
+          return {
+            data: dbError
+              ? null
+              : byInvoice
+                ? invoiceFallbackPayment
+                : refundPayment,
+            error: dbError,
+          };
+        },
         then: resolve => resolve({ error: dbError }),
       };
       return chain;
@@ -64,6 +75,12 @@ function setup({
         return { id };
       },
     },
+    invoicePayments: {
+      list: async ({ invoice }) => {
+        calls.invoicePayments.push(invoice);
+        return { data: invoicePayments };
+      },
+    },
     subscriptions: {
       retrieve: async id => ({
         id,
@@ -71,6 +88,7 @@ function setup({
         status: 'canceled',
         items: { data: [] },
         customer: 'cus_test',
+        cancel_at: 1800000000,
         cancel_at_period_end: false,
       }),
     },
@@ -159,6 +177,68 @@ test('invalid metadata fails before writes', async () => {
     assert.equal(api.calls.rpc.length, 0);
   }
 });
+test('modern invoice payment intent is loaded from Invoice Payments', async () => {
+  const api = setup({
+    invoicePayments: [
+      {
+        payment: {
+          type: 'payment_intent',
+          payment_intent: 'pi_invoice_payment',
+        },
+      },
+    ],
+  });
+  await api.process('invoice.paid', {
+    id: 'in_modern',
+    status: 'paid',
+    amount_paid: 9900,
+    currency: 'eur',
+    parent: { subscription_details: { subscription: 'sub_test' } },
+    status_transitions: { paid_at: 1800000000 },
+  });
+  assert.deepEqual(api.calls.invoicePayments, ['in_modern']);
+  assert.equal(api.calls.rpc.length, 1);
+  assert.equal(
+    api.calls.rpc[0].payload.p_payment.stripe_payment_intent,
+    'pi_invoice_payment'
+  );
+});
+test('invoice success uses embedded Invoice Payments without another API call', async () => {
+  const api = setup();
+  await api.process('invoice.payment_succeeded', {
+    id: 'in_embedded',
+    status: 'paid',
+    amount_paid: 9900,
+    currency: 'eur',
+    parent: {
+      subscription_details: {
+        subscription: 'sub_test',
+        metadata: {
+          ...meta,
+          plan_kind: 'SUBSCRIPTION',
+          sessions_count: '4',
+        },
+      },
+    },
+    status_transitions: { paid_at: 1800000000 },
+    payments: {
+      data: [
+        {
+          payment: {
+            type: 'payment_intent',
+            payment_intent: { id: 'pi_embedded' },
+          },
+        },
+      ],
+    },
+  });
+  assert.deepEqual(api.calls.invoicePayments, []);
+  assert.equal(api.calls.rpc.length, 1);
+  assert.equal(
+    api.calls.rpc[0].payload.p_payment.stripe_payment_intent,
+    'pi_embedded'
+  );
+});
 test('DB failure rejects the event so the HTTP boundary returns 500 for a retry', async () => {
   const api = setup({ dbError: { message: 'private database detail' } });
   await assert.rejects(
@@ -210,13 +290,17 @@ test('failed invoice event falls back to subscription metadata', async () => {
   assert.equal(api.calls.rpc[0].name, 'record_stripe_failed_invoice');
   assert.equal(api.calls.rpc[0].payload.p_payment.level, 'COLLEGE');
 });
-test('subscription projection uses current Stripe state', async () => {
+test('subscription projection uses current Stripe state and scheduled cancellation', async () => {
   const api = setup();
   await api.process('customer.subscription.updated', {
     id: 'sub_test',
     status: 'active',
   });
   assert.equal(api.calls.queries[0].upsert.status, 'canceled');
+  assert.equal(
+    api.calls.queries[0].upsert.cancel_at,
+    new Date(1800000000 * 1000).toISOString()
+  );
 });
 test('partial refund calls apply_stripe_refund with cumulative refund data', async () => {
   const api = setup();
@@ -292,6 +376,41 @@ test('refund for an unrecorded payment rejects so Stripe retries', async () => {
     /not recorded/
   );
   assert.equal(api.calls.rpc.length, 0);
+});
+test('subscription refund falls back to stripe_invoice_id when intent lookup misses', async () => {
+  const api = setup({
+    refundPayment: null,
+    invoiceFallbackPayment: {
+      id: '20000000-0000-4000-8000-000000000002',
+      stripe_invoice_id: 'in_legacy_sub',
+    },
+  });
+  await api.process('charge.refunded', {
+    id: 'ch_test',
+    payment_intent: 'pi_test',
+    invoice: 'in_legacy_sub',
+    amount: 9900,
+    amount_refunded: 4950,
+    refunded: false,
+    currency: 'eur',
+  });
+  assert.equal(api.calls.queries.length, 2);
+  assert.deepEqual(api.calls.queries[0].filters, [
+    { key: 'stripe_payment_intent', value: 'pi_test' },
+  ]);
+  assert.deepEqual(api.calls.queries[1].filters, [
+    { key: 'stripe_invoice_id', value: 'in_legacy_sub' },
+  ]);
+  assert.equal(api.calls.rpc.length, 1);
+  assert.equal(api.calls.rpc[0].name, 'apply_stripe_refund');
+  assert.equal(
+    api.calls.rpc[0].payload.p_payment_id,
+    '20000000-0000-4000-8000-000000000002'
+  );
+  assert.equal(
+    api.calls.rpc[0].payload.p_refund.stripe_invoice_id,
+    'in_legacy_sub'
+  );
 });
 test('signature failures and processing failures return safe HTTP responses', async () => {
   for (const mode of ['signature', 'processing', 'success']) {

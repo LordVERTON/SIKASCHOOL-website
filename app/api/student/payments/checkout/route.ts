@@ -15,6 +15,7 @@ import { randomBytes } from 'node:crypto';
 import { originGuard } from '@/lib/api-access';
 import { getUserSession } from '@/lib/auth';
 import { stripe, assertStripeConfigured, getPlan } from '@/lib/stripe';
+import { supabaseAdmin } from '@/lib/supabase';
 import { getOrCreateStripeCustomer } from '@/lib/stripe-customer';
 import {
   canAccessStudentFeatures,
@@ -50,6 +51,31 @@ export async function POST(req: Request) {
         { error: 'Plan inconnu', planId },
         { status: 400 }
       );
+    }
+
+    if (plan.kind === 'SUBSCRIPTION') {
+      const { data: existingSubscription, error: subscriptionError } =
+        await supabaseAdmin
+          .from('subscriptions')
+          .select('id')
+          .eq('student_id', access.effectiveStudentId)
+          .in('status', [
+            'active',
+            'trialing',
+            'past_due',
+            'unpaid',
+            'incomplete',
+            'paused',
+          ])
+          .limit(1)
+          .maybeSingle();
+      if (subscriptionError) throw new Error('Subscription lookup failed');
+      if (existingSubscription) {
+        return NextResponse.json(
+          { error: 'Un abonnement est déjà actif pour cet élève.' },
+          { status: 409 }
+        );
+      }
     }
 
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';

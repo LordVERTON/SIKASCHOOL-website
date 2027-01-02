@@ -29,6 +29,36 @@ function metadata(meta: Stripe.Metadata | null | undefined) {
   };
 }
 
+async function subscriptionMetadata(invoice: Stripe.Invoice, subId: string) {
+  let details = metadata(invoice.parent?.subscription_details?.metadata);
+  if (!details.student_id && !details.plan_id) {
+    const sub = await stripe.subscriptions.retrieve(subId);
+    details = metadata(sub.metadata);
+  }
+  return details;
+}
+
+async function invoicePaymentIntent(invoice: Stripe.Invoice) {
+  const legacy = invoice as unknown as {
+    payment_intent?: string | { id: string };
+  };
+  const direct = reference(legacy.payment_intent);
+  if (direct) return direct;
+  const embedded = invoice.payments?.data?.find(
+    item =>
+      item.payment?.type === 'payment_intent' &&
+      reference(item.payment.payment_intent)
+  );
+  if (embedded) return reference(embedded.payment.payment_intent);
+  const listed = await stripe.invoicePayments.list({ invoice: invoice.id });
+  const payment = listed.data.find(
+    item =>
+      item.payment?.type === 'payment_intent' &&
+      reference(item.payment.payment_intent)
+  );
+  return reference(payment?.payment.payment_intent);
+}
+
 export async function processStripeEvent(event: Stripe.Event) {
   if (!stripe) throw new Error('Stripe unavailable');
   switch (event.type) {
@@ -73,18 +103,14 @@ export async function processStripeEvent(event: Stripe.Event) {
       const invoice = event.data.object as Stripe.Invoice;
       const subId = subscriptionReference(invoice);
       if (!subId || invoice.status !== 'paid') return;
-      const sub = await stripe.subscriptions.retrieve(subId);
-      const details = metadata(sub.metadata);
+      const details = await subscriptionMetadata(invoice, subId);
       if (!details.student_id && !details.plan_id) return;
-      const legacy = invoice as unknown as {
-        payment_intent?: string | { id: string };
-      };
       const payment = stripePaymentSchema.parse({
         ...details,
         kind: 'SUBSCRIPTION',
         stripe_checkout_session: null,
         stripe_invoice_id: invoice.id,
-        stripe_payment_intent: reference(legacy.payment_intent),
+        stripe_payment_intent: await invoicePaymentIntent(invoice),
         stripe_subscription_id: subId,
         stripe_customer_id: reference(invoice.customer),
         amount_cents: invoice.amount_paid,
@@ -106,11 +132,7 @@ export async function processStripeEvent(event: Stripe.Event) {
       const invoice = event.data.object as Stripe.Invoice;
       const subId = subscriptionReference(invoice);
       if (!subId) return;
-      let details = metadata(invoice.parent?.subscription_details?.metadata);
-      if (!details.student_id && !details.plan_id) {
-        const sub = await stripe.subscriptions.retrieve(subId);
-        details = metadata(sub.metadata);
-      }
+      const details = await subscriptionMetadata(invoice, subId);
       if (!details.student_id && !details.plan_id) return;
       const legacy = invoice as unknown as {
         payment_intent?: string | { id: string };
@@ -157,6 +179,9 @@ export async function processStripeEvent(event: Stripe.Event) {
             ? new Date(period.current_period_end * 1000).toISOString()
             : null,
           cancel_at_period_end: sub.cancel_at_period_end,
+          cancel_at: sub.cancel_at
+            ? new Date(sub.cancel_at * 1000).toISOString()
+            : null,
           canceled_at: sub.canceled_at
             ? new Date(sub.canceled_at * 1000).toISOString()
             : null,
@@ -170,12 +195,25 @@ export async function processStripeEvent(event: Stripe.Event) {
       const charge = event.data.object as Stripe.Charge;
       const intentId = reference(charge.payment_intent);
       if (!intentId || !charge.amount_refunded) return;
-      const { data: payment, error: lookupError } = await supabaseAdmin
+      let { data: payment, error: lookupError } = await supabaseAdmin
         .from('payments')
         .select('id, stripe_invoice_id')
         .eq('stripe_payment_intent', intentId)
         .maybeSingle();
       if (lookupError) throw new Error('Refund lookup failed');
+      const legacyCharge = charge as unknown as {
+        invoice?: string | { id: string };
+      };
+      const invoiceId = reference(legacyCharge.invoice);
+      if (!payment && invoiceId) {
+        const fallback = await supabaseAdmin
+          .from('payments')
+          .select('id, stripe_invoice_id')
+          .eq('stripe_invoice_id', invoiceId)
+          .maybeSingle();
+        if (fallback.error) throw new Error('Refund lookup failed');
+        payment = fallback.data;
+      }
       if (!payment) throw new Error('Refund payment not recorded');
       const { error } = await supabaseAdmin.rpc('apply_stripe_refund', {
         p_event_id: event.id,

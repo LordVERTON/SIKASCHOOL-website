@@ -41,7 +41,7 @@ export async function GET() {
       supabaseAdmin
         .from('payments')
         .select(
-          'id, plan_id, kind, level, sessions_count, amount_cents, currency, status, receipt_url, hosted_invoice_url, invoice_pdf_url, created_at, paid_at'
+          'id, plan_id, kind, level, sessions_count, amount_cents, currency, status, refunded_amount_cents, receipt_url, hosted_invoice_url, invoice_pdf_url, created_at, paid_at'
         )
         .eq('student_id', studentId)
         .order('created_at', { ascending: false })
@@ -52,7 +52,14 @@ export async function GET() {
           'id, stripe_subscription_id, plan_id, level, status, current_period_start, current_period_end, cancel_at_period_end, cancel_at, canceled_at'
         )
         .eq('student_id', studentId)
-        .in('status', ['active', 'trialing', 'past_due', 'unpaid', 'incomplete', 'paused'])
+        .in('status', [
+          'active',
+          'trialing',
+          'past_due',
+          'unpaid',
+          'incomplete',
+          'paused',
+        ])
         .order('created_at', { ascending: false })
         .limit(1)
         .maybeSingle(),

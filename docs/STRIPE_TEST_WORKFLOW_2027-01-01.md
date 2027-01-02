@@ -59,3 +59,43 @@ Le navigateur automatisé Playwright charge le résumé du Checkout mais pas ses
 Le Checkout parent de recette reste ouvert pour vérifier une carte refusée, une authentification 3DS et l'attribution de la séance payée. Les fixtures locales sont conservées temporairement pour cette étape. Leur manifeste technique, sans mot de passe ni clé, est dans `artifacts/stripe-e2e/fixture-manifest.json` ; leur nettoyage doit suivre la fin ou l'abandon de cette recette. Les paiements et remboursements fictifs restent dans l'historique du sandbox.
 
 Les moyens de paiement différés n'ont pas fait l'objet d'un parcours bancaire hébergé complet ; leurs gardes sont couvertes par les tests de handlers et événements synthétiques. Les promotions, litiges/fraude, fiscalité et conditions commerciales ne sont pas validés par cette recette. Aucune taxe automatique n'a été activée.
+
+## Vérification du parcours d'abonnement — 2 janvier 2027
+
+- Points d'entrée vérifiés dans le code : `SubscriptionOffers` est rendu dans `/packs` et dans l'espace paiements (`/student/paiements`, réexporté pour `/family/paiements`) lorsque l'overview ne renvoie aucun abonnement actif. Chaque carte appelle `/api/student/payments/checkout` via `usePlanCheckout`.
+- Contrôle automatisé sans paiement réel : `node --test scripts/checkout-return.test.mjs` donne **9 tests réussis, 0 échec**. Quatre tests ajoutés couvrent élève et parent : session `mode: 'subscription'`, prix `7900` centimes/mois pour `sub_college`, métadonnées `plan_kind=SUBSCRIPTION`, `sessions_count=4` et élève effectif, URLs de retour et d'annulation dans le bon espace ; puis refus `409` si l'élève effectif a déjà un abonnement actif, sans création de session Stripe. Le test utilise un Stripe simulé ; aucun appel réseau Stripe n'est fait.
+- Garde ajoutée dans `app/api/student/payments/checkout/route.ts` : pour un plan `SUBSCRIPTION`, l'API interroge les abonnements de l'élève effectif dans les statuts `active`, `trialing`, `past_due`, `unpaid`, `incomplete` et `paused` et répond `409` si un abonnement existe ; `usePlanCheckout` affiche le message. Limite : vérification avant création, sans contrainte atomique contre deux requêtes simultanées.
+- Retour de connexion corrigé le 2 janvier 2027 : `SubscriptionOffers` transmet le chemin de la page (`getCheckoutReturnPath`), et `getPublicOfferReturnPath` accepte `/student/paiements` et `/family/paiements` puis renvoie l'espace correspondant au rôle. `node --test scripts/payments-catalog.test.mjs` donne **16 tests réussis, 0 échec**, dont le retour paiements après connexion.
+- Affichage des remboursements ajouté le 2 janvier 2027 : `PARTIALLY_REFUNDED` est libellé « Partiellement remboursé » dans `lib/status-labels.ts` ; l'API overview renvoie `refunded_amount_cents` et l'historique des paiements affiche « Remboursé : … ». Les tests `status-labels`, `payments-catalog` et `payments-overview.test.mjs` passent.
+- Constat restant à qualifier avant de clôturer SK-001 : `charge.refunded` ne change pas le statut de l'abonnement.
+
+## Options de règle à décider — crédits après remboursement
+
+**Aucune option n'est choisie ici.** Cette section prépare la décision métier demandée pour SK-001. Les tests PostgreSQL de `scripts/stripe-credits.integration.mjs` n'ont pas été relancés dans cette vérification ; le code de migration et ces tests décrivent le comportement actuel.
+
+### Comportement actuellement écrit dans le code
+
+- `apply_stripe_refund` calcule les séances à retirer au prorata du montant remboursé cumulé, arrondi au nombre entier inférieur (`floor`). Un remboursement partiel cumulé augmente la révocation ; un remboursement total retire toutes les séances achetées.
+- Le RPC accepte un solde insuffisant et rend `student_credits.remaining_sessions` négatif : les séances déjà consommées deviennent une dette, puis les achats suivants compensent ce solde négatif. Les tests PostgreSQL existants vérifient ce cas (`-1|20|13`).
+- Le remboursement est idempotent par événement/charge et exige un ledger d'achat rapproché. `charge.refunded` ne modifie pas l'abonnement Stripe et ne l'annule pas.
+- La consommation réelle d'un crédit à la réservation n'a pas été trouvée dans `app/` ou `lib/` pendant cette vérification ; les tests simulent un solde réduit. L'effet d'un solde négatif sur une réservation reste donc à vérifier avant de retenir l'option dette.
+
+### Options proposées
+
+| Option | Effet sur les crédits | Crédits consommés / solde insuffisant | Points à valider et risques |
+| --- | --- | --- | --- |
+| **A — Dette de séances (comportement actuel)** | Retrait proportionnel cumulé ; le solde peut devenir négatif ; les achats suivants compensent. | Les séances consommées sont reprises en dette ; aucune validation manuelle. | Simple et sans perte de recette ; nécessite d'afficher la dette, de définir l'accès aux réservations avec solde négatif et d'expliquer la règle dans les CGV. |
+| **B — Plafond au solde disponible** | Retrait limité au solde restant ; le solde ne devient jamais négatif. | Les séances déjà consommées ne sont pas reprises ; un remboursement supérieur à la valeur des séances restantes doit être refusé, réduit ou validé à la main. | Évite la dette et les blocages ; peut laisser un remboursement Stripe sans contrepartie complète et demande une règle de calcul côté administration. |
+| **C — Remboursement des seules séances non consommées** | Seules les séances non utilisées sont retirées ; le remboursement est validé par rapport à leur valeur. | Si le montant demandé dépasse la valeur des séances restantes, le remboursement automatique est bloqué et passe en validation manuelle. | Protège le service déjà rendu ; demande un suivi fiable de la consommation (non identifié aujourd'hui) et ajoute une étape manuelle. |
+| **D — Validation manuelle des cas consommateurs** | Le remboursement partiel/total est enregistré, mais la révocation des crédits consommés reste en attente de décision administrative. | Aucune dette automatique ; un responsable choisit entre dette, abandon ou remboursement complémentaire. | Maîtrise les cas sensibles ; charge opérationnelle et risque de délai ou d'incohérence si le traitement n'est pas suivi. |
+
+### Points à trancher avant modification du code
+
+1. **Crédits consommés** : remboursables avec dette (A), non repris (B/C), ou décision manuelle (D).
+2. **Solde négatif** : autorisé avec affichage et règle de réservation, ou interdit avec plafond/validation.
+3. **Remboursement partiel** : conserver l'arrondi cumulatif inférieur actuel ou définir une autre règle ; préciser le traitement des petits montants.
+4. **Abonnement** : après remboursement d'une facture, choisir entre maintien de l'abonnement (code actuel), résiliation à la fin de la période ou résiliation immédiate, et préciser l'effet sur les séances du mois.
+5. **Information et preuve** : le libellé `PARTIALLY_REFUNDED` et les montants remboursés sont ajoutés dans l'espace paiements ; restent la facture/avoir et les mentions CGV à valider.
+6. **Parcours d'achat** : le second abonnement est refusé par la garde `409` testée et le retour de connexion depuis l'espace paiements est corrigé ; reste à décider si un changement de formule doit être permis plus tard.
+
+Après décision, adapter le RPC `apply_stripe_refund`, le webhook et les tests PostgreSQL/webhook concernés ; ne pas modifier la règle actuelle par défaut avant cette validation.

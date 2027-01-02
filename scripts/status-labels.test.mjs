@@ -10,6 +10,14 @@ test('session, payment and subscription statuses retain domain meaning in FR/EN'
   );
   assert.equal(labels.getSessionStatusLabel('CANCELLED'), 'Annulée');
   assert.equal(labels.getPaymentStatusLabel('CANCELED'), 'Annulé');
+  assert.equal(
+    labels.getPaymentStatusLabel('PARTIALLY_REFUNDED'),
+    'Partiellement remboursé'
+  );
+  assert.equal(
+    labels.getPaymentStatusLabel('PARTIALLY_REFUNDED', 'en'),
+    'Partially refunded'
+  );
   assert.equal(labels.getSubscriptionStatusLabel('canceled'), 'Résilié');
   assert.equal(
     labels.getSubscriptionStatusLabel('past_due'),
