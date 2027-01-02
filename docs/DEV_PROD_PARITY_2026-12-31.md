@@ -1,8 +1,22 @@
-# Parité des environnements — 31 décembre 2026
+# Parité des environnements — 31 décembre 2026 (mis à jour le 2 janvier 2027)
 
-Les **20 migrations** du dépôt sont appliquées dans PostgreSQL Docker local et dans le projet Supabase de production `ozgfoygyhvhhemneiiny`. La comparaison réelle du schéma applicatif ne présente **aucune différence**. Les données restent propres à chaque environnement ; aucune donnée de production n'a été importée en local.
+## État vérifié le 2 janvier 2027
 
-Dernier contrôle de parité : **1er janvier 2027 à 13:41:42 UTC**. Migration appliquée le 31 décembre ; recette reprise le 1er janvier après redémarrage de Docker Desktop.
+Contrôle en lecture seule du projet Supabase de production `ozgfoygyhvhhemneiiny`, exécuté le **2 janvier 2027 à 03:29 UTC** (PostgreSQL 17.6) :
+
+- **26 versions de migration** sont enregistrées en production, de `20260101120000` à `20270102120000`.
+- Le dépôt contient **27 fichiers de migration**. La seule migration locale non appliquée en production est `20270102130000_explicit_tutor_roles.sql`.
+- Aucune version enregistrée en production n'est absente du dépôt.
+- Les fonctions `public.apply_stripe_refund(text, uuid, jsonb, boolean)` (quatre arguments, avec `p_manual_approval`), `public.revoke_user_sessions(uuid)`, `public.apply_stripe_payment(text, jsonb)` et `public.record_stripe_failed_invoice(text, jsonb)` existent en production.
+- La migration `20270102130000_explicit_tutor_roles.sql` n'a pas été appliquée. Elle attribue le rôle `TUTOR` aux profils `ADMIN` des comptes `daniel.verton@sikaschool.com` et `ruudy.mbouza-bayonne@sikaschool.com`, puis révoque leurs sessions. La portée exacte de cette migration figure en tête du fichier `supabase/migrations/20270102130000_explicit_tutor_roles.sql`.
+
+Ce contrôle porte sur l'historique des migrations et sur quelques signatures de fonctions. `npm run supabase:check-parity` n'a pas été exécuté le 2 janvier (il exige Docker et `.env.operations.local`). L'égalité complète du schéma applicatif n'est donc pas revérifiée à cette date ; la dernière comparaison complète connue est celle du 1er janvier ci-dessous. Aucune migration, aucun fichier SQL et aucune donnée de production n'ont été modifiés.
+
+## État historique du 31 décembre 2026 (validé le 1er janvier 2027)
+
+Les **20 migrations** du dépôt décrites dans cette section étaient alors appliquées dans PostgreSQL Docker local et dans le projet Supabase de production `ozgfoygyhvhhemneiiny`. La comparaison réelle du schéma applicatif ne présentait alors **aucune différence**. Les données restent propres à chaque environnement ; aucune donnée de production n'a été importée en local.
+
+Dernier contrôle de parité complet : **1er janvier 2027 à 13:41:42 UTC**. Migration appliquée le 31 décembre ; recette reprise le 1er janvier après redémarrage de Docker Desktop. Les sections suivantes décrivent cet état historique.
 
 ## Contrat de base de données
 

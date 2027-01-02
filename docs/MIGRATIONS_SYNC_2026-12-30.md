@@ -1,6 +1,8 @@
 # Synchronisation des migrations — 30 décembre 2026
 
-Ce rapport conserve l'état du 30 décembre. La [vérification ultérieure de parité Docker/production](DEV_PROD_PARITY_2026-12-31.md) porte désormais sur 20 migrations et sur les structures réelles, avec validation finale le 1er janvier 2027.
+Ce rapport conserve l'état du 30 décembre : **19 migrations locales et 19 versions en production** à cette date.
+
+**État actuel au 2 janvier 2027 à 03:29 UTC (lecture seule) :** le dépôt contient **27 fichiers de migration** et la production `ozgfoygyhvhhemneiiny` a **26 versions appliquées**, de `20260101120000` à `20270102120000`. La migration `20270102130000_explicit_tutor_roles.sql` n'est pas appliquée en production. Aucune version de production n'est absente du dépôt. Le [rapport de parité](DEV_PROD_PARITY_2026-12-31.md) détaille cet état et ses limites ; la comparaison complète du schéma date du 1er janvier 2027 (20 migrations).
 
 **19 migrations locales et 19 versions enregistrées en production**, sans version
 manquante ou distante supplémentaire, contrôlées à **21:09:36 UTC** sur le projet

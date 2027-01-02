@@ -69,7 +69,9 @@ Toutes les références Stripe, URLs de reçus et contenus IA du seed sont ficti
 
 ## Cloud (`db push`) et historique désynchronisé
 
-**État vérifié le 31 décembre 2026 :** les 20 migrations correspondent entre les fichiers, la base Docker et la production. La comparaison du schéma applicatif ne présente aucune différence. Le [rapport de parité](../docs/DEV_PROD_PARITY_2026-12-31.md) précise le périmètre et les limites ; le [rapport du 30 décembre](../docs/MIGRATIONS_SYNC_2026-12-30.md) conserve les preuves du rattrapage précédent.
+**État vérifié le 2 janvier 2027 à 03:29 UTC (lecture seule) :** la production `ozgfoygyhvhhemneiiny` a **26 versions de migration** appliquées, de `20260101120000` à `20270102120000`. Le dépôt contient **27 fichiers de migration** : seule `20270102130000_explicit_tutor_roles.sql` n'est pas appliquée en production. Aucune version de production n'est absente du dépôt. Le [rapport de parité](../docs/DEV_PROD_PARITY_2026-12-31.md) donne le détail et les limites ; le [rapport du 30 décembre](../docs/MIGRATIONS_SYNC_2026-12-30.md) conserve les preuves du rattrapage précédent.
+
+La dernière comparaison complète du schéma applicatif a eu lieu le 1er janvier 2027, avec 20 migrations. Elle n'a pas été relancée le 2 janvier : `npm run supabase:check-parity` exige Docker et `.env.operations.local`.
 
 ```bash
 npm run supabase:migrations
