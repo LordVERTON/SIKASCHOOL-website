@@ -515,9 +515,11 @@ export default function TutorProfile() {
               <div className="text-center">
                 <input
                   ref={avatarInputRef}
+                  id="profile-avatar"
                   type="file"
                   accept="image/png,image/jpeg,image/webp"
                   className="sr-only"
+                  aria-label="Changer la photo de profil"
                   onChange={handleAvatarChange}
                 />
                 <button
@@ -1162,16 +1164,25 @@ export default function TutorProfile() {
                 </h3>
                 <div className="space-y-4">
                   <div>
-                    <label className="text-sm font-medium text-red-800 dark:text-red-200">
+                    <label
+                      htmlFor="profile-danger-confirm"
+                      className="text-sm font-medium text-red-800 dark:text-red-200"
+                    >
                       Supprimer le compte
                     </label>
-                    <p className="text-xs text-red-600 dark:text-red-300">
-                      Cette action est irréversible
+                    <p
+                      id="profile-danger-confirm-help"
+                      className="text-xs text-red-600 dark:text-red-300"
+                    >
+                      Cette action est irréversible. Tapez SUPPRIMER pour
+                      confirmer.
                     </p>
                   </div>
                   <input
+                    id="profile-danger-confirm"
                     value={dangerConfirm}
                     onChange={e => setDangerConfirm(e.target.value)}
+                    aria-describedby="profile-danger-confirm-help"
                     placeholder="Tapez SUPPRIMER"
                     className="w-full rounded-lg border border-red-300 px-3 py-2 text-sm"
                   />

@@ -400,6 +400,27 @@ try {
     await assertOneMain(profile, `tutor profile ${width}`);
     await assertNoOverflow(profile, `tutor profile ${width}`);
     await assertAccessibleNames(profile, `tutor profile ${width}`);
+    assert.equal(
+      await profile.locator('#profile-avatar').getAttribute('aria-label'),
+      'Changer la photo de profil',
+      `tutor profile ${width}: avatar file input name`
+    );
+    const dangerField = profile.getByLabel('Supprimer le compte', {
+      exact: true,
+    });
+    await dangerField.waitFor();
+    assert.equal(await dangerField.getAttribute('id'), 'profile-danger-confirm');
+    const dangerHelp = await profile
+      .locator('#profile-danger-confirm-help')
+      .textContent();
+    assert.ok(
+      dangerHelp?.includes('Tapez SUPPRIMER'),
+      `tutor profile ${width}: deletion help text`
+    );
+    assert.equal(
+      await dangerField.getAttribute('aria-describedby'),
+      'profile-danger-confirm-help'
+    );
     await profile.getByLabel('Prénom', { exact: true }).waitFor();
     await profile.getByLabel('Ville', { exact: true }).waitFor();
     await profile.getByLabel('Langue', { exact: true }).waitFor();
@@ -434,6 +455,81 @@ try {
     await checkSkipLink(family, `family ${width}`);
     await familyCtx.close();
     report.checks.push(`family ${width}px: single main, skip link`);
+  }
+
+  // Read-only inspection of the public /cgv page at desktop and mobile widths.
+  report.cgv = [];
+  for (const width of [1280, 375, 320]) {
+    const ctx = await context(width);
+    const page = await ctx.newPage();
+    await page.goto('/cgv');
+    await page.locator('main#main-content').waitFor();
+    await assertOneMain(page, `cgv ${width}`);
+    await assertNoOverflow(page, `cgv ${width}`);
+    const audit = await page.evaluate(() => {
+      const headerBottom =
+        document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
+      const headings = Array.from(
+        document.querySelectorAll('main h1, main h2, main h3, main h4')
+      ).map(heading => ({
+        level: Number(heading.tagName[1]),
+        text: heading.textContent.trim(),
+      }));
+      const links = Array.from(document.querySelectorAll('main a')).map(
+        link => ({
+          href: link.getAttribute('href'),
+          text: link.textContent.trim(),
+          width: Math.round(link.getBoundingClientRect().width),
+        })
+      );
+      const overflowing = Array.from(document.querySelectorAll('main *'))
+        .filter(element => {
+          const box = element.getBoundingClientRect();
+          return box.width > 0 && box.right > innerWidth + 1;
+        })
+        .map(element => element.tagName.toLowerCase());
+      const firstHeading = document
+        .querySelector('main h1')
+        ?.getBoundingClientRect();
+      return {
+        headings,
+        links,
+        overflowing,
+        h1Top: Math.round(firstHeading?.top ?? 0),
+        headerBottom: Math.round(headerBottom),
+      };
+    });
+    assert.equal(audit.headings[0]?.level, 1, `cgv ${width}: h1 first`);
+    assert.equal(
+      audit.headings.filter(heading => heading.level === 1).length,
+      1,
+      `cgv ${width}: one h1`
+    );
+    for (let index = 1; index < audit.headings.length; index++) {
+      assert.ok(
+        audit.headings[index].level - audit.headings[index - 1].level <= 1,
+        `cgv ${width}: skipped heading level at "${audit.headings[index].text}"`
+      );
+    }
+    assert.deepEqual(audit.overflowing, [], `cgv ${width}: elements overflow`);
+    for (const link of audit.links) {
+      assert.ok(link.text.length > 0, `cgv ${width}: link without text`);
+      assert.ok(
+        link.href && (link.href.startsWith('/') || link.href.startsWith('mailto:')),
+        `cgv ${width}: unexpected link ${link.href}`
+      );
+      assert.ok(link.width > 0, `cgv ${width}: zero-width link ${link.href}`);
+    }
+    assert.ok(
+      audit.h1Top >= audit.headerBottom,
+      `cgv ${width}: header overlaps h1 (${audit.h1Top} < ${audit.headerBottom})`
+    );
+    await page.screenshot({ path: `${output}/cgv-${width}.png`, fullPage: true });
+    report.cgv.push({ width, ...audit });
+    report.checks.push(
+      `cgv ${width}px: one main, heading outline, links, no overflow`
+    );
+    await ctx.close();
   }
   assert.deepEqual(report.errors, [], 'Browser runtime errors');
 } finally {

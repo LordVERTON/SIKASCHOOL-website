@@ -170,5 +170,22 @@ test('Tutor profile labels are linked to their fields', () => {
     ),
     false
   );
+  assert.match(
+    source,
+    /id="profile-avatar"[^>]*type="file"[^>]*aria-label="Changer la photo de profil"/,
+    'avatar file input has an accessible name'
+  );
+  assert.match(
+    source,
+    /htmlFor="profile-danger-confirm"[^>]*>\s*Supprimer le compte\s*<\/label>/,
+    'account deletion label points to its field'
+  );
+  assert.match(source, /id="profile-danger-confirm"/);
+  assert.match(
+    source,
+    /<input(?:(?!\/>)[\s\S])*?id="profile-danger-confirm"(?:(?!\/>)[\s\S])*?aria-describedby="profile-danger-confirm-help"/,
+    'account deletion field references its help text'
+  );
+  assert.match(source, /id="profile-danger-confirm-help"/);
   assert.ok(root);
 });
