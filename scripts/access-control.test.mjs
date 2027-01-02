@@ -840,6 +840,69 @@ for (const [path, method, routePath, body] of guardedCookieRoutes) {
   });
 }
 
+for (const headers of [
+  {},
+  { Origin: 'https://evil.example' },
+  { Origin: 'null' },
+  { Origin: 'https://other.sikaschool.example', 'Sec-Fetch-Site': 'same-site' },
+  { 'Sec-Fetch-Site': 'cross-site' },
+]) {
+  test(`Multipart avatar upload rejects cross-origin/missing origin ${JSON.stringify(headers)} before parsing or authorization`, async () => {
+    const api = guardedFixture();
+    let sessionReads = 0;
+    const getUserSession = api.mocks['@/lib/auth'].getUserSession;
+    api.mocks['@/lib/auth'].getUserSession = async () => {
+      sessionReads++;
+      return getUserSession();
+    };
+    const form = new FormData();
+    form.set(
+      'avatar',
+      new File([new Uint8Array([1, 2, 3])], 'photo.png', { type: 'image/png' })
+    );
+    const response = await api
+      .route('app/api/tutor/profile/avatar/route.ts')
+      .POST(
+        new Request(origin + '/api/tutor/profile/avatar', {
+          method: 'POST',
+          headers,
+          body: form,
+        })
+      );
+    assert.equal(response.status, 403);
+    assert.equal(response.headers.get('Cache-Control'), 'no-store');
+    assert.equal(sessionReads, 0);
+    assert.equal(api.calls.length, 0);
+    assert.equal(api.writes.length, 0);
+  });
+}
+
+test('Multipart avatar upload accepts same-origin before file validation', async () => {
+  const api = guardedFixture();
+  const route = loadModule('app/api/tutor/profile/avatar/route.ts', api.mocks, {
+    File,
+    FormData,
+  });
+  const upload = async form =>
+    route.POST(
+      new Request(origin + '/api/tutor/profile/avatar', {
+        method: 'POST',
+        headers: { Origin: origin },
+        body: form,
+      })
+    );
+  assert.equal((await upload(new FormData())).status, 400);
+  const unsupported = new FormData();
+  unsupported.set(
+    'avatar',
+    new File(['<svg/>'], 'photo.svg', { type: 'image/svg+xml' })
+  );
+  const response = await upload(unsupported);
+  assert.equal(response.status, 400);
+  assert.equal(api.calls.length, 0);
+  assert.equal(api.writes.length, 0);
+});
+
 test('Logout mutation rejects cross-origin before signOut', async () => {
   let signOuts = 0;
   const route = loadModule(
