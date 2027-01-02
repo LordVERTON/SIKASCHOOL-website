@@ -341,6 +341,11 @@ datées sont conservées dans l'[historique](#historique-documentaire).
 
 ### Réalisations vérifiées sur leur périmètre
 
+<a id="tech-017"></a>
+
+- [x] **[P0][OPS][TECH-017] Commit/push sans IA : npm run ship + AGENTS.md allégé (coût de tokens minimal)**
+  - Preuve : [scripts/ship.mjs](../scripts/ship.mjs) s’exécute sous Windows avec `npm run ship -- "message de commit"`. Les consignes détaillées sont dans le [guide de contribution](CONTRIBUTING.md).
+
 <a id="tech-001"></a>
 
 - [x] **[P0][SECURITY][TECH-001] Supprimer toute réinitialisation de mot de passe déclenchée par un lead**

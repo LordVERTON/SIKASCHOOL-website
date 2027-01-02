@@ -19,6 +19,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "type-check": "tsc --noEmit",
+    "ship": "node scripts/ship.mjs",
     "test": "node --test scripts/*.test.mjs",
     "test:db": "node scripts/stripe-credits.integration.mjs",
     "test:access-db": "node scripts/access-control.integration.mjs",
