@@ -25,6 +25,7 @@ export const PUBLIC_ROUTES = [
   '/book-online',
   '/support',
   '/donnees-personnelles',
+  '/cgv',
   '/error',
   '/auth/signin',
   '/auth/signup',

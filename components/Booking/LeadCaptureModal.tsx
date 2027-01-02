@@ -668,6 +668,12 @@ export default function LeadCaptureModal({
                       ? 'politique de protection des données (nouvel onglet)'
                       : 'privacy policy (new tab)'}
                   </Link>
+                  {fr ? ' et nos ' : ' and our '}
+                  <Link href="/cgv" target="_blank" className="underline">
+                    {fr
+                      ? 'conditions générales de vente (nouvel onglet)'
+                      : 'terms of sale (new tab)'}
+                  </Link>
                   .
                 </p>
               </>

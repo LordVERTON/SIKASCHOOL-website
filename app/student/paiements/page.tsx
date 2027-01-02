@@ -412,7 +412,11 @@ export default function StudentPaiementsPage() {
           </ul>
           <p className="text-waterloo dark:text-manatee mt-3 text-xs">
             Pour demander un remboursement, contacte le support depuis ton
-            espace. Les conditions générales de vente complètent cette règle.
+            espace. Les{' '}
+            <a href="/cgv" className="text-primary hover:underline">
+              conditions générales de vente
+            </a>{' '}
+            complètent cette règle.
           </p>
         </section>
 
