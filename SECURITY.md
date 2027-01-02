@@ -35,12 +35,45 @@ The versioned `next.config.js` configures the following response headers:
 | X-Content-Type-Options | nosniff |
 | X-XSS-Protection | 1; mode=block (legacy browser header) |
 | Referrer-Policy | origin-when-cross-origin |
+| Strict-Transport-Security | max-age=31536000 |
+| Content-Security-Policy-Report-Only | built from the sources used by the app (see below) |
 
-`poweredByHeader` is disabled. CSP and HSTS are **not configured in this
-repository**. No claim is made about additional hosting headers without a
-deployment check. A future CSP must account for LiveKit, Stripe, Supabase,
-fonts and realtime connections before enforcement. HSTS requires validation
-of the canonical HTTPS domain and its subdomains.
+`poweredByHeader` is disabled. No claim is made about additional hosting
+headers without a deployment check.
+
+The CSP is **report-only** (`Content-Security-Policy-Report-Only`): the browser
+reports violations in its console and blocks nothing. It lists the sources the
+application uses:
+
+- Next.js: `'self'` scripts and styles, inline scripts/styles required by Next
+  and styled-jsx (`'unsafe-inline'`), self-hosted `next/font` files
+  (`font-src 'self' data:`). `'unsafe-eval'` is added only in development.
+- Supabase: `https://*.supabase.co`, `wss://*.supabase.co`, plus the origin and
+  websocket origin derived from `NEXT_PUBLIC_SUPABASE_URL` (local
+  `127.0.0.1:54321` included).
+- Stripe hosted Checkout: `https://js.stripe.com`, `https://checkout.stripe.com`
+  and `https://hooks.stripe.com` frames, `https://api.stripe.com` and
+  `https://r.stripe.com` connections, `form-action` to checkout.
+- LiveKit: websocket origin derived from `NEXT_PUBLIC_LIVEKIT_SERVER_URL`
+  (local `ws://127.0.0.1:7880`, hosted `wss://`).
+- Mercure: origin derived from `NEXT_PUBLIC_MERCURE_URL` for Server-Sent Events.
+- Images: `'self'`, `data:`, `blob:`, `https://*.supabase.co`,
+  `https://images.pexels.com`, `https://i.pravatar.cc`, `https://cdn.sanity.io`.
+- Media, workers and frames: `media-src 'self' blob:`, `worker-src 'self' blob:`,
+  `frame-ancestors 'self'`, `base-uri 'self'`, `object-src 'none'`.
+
+Local browser verification on 2 January 2027 covered sign-in, the student
+payment page, the hosted Stripe checkout redirect (landing page mocked) and
+the LiveKit page; the local LiveKit server logged the participant as connected,
+and no CSP violation was reported. The headless page still showed its generic
+media-device connection error. The main remaining step before enforcement is a production check with
+the real LiveKit, Mercure and Stripe endpoints, then replacing
+`Content-Security-Policy-Report-Only` with `Content-Security-Policy`. Next
+inline scripts also need a nonce strategy if `'unsafe-inline'` is to be removed.
+
+HSTS is set to one year without `includeSubDomains` or `preload`: subdomains
+are not verified, and the header only takes effect over HTTPS. A deployment
+check of the canonical HTTPS domain is still required.
 
 ### Session revocation — 1 January 2027
 
