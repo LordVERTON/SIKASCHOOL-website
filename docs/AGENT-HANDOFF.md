@@ -1,6 +1,6 @@
 # Passation — chat capitaine Sika School
 
-**Passation écrite le 2 janvier 2027 (UTC).** Ce document transmet le contexte
+**Passation écrite puis mise à jour de clôture le 2 janvier 2027 (UTC).** Ce document transmet le contexte
 du chat capitaine de SIKASCHOOL-website (`sikaschool.com`) : file de tickets,
 travaux des chats spécialisés et état réel vérifié. Les tickets et leurs
 preuves détaillées restent dans [la roadmap](roadmap.md).
@@ -16,31 +16,46 @@ preuves détaillées restent dans [la roadmap](roadmap.md).
 - Commit, push, déploiement, migration, paiement ou écriture distante exigent
   une demande explicite. Ne jamais écrire de secret, de donnée élève ni de
   numéro de sécurité sociale.
-- Ne pas toucher à la branche `wip/explicit-tutor-roles` (commit `39cf938`,
-  migration `20270102130000_explicit_tutor_roles.sql` non appliquée) : ce sujet
-  attend une décision de Dan.
+- Le sujet « rôles explicites » est livré : décision de Dan appliquée,
+  migration `20270102130000_explicit_tutor_roles.sql` appliquée en production.
+  Il ne reste pas dans les décisions en attente ; la recette connectée est à
+  confirmer par Dan.
 
-## État réel du dépôt (vérifié le 2 janvier 2027 vers 13:23 UTC)
+## État réel du dépôt (vérifié le 2 janvier 2027 vers 13:57 UTC)
 
-- `main` : `3aa14e4` (`chore(toolkit): upgrade agent workflows to 1.2.0`),
-  identique à `origin/main`. Arbre de travail propre, aucun stash.
+- `main` : dernier commit de code `02967ba` (`fix(db): keep explicit role
+  migration safe on empty databases`), précédé de `85026df` (`fix(auth):
+  remove admin e-mail tutor exceptions`) ; `origin/main` pointe sur `02967ba`.
+  La branche locale `wip/explicit-tutor-roles` pointe sur `eb0638b` (correctif
+  du rôle `ADMIN`), non poussée. Arbre de travail propre avant le commit
+  documentaire local, aucun stash.
 - Autres branches locales : `docs/consolidation-six-files` (`7c3f010`),
-  `feat(UX/UI)` (`8e7bf00`), `test-ui` (`522129b`),
-  `wip/explicit-tutor-roles` (`39cf938`).
-- Migrations : **26 fichiers sur `main`, 26 appliquées en local et en
-  production**. `npm run supabase:check-parity` du 2 janvier à 03:57 UTC :
-  0 différence de schéma applicatif. La 27e migration
-  `20270102130000_explicit_tutor_roles.sql` n'existe que sur
-  `wip/explicit-tutor-roles` (commit `39cf938`) et n'est appliquée ni en local
-  ni en production. La roadmap parle encore de 27 fichiers locaux : écart de
-  documentation à corriger quand la branche sera tranchée.
-- Production : dernier déploiement Vercel vérifié par API =
-  `3aa14e4` (`dpl_GP3rBjjR26TJ7ZfCoTspiVaZ7CLL`), READY, PROMOTED, créé le
-  2 janvier à 12:41 UTC. Lecture directe de `https://sikaschool.com` le
-  2 janvier vers 13:23 UTC : CSP en Report-Only, HSTS `max-age=31536000` sans
+  `feat(UX/UI)` (`8e7bf00`), `test-ui` (`522129b`).
+- Migrations : **27 fichiers sur `main`, 27 appliquées en local et en
+  production**. `npm run supabase:check-parity` du 2 janvier à 13:56 UTC :
+  27/27, 0 différence. La migration `20270102130000_explicit_tutor_roles.sql`
+  est appliquée en production le 2 janvier après sauvegardes `public` et
+  `auth.users` ; elle est enregistrée sous `explicit_tutor_roles`. Les deux
+  comptes visés sont `ADMIN` et actifs : `daniel.verton@sikaschool.com`
+  (16 élèves assignés) et `ruudy.mbouza-bayonne@sikaschool.com`. `ADMIN`
+  inclut la capacité tuteur ; aucune ligne tuteur séparée n'a été créée. En
+  production, les deux étaient déjà `ADMIN` : leurs sessions n'ont pas été
+  révoquées. En local, ils sont passés de `TUTOR` à `ADMIN` et leurs sessions
+  ont été révoquées.
+- Production : dernier déploiement Vercel vérifié par API = `02967ba`
+  (`dpl_7bZpZUvs5hEksiDMcD3VEgyQtD5g`), READY, PROMOTED ; le déploiement
+  précédent `85026df` (`dpl_6JA1DQgNAkzKqo5zKXeixMRb7bKW`) était aussi READY
+  et promu. Recette HTTP anonyme après déploiement : `/tutor/administration`
+  sans session → 307 vers `/auth/signin` ;
+  `/api/admin/assignments/available-users?role=TUTOR` sans session → 401 ;
+  `GET /api/admin/users` sans session → 401 ; `/auth/signin` et `/` → 200.
+  En-têtes lus : CSP en Report-Only, HSTS `max-age=31536000` sans
   `includeSubDomains` ni `preload`, `Server: Vercel`.
 - Non prouvé à ce jour : recette Stripe sandbox/live complète, recette avec
   lecteur d'écran réel, restauration DB, validations juridiques et commerciales.
+- **À confirmer par Dan :** connexion réelle avec son compte
+  `daniel.verton@sikaschool.com` et parcours connecté d'assignation tuteur ;
+  ces deux points ne sont pas testés.
 
 ## Apports des chats spécialisés
 
@@ -56,15 +71,15 @@ preuves détaillées restent dans [la roadmap](roadmap.md).
   rapportés le 2 janvier), commité sur `main`, poussé sur `origin/main`,
   déployé (migration déjà en production ; code dans la livraison `3aa14e4`).
 - **Prochaine action :** relancer `npm run supabase:check-parity` après toute
-  migration ou décision sur `20270102130000`.
-- **Décision ou incertitude :** appliquer ou non `20270102130000` (change des
-  rôles et révoque des sessions). La comparaison complète du schéma date du
-  2 janvier 03:57 UTC ; aucune nouvelle comparaison depuis.
+  migration ; parité 27/27 vérifiée le 2 janvier à 13:56 UTC.
+- **Décision ou incertitude :** `20270102130000` est appliquée en production
+  et la parité est 27/27 ; la restauration DB et la recette connectée des
+  rôles restent non prouvées.
 
 ### Sika · Auth & sécurité (cloud:2cbca32a…)
 
 - **Tickets :** TECH-007 (en-têtes), TECH-006/TM-11 (origine), TECH-015,
-  TM-07 ; rôles explicites en attente.
+  TM-07 ; rôles explicites livrés.
 - **CSP et HSTS :** commit `3913ef3` (CSP Report-Only, HSTS un an, tests
   `scripts/security-headers.test.mjs`, `SECURITY.md`). Recette navigateur
   locale sans violation (`artifacts/security-headers-verify.json`, 2 janvier
@@ -73,15 +88,23 @@ preuves détaillées restent dans [la roadmap](roadmap.md).
 - **Origine et sessions :** garde d'origine commun sur les mutations à cookie
   (`7708cf8`, 1er janvier) et révocation des sessions (to be continued dans la
   roadmap, TECH-006/TM-07).
-- **Rôles explicites :** `39cf938` existe seulement sur
-  `wip/explicit-tutor-roles` ; la migration `20270102130000` n'est appliquée
-  nulle part.
+- **Rôles explicites :** livré sur `main` dans `85026df` et `02967ba` ;
+  migration `20270102130000_explicit_tutor_roles.sql` appliquée en production.
+  Les deux comptes (`daniel.verton@sikaschool.com`,
+  `ruudy.mbouza-bayonne@sikaschool.com`) sont `ADMIN`, actifs ; `ADMIN` inclut
+  la capacité tuteur, sans ligne tuteur séparée ajoutée. Aucune exception par
+  e-mail ne subsiste dans l'assignation, la liste des tuteurs disponibles, la
+  synchronisation des profils ou la suppression. Tests : 16/16 dans
+  `scripts/admin-security.test.mjs`, lint 0 erreur, `npx tsc --noEmit` et
+  `npm run build` réussis. Recette HTTP anonyme : `/tutor/administration` → 307
+  vers `/auth/signin`, API admin sans session → 401.
 - **Reste ouvert :** passer la CSP en mode imposant après observation des
   violations ; activer `includeSubDomains` et `preload` pour HSTS après
-  vérification des sous-domaines ; décision et application éventuelle des rôles
-  explicites ; `jwt_expiry` Supabase hébergé (403 sur le jeton CLI actuel).
-- **Incertitude :** aucune collecte de violations CSP en production ; pas de
-  recette des rôles explicites puisqu'ils ne sont pas déployés.
+  vérification des sous-domaines ; `jwt_expiry` Supabase hébergé (403 sur le
+  jeton CLI actuel).
+- **Incertitude :** aucune collecte de violations CSP en production ; connexion
+  réelle de Dan et parcours connecté d'assignation tuteur non testés, à
+  confirmer par Dan.
 
 ### Sika · Paiements Stripe (cloud:f1e22e28…)
 
@@ -145,14 +168,20 @@ preuves détaillées restent dans [la roadmap](roadmap.md).
 - **Autres commits présents sur `main` :** `fc68fca` (toolkit 1.1.0),
   `3aa14e4` (toolkit 1.2.0), `b6a3bd2` (prix mensuel) ; ils ne viennent pas
   de cette passation mais sont poussés et déployés.
-- **Passation :** création de ce document et ajout d'un lien dans la roadmap.
-  Documentation seule, non commitée.
+- **Rôles explicites (clôture) :** `85026df` rejoué sur `main` (rôles
+  `ADMIN`/`TUTOR` persistés, capacité tuteur pour `ADMIN`), correctif
+  `02967ba` pour une migration sûre sur base vide ; migration appliquée en
+  production avant le push ; déploiement Vercel `02967ba` READY et promu.
+  Détail dans « État réel du dépôt » et « Sika · Auth & sécurité ».
+- **Passation :** création de ce document, mise à jour de clôture (rôles
+  explicites, état prod, recette HTTP, file de tickets) et lien dans la
+  roadmap. Documentation seule ; commit local non poussé.
 
 ## File de tickets (chat capitaine)
 
 | Priorité | Ticket | État résumé | Prochaine action |
 | --- | --- | --- | --- |
-| P0 | TECH-006 | Partiel : guards, origine, messagerie/famille livrés et déployés ; matrice d'accès incomplète | Finir la matrice et les recettes déployées |
+| P0 | TECH-006 | Partiel : guards, origine, messagerie/famille et rôles explicites livrés et déployés ; matrice d'accès incomplète | Finir la matrice et les recettes déployées, dont connexion/assignation confirmées par Dan |
 | P0 | TECH-013, TECH-014 | Codes et tests partiels ; couverture globale incomplète | Recettes et preuves restantes |
 | P0 | TECH-015 | MFA livré et contrôlé hors SMS réel ; `jwt_expiry` hébergé à régler | Régler `jwt_expiry` ; Twilio reporté par Dan |
 | P0 | TECH-003, SK-011 | Inscription/réservation à sécuriser (e-mail, atomicité) | Identité vérifiée et réservation atomique |
@@ -161,7 +190,7 @@ preuves détaillées restent dans [la roadmap](roadmap.md).
 | P0 | SK-003 | Lien d'historique corrigé ; incident tuteur sans preuve | Obtenir l'URL et reproduire |
 | P0 | TECH-007 | CSP Report-Only et HSTS en production ; CSP imposée, sous-domaines et alertes npm à traiter | Observation CSP puis durcissement |
 | P0 | A11Y-001 | Landmarks, labels, drawers corrigés ; lecteur d'écran réel non testé | Recette lecteur d'écran ; cible tactile du menu élève |
-| P1 | TECH-010 | Parité 26/26 au 2 janvier ; CI distante et protection de branche non prouvées | Décision migration 130000 ; CI |
+| P1 | TECH-010 | Parité 27/27 au 2 janvier ; migration 130000 appliquée ; CI distante et protection de branche non prouvées | CI et preuves restantes |
 | P1 | TECH-016 | Limitation des abus et protections médias/IA partielles | Périmètre et tests restants |
 | P1 | SK-002, SK-006, UI-001, A11Y-002 | Corrections du 2 janvier livrées ; recette globale et migration UI à finir | Recette rôles/mobile et contenus |
 | P1 | UX-002, UX-003, UX-004, UX-005 | UX/UI partiels | Validation métier et recette |
@@ -172,41 +201,58 @@ Détail, critères d'acceptation et preuves datées : [docs/roadmap.md](roadmap.
 
 ## Décisions attendues de Dan
 
-1. **Rôles explicites :** appliquer ou non `39cf938` et la migration
-   `20270102130000_explicit_tutor_roles.sql` (change des rôles et révoque des
-   sessions). Tant que la décision n'est pas prise, ne pas toucher à la branche.
-2. **CGV et mentions légales :** fournir l'adresse réelle de l'éditeur, le
+1. **CGV et mentions légales :** fournir l'adresse réelle de l'éditeur, le
    régime TVA, le directeur de la publication, l'hébergeur, le médiateur de la
    consommation et les coordonnées de contact réelles ; confirmer
    `dpo@sikaschool.com` ; valider la relecture juridique.
-3. **En-têtes :** décider du passage de la CSP en mode imposant après
+2. **En-têtes :** décider du passage de la CSP en mode imposant après
    observation, puis de `includeSubDomains` et `preload` pour HSTS.
-4. **Menu mobile élève :** valider la taille de cible tactile et la recette
+3. **Menu mobile élève :** valider la taille de cible tactile et la recette
    visuelle.
-5. **Stripe :** valider la recette sandbox restante (3DS/refus, remboursements
+4. **Stripe :** valider la recette sandbox restante (3DS/refus, remboursements
    réels, abonnement) et les conditions commerciales/fiscales avant toute
    nouvelle action live.
-6. **Autres arbitrages connus :** Twilio SMS reporté ; accès Supabase pour
+5. **Autres arbitrages connus :** Twilio SMS reporté ; accès Supabase pour
    `jwt_expiry` ; décisions SK-004, SK-009, SK-010.
+
+Le sujet « rôles explicites » n'est plus une décision en attente : il est
+livré. La connexion réelle de Dan et le parcours connecté d'assignation tuteur
+restent une recette à confirmer par Dan.
 
 ## Incertitudes et limites
 
-- Les résultats de tests cités viennent des rapports et chats datés du 2 janvier
-  2027 ; ils n'ont pas été rejoués par cette passation, sauf les contrôles
-  listés ci-dessous.
+- Les résultats de tests cités viennent des rapports, chats et contrôles datés
+  du 2 janvier 2027 ; les tests du lot rôles explicites ont été exécutés avant
+  le push (16/16 dans `scripts/admin-security.test.mjs`, lint 0 erreur,
+  `npx tsc --noEmit` et `npm run build`), pas rejoués par cette mise à jour
+  documentaire.
 - `artifacts/production-release-report.json` est ancien (2 novembre 2026,
   domaine `.app`) et ne prouve pas l'état actuel de la production.
 - Aucun test fonctionnel de l'interface ni de paiement n'a été fait en
-  production ; seuls le dernier déploiement Vercel et les en-têtes HTTP ont été
-  lus.
-- La roadmap indique encore 27 migrations locales ; `main` en contient 26.
+  production ; la connexion réelle de Dan et le parcours connecté d'assignation
+  tuteur ne sont pas testés et restent à confirmer par Dan. Seuls le
+  déploiement Vercel, les profils en base et les requêtes HTTP anonymes ont été
+  contrôlés.
+- La migration `20270102130000` a été appliquée en production avant le retrait
+  d'une assertion destinée aux bases vides (`02967ba`) ; les données et le
+  schéma de production sont inchangés.
 
 ## Contrôles effectués pour cette passation
 
-- `git status`, `git log`, `git branch -vv`, `git rev-parse HEAD origin/main`,
-  `git ls-files supabase/migrations`, ancêtre des commits cités sur `main`.
-- API Vercel en lecture : dernier déploiement de production de
-  `sikaschool-website`.
-- Lecture HTTP des en-têtes de `https://sikaschool.com`.
-- Lecture de la roadmap, des migrations et des rapports locaux ; aucun code,
-  aucune migration, aucune base, aucun commit, push ou déploiement modifié.
+- Contrôles du lot rôles explicites, exécutés avant le push : `git status`,
+  `git log`, `git branch -vv`, inspection SQL en lecture seule de la
+  production (27 migrations, `20270102130000` enregistrée, deux comptes
+  `ADMIN` actifs, 16 et 0 élèves assignés), `npm run supabase:check-parity`
+  (27/27, 0 différence), `node --test scripts/admin-security.test.mjs` (16/16),
+  `npm run lint` (0 erreur, 2 avertissements existants), `npx tsc --noEmit` et
+  `npm run build`.
+- API Vercel en lecture : `02967ba` READY et promu (`dpl_7bZpZUvs5hEksiDMcD3VEgyQtD5g`) ;
+  `85026df` READY et promu avant lui.
+- Requêtes HTTP anonymes sur `https://sikaschool.com` après déploiement :
+  `/tutor/administration` → 307 vers `/auth/signin` ;
+  `/api/admin/assignments/available-users?role=TUTOR` → 401 ;
+  `GET /api/admin/users` → 401 ; `/auth/signin` et `/` → 200.
+- Mise à jour documentaire de clôture : `git status` et `git branch -vv`
+  relus avant écriture ; seuls `docs/AGENT-HANDOFF.md` et `docs/roadmap.md`
+  sont modifiés puis commités localement, sans push, sans migration, sans
+  modification de code ni de base.
