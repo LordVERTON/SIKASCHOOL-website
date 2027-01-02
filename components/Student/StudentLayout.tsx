@@ -290,7 +290,7 @@ export default function StudentLayout({
               aria-label="Ouvrir le menu"
               aria-expanded={sidebarOpen}
               aria-controls="student-mobile-sidebar"
-              className="absolute left-0 rounded-md bg-white p-2 text-gray-700 shadow-md dark:bg-gray-800 dark:text-gray-300"
+              className="absolute left-0 flex h-12 w-12 items-center justify-center rounded-md bg-white text-gray-700 shadow-md dark:bg-gray-800 dark:text-gray-300"
               onClick={() => setSidebarOpen(true)}
             >
               <span className="sr-only">Ouvrir le menu</span>
