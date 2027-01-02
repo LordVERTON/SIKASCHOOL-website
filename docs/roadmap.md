@@ -609,6 +609,7 @@ datées sont conservées dans l'[historique](#historique-documentaire).
 <a id="at-12"></a>
 
 - [x] **[P2][DX][AT-12] Installer Agent Toolkit 1.1.0 en local**
+  - Migration locale 1.2.0 : sync --check OK, second --apply 0, Codex 12/12, focus plan et handoff OK. Freebuff et Claude non confirmes.
   - Validation : manifeste conforme, test_ticket.py OK, second --apply sans écriture, sync.py --check conforme.
   - Codex skills/list : 12 skills actifs dont $at-deliver-ticket. Freebuff et Claude restent à confirmer.
 

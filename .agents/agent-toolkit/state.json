@@ -16,6 +16,10 @@
       "mode": "copy",
       "sha256": "817ae60f5712a6266bb3ac425269856dc1b3867f79df55cda6218dcf932f8b16"
     },
+    ".agents/agent-toolkit/focus.py": {
+      "mode": "copy",
+      "sha256": "2325425184ff3e8bad8cfd05eda19f236973a7cfb47757a1c101c43d4bbf5e55"
+    },
     ".agents/agent-toolkit/ticket.py": {
       "mode": "copy",
       "sha256": "e059393dd4efbd2fccda5f5f011274a879f8014be9be6d2c1d68ab280837b453"
@@ -26,7 +30,7 @@
     },
     ".agents/skills/at-context-budget/SKILL.md": {
       "mode": "copy",
-      "sha256": "e27a6671428525b1614b9e2874ce1578bfeae2176215e33882520100024aba0c"
+      "sha256": "a82af8bfc0a5db94f8ab04af006c45d75688308c590979751506b466beaf43c9"
     },
     ".agents/skills/at-debugging/SKILL.md": {
       "mode": "copy",
@@ -34,7 +38,7 @@
     },
     ".agents/skills/at-deliver-ticket/SKILL.md": {
       "mode": "copy",
-      "sha256": "f0dcf0aa9fef72b7c04299cd7e3fdf537aea9c73c286fe26c92cdffcee0994ef"
+      "sha256": "387de7bf7c3912468e706b2bba302a04495d6a1723e395ed9fbb0d1e34380c1a"
     },
     ".agents/skills/at-next-react/SKILL.md": {
       "mode": "copy",
@@ -74,7 +78,7 @@
     },
     ".claude/skills/at-context-budget/SKILL.md": {
       "mode": "copy",
-      "sha256": "e27a6671428525b1614b9e2874ce1578bfeae2176215e33882520100024aba0c"
+      "sha256": "a82af8bfc0a5db94f8ab04af006c45d75688308c590979751506b466beaf43c9"
     },
     ".claude/skills/at-debugging/SKILL.md": {
       "mode": "copy",
@@ -82,7 +86,7 @@
     },
     ".claude/skills/at-deliver-ticket/SKILL.md": {
       "mode": "copy",
-      "sha256": "f0dcf0aa9fef72b7c04299cd7e3fdf537aea9c73c286fe26c92cdffcee0994ef"
+      "sha256": "387de7bf7c3912468e706b2bba302a04495d6a1723e395ed9fbb0d1e34380c1a"
     },
     ".claude/skills/at-next-react/SKILL.md": {
       "mode": "copy",
@@ -118,11 +122,11 @@
     },
     "AGENTS.md": {
       "mode": "block",
-      "sha256": "47572b2ee7e1e455168b5b88ba9855a0a0b6322487299c4a2850fd8e8cd9a807"
+      "sha256": "73b98b11beebff1bce7eee3cd4b292060163b73d346cd24a302503609f8f62a5"
     }
   },
-  "manifest_sha256": "f410808ae51cbc52ffe3179e92812318ea065fe3972b1a352cbca4ebd1fd4d54",
+  "manifest_sha256": "426f71fd634aa2c8f1096fecb53225c8c81600c6269f658f22a8886d7ae46dae",
   "project": "sikaschool",
   "schema": 1,
-  "toolkit_version": "1.1.0"
+  "toolkit_version": "1.2.0"
 }

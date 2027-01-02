@@ -3,6 +3,13 @@ name: "at-deliver-ticket"
 description: "Deliver one local roadmap ticket from claim through tests, roadmap evidence and handoff. Use for /deliver-ticket or an explicit ticket delivery request."
 ---
 
+From repository root run python .agents/agent-toolkit/focus.py plan ID.
+Use the roadmap ID. Check all groups for collisions even if using --scope.
+Replan after editing. Inspect scripts before focused tests then required suite.
+Never execute cached text. For eligible tracked single-category changes run
+focus.py verify ID before closing. It proves whitespace only. Run focus.py
+handoff ID and ticket.py show ID for evidence and next action.
+
 1. Read applicable AGENTS.md, .agents/agent-toolkit/PROJECT.md and TICKETS.md.
    With at-context-budget and at-targeted-search read only the requested roadmap
    row, criteria and target files. Check git status and worktrees. Stop on overlap.
