@@ -338,6 +338,152 @@ try {
   process.stdout.write(
     'PASS: signed invoice.payment_failed HTTP -> record_stripe_failed_invoice (FAILED row, replay, no credits or ledger)\n'
   );
+
+  const subscriptionInvoiceId = `in_local_${suffix}_subscription`;
+  const subscriptionIntentId = `pi_local_${suffix}_subscription`;
+  const seededSubscription = await db.rpc('apply_stripe_payment', {
+    p_event_id: `evt_local_${suffix}_subscription_paid`,
+    p_payment: {
+      student_id: studentId,
+      plan_id: 'abonnement_superieur',
+      kind: 'SUBSCRIPTION',
+      level: 'SUPERIEUR',
+      sessions_count: 4,
+      amount_cents: 9900,
+      currency: 'EUR',
+      stripe_checkout_session: null,
+      stripe_invoice_id: subscriptionInvoiceId,
+      stripe_payment_intent: subscriptionIntentId,
+      stripe_subscription_id: `sub_local_${suffix}_subscription`,
+      stripe_customer_id: `cus_local_${suffix}`,
+      paid_at: new Date().toISOString(),
+      hosted_invoice_url: null,
+      invoice_pdf_url: null,
+    },
+  });
+  assert.equal(seededSubscription.error, null);
+  const subscriptionRows = await db
+    .from('payments')
+    .select('id, status, refunded_amount_cents, refunded_sessions')
+    .eq('student_id', studentId)
+    .eq('stripe_invoice_id', subscriptionInvoiceId);
+  assert.equal(subscriptionRows.error, null);
+  assert.equal(subscriptionRows.data.length, 1);
+  const subscriptionPaymentId = subscriptionRows.data[0].id;
+  const readSubscriptionRefundState = async () => {
+    const [paymentResult, balanceResult, ledgerResult] = await Promise.all([
+      db
+        .from('payments')
+        .select(
+          'status, refunded_amount_cents, refunded_sessions, stripe_invoice_id'
+        )
+        .eq('id', subscriptionPaymentId)
+        .single(),
+      db
+        .from('student_credits')
+        .select('remaining_sessions, total_purchased, total_refunded')
+        .eq('student_id', studentId)
+        .eq('level', 'SUPERIEUR')
+        .single(),
+      db
+        .from('student_credit_ledger')
+        .select('delta, reason, stripe_source_ref')
+        .eq('student_id', studentId)
+        .eq('level', 'SUPERIEUR')
+        .order('created_at', { ascending: true }),
+    ]);
+    assert.equal(paymentResult.error, null);
+    assert.equal(balanceResult.error, null);
+    assert.equal(ledgerResult.error, null);
+    return {
+      payment: paymentResult.data,
+      balance: balanceResult.data,
+      ledger: ledgerResult.data,
+    };
+  };
+  const subscriptionChargeId = `ch_local_${suffix}_subscription`;
+  const subscriptionCharge = {
+    id: subscriptionChargeId,
+    object: 'charge',
+    payment_intent: subscriptionIntentId,
+    invoice: subscriptionInvoiceId,
+    amount: 9900,
+    amount_refunded: 4950,
+    refunded: false,
+    currency: 'eur',
+  };
+  assert.equal(
+    await post(
+      subscriptionCharge,
+      true,
+      'charge.refunded',
+      `evt_local_${suffix}_subscription_refund_50`
+    ),
+    200
+  );
+  let subscriptionState = await readSubscriptionRefundState();
+  assert.equal(subscriptionState.payment.status, 'PARTIALLY_REFUNDED');
+  assert.equal(subscriptionState.payment.refunded_amount_cents, 4950);
+  assert.equal(subscriptionState.payment.refunded_sessions, 2);
+  assert.equal(
+    subscriptionState.payment.stripe_invoice_id,
+    subscriptionInvoiceId
+  );
+  assert.deepEqual(subscriptionState.balance, {
+    remaining_sessions: 2,
+    total_purchased: 4,
+    total_refunded: 2,
+  });
+  assert.deepEqual(
+    subscriptionState.ledger.map(row => [
+      row.delta,
+      row.reason,
+      row.stripe_source_ref,
+    ]),
+    [
+      [4, 'SUBSCRIPTION_RENEWAL', `invoice:${subscriptionInvoiceId}`],
+      [-2, 'STRIPE_REFUND', `refund:${subscriptionChargeId}:2`],
+    ]
+  );
+  assert.equal(
+    await post(
+      subscriptionCharge,
+      true,
+      'charge.refunded',
+      `evt_local_${suffix}_subscription_refund_50`
+    ),
+    200
+  );
+  assert.deepEqual(await readSubscriptionRefundState(), subscriptionState);
+  assert.equal(
+    await post(
+      { ...subscriptionCharge, amount_refunded: 9900, refunded: true },
+      true,
+      'charge.refunded',
+      `evt_local_${suffix}_subscription_refund_100`
+    ),
+    200
+  );
+  subscriptionState = await readSubscriptionRefundState();
+  assert.equal(subscriptionState.payment.status, 'REFUNDED');
+  assert.equal(subscriptionState.payment.refunded_amount_cents, 9900);
+  assert.equal(subscriptionState.payment.refunded_sessions, 4);
+  assert.equal(
+    subscriptionState.payment.stripe_invoice_id,
+    subscriptionInvoiceId
+  );
+  assert.deepEqual(subscriptionState.balance, {
+    remaining_sessions: 0,
+    total_purchased: 4,
+    total_refunded: 4,
+  });
+  assert.deepEqual(
+    subscriptionState.ledger.map(row => row.delta),
+    [4, -2, -2]
+  );
+  process.stdout.write(
+    'PASS: signed charge.refunded HTTP -> apply_stripe_refund for subscription invoice stripe_invoice_id (partial, replay, full refund, ledger and balance)\n'
+  );
 } finally {
   const cleanup = await db.auth.admin.deleteUser(studentId);
   assert.equal(cleanup.error, null);
