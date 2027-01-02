@@ -220,9 +220,11 @@ export async function processStripeRefund(
   const charge = event.data.object as Stripe.Charge;
   const intentId = reference(charge.payment_intent);
   if (!intentId || !charge.amount_refunded) return null;
+  const paymentColumns =
+    'id, stripe_invoice_id, stripe_subscription_id, kind';
   const { data: initialPayment, error: lookupError } = await supabaseAdmin
     .from('payments')
-    .select('id, stripe_invoice_id')
+    .select(paymentColumns)
     .eq('stripe_payment_intent', intentId)
     .maybeSingle();
   if (lookupError) throw new Error('Refund lookup failed');
@@ -234,7 +236,7 @@ export async function processStripeRefund(
   if (!payment && invoiceId) {
     const fallback = await supabaseAdmin
       .from('payments')
-      .select('id, stripe_invoice_id')
+      .select(paymentColumns)
       .eq('stripe_invoice_id', invoiceId)
       .maybeSingle();
     if (fallback.error) throw new Error('Refund lookup failed');
@@ -256,5 +258,56 @@ export async function processStripeRefund(
   });
   if (error) throw new Error('Refund transaction failed', { cause: error });
   const rows = Array.isArray(data) ? data : data ? [data] : [];
+  const refundedInFull =
+    charge.refunded === true || charge.amount_refunded >= charge.amount;
+  if (refundedInFull && payment.stripe_invoice_id) {
+    await cancelRefundedSubscription(payment, invoiceId);
+  }
   return rows[0] ?? null;
+}
+
+/**
+ * A fully refunded subscription invoice cancels its subscription immediately,
+ * so no further renewal invoice or credit can be granted. Partial refunds
+ * never cancel. Only called after the refund projection succeeded, so an
+ * over-cap refund awaiting manual approval does not cancel on its own.
+ */
+async function cancelRefundedSubscription(
+  payment: {
+    stripe_invoice_id: string | null;
+    stripe_subscription_id: string | null;
+  },
+  invoiceId: string | null
+) {
+  if (!stripe) throw new Error('Stripe unavailable');
+  let subscriptionId = payment.stripe_subscription_id;
+  if (!subscriptionId) {
+    const invoiceRef = payment.stripe_invoice_id ?? invoiceId;
+    if (!invoiceRef) throw new Error('Subscription reference missing');
+    const invoice = await stripe.invoices.retrieve(invoiceRef);
+    subscriptionId = subscriptionReference(invoice);
+  }
+  if (!subscriptionId) throw new Error('Subscription reference missing');
+  try {
+    await stripe.subscriptions.cancel(subscriptionId);
+  } catch (error) {
+    const message = String(
+      (error as { message?: string } | null)?.message ?? error ?? ''
+    );
+    const code = (error as { code?: string } | null)?.code;
+    const alreadyCanceled =
+      code === 'resource_missing' ||
+      /already.*(cancel|canceled)|canceled subscription/i.test(message);
+    if (!alreadyCanceled) {
+      throw new Error('Subscription cancellation failed', { cause: error });
+    }
+  }
+  const { error } = await supabaseAdmin
+    .from('subscriptions')
+    .update({
+      status: 'canceled',
+      canceled_at: new Date().toISOString(),
+    })
+    .eq('stripe_subscription_id', subscriptionId);
+  if (error) throw new Error('Subscription update failed');
 }

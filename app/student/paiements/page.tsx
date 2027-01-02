@@ -383,6 +383,39 @@ export default function StudentPaiementsPage() {
           </div>
         </section>
 
+        {/* ============== CONDITIONS DE REMBOURSEMENT ============== */}
+        <section className="border-stroke dark:border-strokedark mt-10 rounded-xl border bg-white p-6 dark:bg-blacksection">
+          <h2 className="text-lg font-bold text-black dark:text-white">
+            Conditions de remboursement des crédits
+          </h2>
+          <ul className="text-waterloo dark:text-manatee mt-3 list-disc space-y-2 pl-5 text-sm">
+            <li>
+              Un remboursement est calculé au prorata du montant remboursé.
+              Les séances correspondantes sont retirées de ton solde, dans la
+              limite des séances restantes sur le niveau concerné.
+            </li>
+            <li>
+              Le solde ne devient jamais négatif : un remboursement ne crée
+              aucune dette de séances, et les séances déjà utilisées ne sont
+              pas reprises au-delà du solde disponible.
+            </li>
+            <li>
+              Si le retrait dépasse les séances restantes, le remboursement
+              demande une validation manuelle par SikaSchool avant d’être
+              appliqué. Le solde est alors retiré au maximum disponible, sans
+              dette.
+            </li>
+            <li>
+              Le remboursement intégral d’une facture d’abonnement résilie
+              l’abonnement. Un remboursement partiel ne le résilie pas.
+            </li>
+          </ul>
+          <p className="text-waterloo dark:text-manatee mt-3 text-xs">
+            Pour demander un remboursement, contacte le support depuis ton
+            espace. Les conditions générales de vente complètent cette règle.
+          </p>
+        </section>
+
         {/* ============== TRUST SECTION ============== */}
         <section className="border-stroke dark:border-strokedark mt-10 rounded-xl border bg-gray-50 p-6 dark:bg-black/30">
           <div className="flex flex-wrap items-center gap-6">
@@ -393,8 +426,8 @@ export default function StudentPaiementsPage() {
             />
             <TrustItem
               icon="↩️"
-              label="Remboursement simple"
-              desc="Droit de rétractation 14j"
+              label="Remboursement plafonné"
+              desc="Aux séances restantes"
             />
             <TrustItem
               icon="🧾"

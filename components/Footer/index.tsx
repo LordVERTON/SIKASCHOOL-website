@@ -110,6 +110,12 @@ export default function Footer() {
           >
             {t.footer.privacyPolicy}
           </Link>
+          <Link
+            href="/cgv"
+            className="inline-flex min-h-11 items-center hover:underline"
+          >
+            CGV
+          </Link>
           <LanguageSelector />
         </div>
       </div>

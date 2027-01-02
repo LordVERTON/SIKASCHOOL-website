@@ -107,9 +107,17 @@ Procédure :
 
 Limites : la route exige une session `ADMIN` et ne remplace pas la décision métier (montant remboursé, séances consommées). Test unitaire : `scripts/refund-approval.test.mjs` (accès non admin refusé, origine refusée, identifiant invalide, type/environnement refusés, succès avec `p_manual_approval = true`, erreurs 404/409/500 sans fuite de détail).
 
+### Résiliation d'abonnement par remboursement — décision du 2 janvier 2027
+
+- Le remboursement intégral d'une facture d'abonnement résilie l'abonnement. Un remboursement partiel ne résilie rien.
+- Moment retenu : **résiliation immédiate**, après la projection réussie du remboursement dans `processStripeRefund` (`lib/stripe-webhook.ts`). Un remboursement au-delà du solde sans validation échoue avant la résiliation ; la validation manuelle (`/api/admin/payments/refund-approval`) projette le remboursement puis résilie.
+- `stripe.subscriptions.cancel` est appelé avec l'abonnement local (`payments.stripe_subscription_id`, sinon relu sur la facture Stripe). La projection locale `subscriptions` est mise à `canceled`, puis l'événement officiel `customer.subscription.deleted` la confirme.
+- Un rejeu sur un abonnement déjà résilié est idempotent. Un échec de résiliation rejette l'événement pour que Stripe réessaie.
+- Effet sur les séances du mois : le remboursement intégral retire toutes les séances de la facture plafonnées au solde (règle B + C).
+
 ### Points encore ouverts
 
-1. **Abonnement** : après remboursement d'une facture, choisir entre maintien de l'abonnement (code actuel), résiliation à la fin de la période ou résiliation immédiate, et préciser l'effet sur les séances du mois.
+1. **Abonnement** : effet des séances déjà consommées lors d'un remboursement de facture d'abonnement : règle B + C appliquée, validation juridique à confirmer.
 2. **Suivi des événements Stripe en échec** : le tableau de bord Stripe reste la source ; aucun stockage local ni alerte n'est ajouté. La validation manuelle est décrite ci-dessous.
 3. **Information et preuve** : le libellé `PARTIALLY_REFUNDED` et les montants remboursés sont ajoutés dans l'espace paiements ; restent la facture/avoir et les mentions CGV à valider.
 4. **Parcours d'achat** : le second abonnement est refusé par la garde `409` testée et le retour de connexion depuis l'espace paiements est corrigé ; reste à décider si un changement de formule doit être permis plus tard.

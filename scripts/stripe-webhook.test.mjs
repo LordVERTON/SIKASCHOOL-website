@@ -16,15 +16,25 @@ function setup({
   refundPayment = {
     id: '20000000-0000-4000-8000-000000000001',
     stripe_invoice_id: null,
+    stripe_subscription_id: null,
+    kind: 'PACK',
   },
   invoiceFallbackPayment = null,
   invoicePayments = [],
+  cancelError = null,
+  rpcError = null,
 } = {}) {
-  const calls = { rpc: [], queries: [], retrieves: [], invoicePayments: [] };
+  const calls = {
+    rpc: [],
+    queries: [],
+    retrieves: [],
+    invoicePayments: [],
+    cancels: [],
+  };
   const db = {
     rpc: async (name, payload) => {
       calls.rpc.push({ name, payload });
-      return { error: dbError };
+      return { error: dbError ?? rpcError };
     },
     from: table => {
       const query = { table };
@@ -91,6 +101,11 @@ function setup({
         cancel_at: 1800000000,
         cancel_at_period_end: false,
       }),
+      cancel: async id => {
+        calls.cancels.push(id);
+        if (cancelError) throw cancelError;
+        return { id, status: 'canceled' };
+      },
     },
   };
   const service = loadModule('lib/stripe-webhook.ts', {
@@ -315,7 +330,7 @@ test('partial refund calls apply_stripe_refund with cumulative refund data', asy
   });
   assert.equal(api.calls.queries.length, 1);
   assert.equal(api.calls.queries[0].table, 'payments');
-  assert.equal(api.calls.queries[0].select, 'id, stripe_invoice_id');
+  assert.equal(api.calls.queries[0].select, 'id, stripe_invoice_id, stripe_subscription_id, kind');
   assert.deepEqual(api.calls.queries[0].filters, [
     { key: 'stripe_payment_intent', value: 'pi_test' },
   ]);
@@ -383,6 +398,8 @@ test('subscription refund falls back to stripe_invoice_id when intent lookup mis
     invoiceFallbackPayment: {
       id: '20000000-0000-4000-8000-000000000002',
       stripe_invoice_id: 'in_legacy_sub',
+      stripe_subscription_id: 'sub_legacy',
+      kind: 'SUBSCRIPTION',
     },
   });
   await api.process('charge.refunded', {
@@ -411,6 +428,159 @@ test('subscription refund falls back to stripe_invoice_id when intent lookup mis
     api.calls.rpc[0].payload.p_refund.stripe_invoice_id,
     'in_legacy_sub'
   );
+  // Partial refund never cancels the subscription.
+  assert.deepEqual(api.calls.cancels, []);
+});
+const subscriptionRefundPayment = {
+  id: '20000000-0000-4000-8000-000000000003',
+  stripe_invoice_id: 'in_sub_full',
+  stripe_subscription_id: 'sub_full',
+  kind: 'SUBSCRIPTION',
+};
+const refundCharge = {
+  id: 'ch_sub',
+  object: 'charge',
+  payment_intent: 'pi_sub',
+  invoice: 'in_sub_full',
+  amount: 7900,
+  amount_refunded: 7900,
+  refunded: true,
+  currency: 'eur',
+};
+test('full refund of a subscription invoice cancels the subscription immediately', async () => {
+  const api = setup({ refundPayment: subscriptionRefundPayment });
+  await api.process('charge.refunded', refundCharge);
+  assert.equal(api.calls.rpc.length, 1);
+  assert.deepEqual(api.calls.cancels, ['sub_full']);
+  const update = api.calls.queries.find(
+    query => query.table === 'subscriptions' && query.update
+  );
+  assert.ok(update, 'local subscription projection is updated');
+  assert.equal(update.update.status, 'canceled');
+  assert.deepEqual(update.filters, [
+    { key: 'stripe_subscription_id', value: 'sub_full' },
+  ]);
+});
+test('partial refund of a subscription invoice does not cancel the subscription', async () => {
+  const api = setup({ refundPayment: subscriptionRefundPayment });
+  await api.process('charge.refunded', {
+    ...refundCharge,
+    amount_refunded: 3950,
+    refunded: false,
+  });
+  assert.equal(api.calls.rpc.length, 1);
+  assert.deepEqual(api.calls.cancels, []);
+  assert.equal(
+    api.calls.queries.some(query => query.table === 'subscriptions'),
+    false
+  );
+});
+test('full refund of a pack never cancels a subscription', async () => {
+  const api = setup({
+    refundPayment: {
+      id: '20000000-0000-4000-8000-000000000001',
+      stripe_invoice_id: null,
+      stripe_subscription_id: null,
+      kind: 'PACK',
+    },
+  });
+  await api.process('charge.refunded', {
+    id: 'ch_test',
+    object: 'charge',
+    payment_intent: 'pi_test',
+    amount: 14400,
+    amount_refunded: 14400,
+    refunded: true,
+    currency: 'eur',
+  });
+  assert.equal(api.calls.rpc.length, 1);
+  assert.deepEqual(api.calls.cancels, []);
+});
+test('over-cap subscription refund fails before cancellation so approval decides', async () => {
+  const api = setup({
+    refundPayment: subscriptionRefundPayment,
+    rpcError: {
+      message: 'Refund exceeds remaining credits; manual approval required',
+    },
+  });
+  await assert.rejects(
+    api.process('charge.refunded', refundCharge),
+    /transaction failed/
+  );
+  assert.deepEqual(api.calls.cancels, []);
+});
+test('cancellation failure rejects the event so Stripe retries', async () => {
+  const api = setup({
+    refundPayment: subscriptionRefundPayment,
+    cancelError: new Error('network down'),
+  });
+  await assert.rejects(
+    api.process('charge.refunded', refundCharge),
+    /cancellation failed/
+  );
+});
+test('replay on an already canceled subscription is idempotent', async () => {
+  const api = setup({
+    refundPayment: subscriptionRefundPayment,
+    cancelError: new Error('This subscription has already been canceled.'),
+  });
+  await api.process('charge.refunded', refundCharge);
+  assert.equal(api.calls.rpc.length, 1);
+  assert.deepEqual(api.calls.cancels, ['sub_full']);
+});
+test('subscription refund without stored subscription id reads it from the invoice', async () => {
+  const calls = [];
+  const service = loadModule('lib/stripe-webhook.ts', {
+    '@/lib/stripe': {
+      stripe: {
+        invoices: {
+          retrieve: async id => {
+            calls.push(id);
+            return {
+              id,
+              parent: { subscription_details: { subscription: 'sub_from_invoice' } },
+            };
+          },
+        },
+        subscriptions: {
+          cancel: async id => {
+            calls.push(`cancel:${id}`);
+            return { id, status: 'canceled' };
+          },
+        },
+      },
+    },
+    '@/lib/supabase': {
+      supabaseAdmin: {
+        from: () => {
+          const chain = {
+            select: () => chain,
+            update: () => chain,
+            upsert: () => chain,
+            eq: () => chain,
+            maybeSingle: async () => ({
+              data: {
+                ...subscriptionRefundPayment,
+                stripe_subscription_id: null,
+              },
+              error: null,
+            }),
+            then: resolve => resolve({ error: null }),
+          };
+          return chain;
+        },
+        rpc: async () => ({ data: [{ payment_id: 'p', applied: true, revoked_sessions: 4 }], error: null }),
+      },
+    },
+    '@/lib/stripe-payment': paymentModule,
+  });
+  await service.processStripeEvent({
+    id: 'evt_test',
+    created: 1800000000,
+    type: 'charge.refunded',
+    data: { object: refundCharge },
+  });
+  assert.deepEqual(calls, ['in_sub_full', 'cancel:sub_from_invoice']);
 });
 test('signature failures and processing failures return safe HTTP responses', async () => {
   for (const mode of ['signature', 'processing', 'success']) {
