@@ -329,6 +329,50 @@ try {
     await assertOneMain(tutorHome, `tutor ${width}`);
     await assertNoOverflow(tutorHome, `tutor ${width}`);
     await checkSkipLink(tutorHome, `tutor ${width}`);
+    const tutorTrigger = tutorHome.getByRole('button', {
+      name: 'Ouvrir le menu',
+    });
+    assert.equal(
+      await tutorTrigger.isVisible(),
+      true,
+      `tutor ${width}: menu trigger visible`
+    );
+    assert.equal(await tutorTrigger.getAttribute('aria-expanded'), 'false');
+    await tutorTrigger.focus();
+    await tutorHome.keyboard.press('Enter');
+    const tutorDrawer = tutorHome.getByRole('dialog', {
+      name: /Espace (Tuteur|Administration)/,
+    });
+    await tutorDrawer.waitFor();
+    assert.equal(await tutorDrawer.getAttribute('aria-modal'), 'true');
+    const tutorClose = tutorDrawer.getByRole('button', {
+      name: 'Fermer le menu',
+    });
+    assert.equal(
+      await tutorClose.evaluate(el => document.activeElement === el),
+      true,
+      `tutor ${width}: focus moves into drawer`
+    );
+    for (let index = 0; index < 12; index++) {
+      await tutorHome.keyboard.press('Tab');
+      assert.equal(
+        await tutorHome.evaluate(() =>
+          document
+            .getElementById('tutor-mobile-sidebar')
+            ?.contains(document.activeElement)
+        ),
+        true,
+        `tutor ${width}: focus stays in drawer`
+      );
+    }
+    await tutorHome.keyboard.press('Escape');
+    await tutorDrawer.waitFor({ state: 'hidden' });
+    assert.equal(await tutorTrigger.getAttribute('aria-expanded'), 'false');
+    assert.equal(
+      await tutorTrigger.evaluate(el => document.activeElement === el),
+      true,
+      `tutor ${width}: focus returns to trigger`
+    );
     await tutorHome.screenshot({ path: `${output}/tutor-${width}.png` });
 
     const messages = await tutorCtx.newPage();
@@ -359,10 +403,23 @@ try {
     await profile.getByLabel('Prénom', { exact: true }).waitFor();
     await profile.getByLabel('Ville', { exact: true }).waitFor();
     await profile.getByLabel('Langue', { exact: true }).waitFor();
+    await profile
+      .getByRole('button', { name: 'Modifier', exact: true })
+      .click();
+    await profile.getByLabel('Mot de passe actuel', { exact: true }).waitFor();
+    await profile.getByLabel('Nouveau mot de passe', { exact: true }).waitFor();
+    await profile
+      .getByLabel('Confirmer le mot de passe', { exact: true })
+      .waitFor();
+    await profile.getByRole('button', { name: 'Activer', exact: true }).click();
+    await profile
+      .getByLabel('Numéro de téléphone (SMS)', { exact: true })
+      .waitFor();
+    await profile.getByLabel('Code SMS', { exact: true }).waitFor();
     await profile.screenshot({ path: `${output}/profile-${width}.png` });
     await tutorCtx.close();
     report.checks.push(
-      `tutor ${width}px: single main, skip link, messages and profile labels`
+      `tutor ${width}px: single main, skip link, drawer focus trap/Escape/return, messages and profile labels`
     );
 
     const parent = await account('PARENT');

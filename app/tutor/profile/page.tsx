@@ -936,53 +936,77 @@ export default function TutorProfile() {
                   {showPasswordForm && (
                     <div className="border-stroke dark:border-strokedark rounded-lg border p-4">
                       <div className="grid gap-3 md:grid-cols-3">
-                        <div className="relative">
-                          <input
-                            type={showCurrentPassword ? 'text' : 'password'}
-                            placeholder="Mot de passe actuel"
-                            value={currentPassword}
-                            onChange={e => setCurrentPassword(e.target.value)}
-                            className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 pr-20 focus:ring-2 focus:outline-none"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowCurrentPassword(v => !v)}
-                            className="text-primary absolute top-1/2 right-3 -translate-y-1/2 text-xs hover:underline"
+                        <div>
+                          <label
+                            htmlFor="profile-current-password"
+                            className="mb-1 block text-sm font-medium text-black dark:text-white"
                           >
-                            {showCurrentPassword ? 'Masquer' : 'Afficher'}
-                          </button>
+                            Mot de passe actuel
+                          </label>
+                          <div className="relative">
+                            <input
+                              id="profile-current-password"
+                              type={showCurrentPassword ? 'text' : 'password'}
+                              value={currentPassword}
+                              onChange={e => setCurrentPassword(e.target.value)}
+                              className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 pr-20 focus:ring-2 focus:outline-none"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowCurrentPassword(v => !v)}
+                              className="text-primary absolute top-1/2 right-3 -translate-y-1/2 text-xs hover:underline"
+                            >
+                              {showCurrentPassword ? 'Masquer' : 'Afficher'}
+                            </button>
+                          </div>
                         </div>
-                        <div className="relative">
-                          <input
-                            type={showNewPassword ? 'text' : 'password'}
-                            placeholder="Nouveau mot de passe"
-                            value={newPassword}
-                            onChange={e => setNewPassword(e.target.value)}
-                            className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 pr-20 focus:ring-2 focus:outline-none"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowNewPassword(v => !v)}
-                            className="text-primary absolute top-1/2 right-3 -translate-y-1/2 text-xs hover:underline"
+                        <div>
+                          <label
+                            htmlFor="profile-new-password"
+                            className="mb-1 block text-sm font-medium text-black dark:text-white"
                           >
-                            {showNewPassword ? 'Masquer' : 'Afficher'}
-                          </button>
+                            Nouveau mot de passe
+                          </label>
+                          <div className="relative">
+                            <input
+                              id="profile-new-password"
+                              type={showNewPassword ? 'text' : 'password'}
+                              value={newPassword}
+                              onChange={e => setNewPassword(e.target.value)}
+                              className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 pr-20 focus:ring-2 focus:outline-none"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowNewPassword(v => !v)}
+                              className="text-primary absolute top-1/2 right-3 -translate-y-1/2 text-xs hover:underline"
+                            >
+                              {showNewPassword ? 'Masquer' : 'Afficher'}
+                            </button>
+                          </div>
                         </div>
-                        <div className="relative">
-                          <input
-                            type={showConfirmPassword ? 'text' : 'password'}
-                            placeholder="Confirmer le mot de passe"
-                            value={confirmPassword}
-                            onChange={e => setConfirmPassword(e.target.value)}
-                            className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 pr-20 focus:ring-2 focus:outline-none"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowConfirmPassword(v => !v)}
-                            className="text-primary absolute top-1/2 right-3 -translate-y-1/2 text-xs hover:underline"
+                        <div>
+                          <label
+                            htmlFor="profile-confirm-password"
+                            className="mb-1 block text-sm font-medium text-black dark:text-white"
                           >
-                            {showConfirmPassword ? 'Masquer' : 'Afficher'}
-                          </button>
+                            Confirmer le mot de passe
+                          </label>
+                          <div className="relative">
+                            <input
+                              id="profile-confirm-password"
+                              type={showConfirmPassword ? 'text' : 'password'}
+                              value={confirmPassword}
+                              onChange={e => setConfirmPassword(e.target.value)}
+                              className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 pr-20 focus:ring-2 focus:outline-none"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowConfirmPassword(v => !v)}
+                              className="text-primary absolute top-1/2 right-3 -translate-y-1/2 text-xs hover:underline"
+                            >
+                              {showConfirmPassword ? 'Masquer' : 'Afficher'}
+                            </button>
+                          </div>
                         </div>
                       </div>
                       {passwordError && (
@@ -1055,33 +1079,53 @@ export default function TutorProfile() {
                   {!twoFactorEnabled && showTwoFactorSetup && (
                     <div className="border-stroke dark:border-strokedark rounded-lg border p-4">
                       <div className="grid gap-3 md:grid-cols-3">
-                        <input
-                          type="tel"
-                          placeholder="Numéro (+336...)"
-                          value={twoFactorPhoneInput}
-                          onChange={e => setTwoFactorPhoneInput(e.target.value)}
-                          className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 focus:ring-2 focus:outline-none"
-                        />
-                        <button
-                          type="button"
-                          onClick={handleTwoFactorSendCode}
-                          disabled={twoFactorLoading}
-                          className="border-stroke text-primary dark:border-strokedark rounded-md border px-4 py-2 transition hover:opacity-90 disabled:opacity-60"
-                        >
-                          Envoyer code
-                        </button>
-                        <input
-                          type="text"
-                          inputMode="numeric"
-                          placeholder="Code SMS"
-                          value={twoFactorCodeInput}
-                          onChange={e =>
-                            setTwoFactorCodeInput(
-                              e.target.value.replace(/\D/g, '').slice(0, 6)
-                            )
-                          }
-                          className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 focus:ring-2 focus:outline-none"
-                        />
+                        <div>
+                          <label
+                            htmlFor="profile-2fa-phone"
+                            className="mb-1 block text-sm font-medium text-black dark:text-white"
+                          >
+                            Numéro de téléphone (SMS)
+                          </label>
+                          <input
+                            id="profile-2fa-phone"
+                            type="tel"
+                            value={twoFactorPhoneInput}
+                            onChange={e =>
+                              setTwoFactorPhoneInput(e.target.value)
+                            }
+                            className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 focus:ring-2 focus:outline-none"
+                          />
+                        </div>
+                        <div className="flex items-end">
+                          <button
+                            type="button"
+                            onClick={handleTwoFactorSendCode}
+                            disabled={twoFactorLoading}
+                            className="border-stroke text-primary dark:border-strokedark rounded-md border px-4 py-2 transition hover:opacity-90 disabled:opacity-60"
+                          >
+                            Envoyer code
+                          </button>
+                        </div>
+                        <div>
+                          <label
+                            htmlFor="profile-2fa-code"
+                            className="mb-1 block text-sm font-medium text-black dark:text-white"
+                          >
+                            Code SMS
+                          </label>
+                          <input
+                            id="profile-2fa-code"
+                            type="text"
+                            inputMode="numeric"
+                            value={twoFactorCodeInput}
+                            onChange={e =>
+                              setTwoFactorCodeInput(
+                                e.target.value.replace(/\D/g, '').slice(0, 6)
+                              )
+                            }
+                            className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection w-full rounded-lg border p-3 focus:ring-2 focus:outline-none"
+                          />
+                        </div>
                       </div>
                       <div className="mt-3 flex justify-end">
                         <button

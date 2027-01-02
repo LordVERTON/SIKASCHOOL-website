@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import LogoutButton from '../Auth/LogoutButton';
@@ -22,6 +22,8 @@ export default function TutorLayout({ children }: TutorLayoutProps) {
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [userRole, setUserRole] = useState<string | null>(null);
   const [showCreateSession, setShowCreateSession] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const sidebarRef = useRef<HTMLDivElement>(null);
   const [assignedStudents, setAssignedStudents] = useState<
     Array<{ id: string; name: string }>
   >([]);
@@ -62,6 +64,45 @@ export default function TutorLayout({ children }: TutorLayoutProps) {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, [lastScrollY]);
+
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const drawer = sidebarRef.current;
+    const trigger = menuButtonRef.current;
+    if (!drawer) return;
+    const focusables = () =>
+      Array.from(
+        drawer.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter(element => element.getClientRects().length > 0);
+    focusables()[0]?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setSidebarOpen(false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const items = focusables();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || !drawer.contains(active))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      if (trigger?.isConnected) trigger.focus();
+    };
+  }, [sidebarOpen]);
 
   useEffect(() => {
     if (!showCreateSession || assignedStudents.length > 0) return;
@@ -111,213 +152,231 @@ export default function TutorLayout({ children }: TutorLayoutProps) {
       </div>
 
       {/* Mobile sidebar */}
-      <div
-        className={`fixed inset-0 z-40 lg:hidden ${sidebarOpen ? 'block' : 'hidden'}`}
-      >
-        <div
-          className="bg-opacity-75 fixed inset-0 bg-gray-600"
-          onClick={() => setSidebarOpen(false)}
-        />
-        <div className="dark:bg-blacksection relative flex w-64 flex-col bg-white">
-          <div className="flex h-16 items-center justify-between px-4">
-            <h1 className="text-xl font-bold text-black dark:text-white">
-              {userRole === 'ADMIN' ? 'Espace Administration' : 'Espace Tuteur'}
-            </h1>
-            <button
-              onClick={() => setSidebarOpen(false)}
-              className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-            >
-              <svg
-                className="h-6 w-6"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
+      {sidebarOpen && (
+        <div className="fixed inset-0 z-40 lg:hidden">
+          <div
+            className="bg-opacity-75 fixed inset-0 bg-gray-600"
+            onClick={() => setSidebarOpen(false)}
+            aria-hidden="true"
+          />
+          <div
+            ref={sidebarRef}
+            id="tutor-mobile-sidebar"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="tutor-mobile-sidebar-title"
+            className="dark:bg-blacksection relative flex w-64 flex-col bg-white"
+          >
+            <div className="flex h-16 items-center justify-between px-4">
+              <h1
+                id="tutor-mobile-sidebar-title"
+                className="text-xl font-bold text-black dark:text-white"
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
-            </button>
-          </div>
-          <nav className="flex-1 space-y-1 px-2 py-4">
-            <Link
-              href="/tutor"
-              className="group text-waterloo dark:text-manatee flex items-center rounded-md px-2 py-2 text-sm font-medium hover:bg-gray-50 hover:text-black dark:hover:bg-gray-800 dark:hover:text-white"
-              onClick={() => setSidebarOpen(false)}
-            >
-              <svg
-                className="text-waterloo dark:text-manatee mr-3 h-5 w-5 group-hover:text-black dark:group-hover:text-white"
-                fill="currentColor"
-                viewBox="0 0 20 20"
+                {userRole === 'ADMIN'
+                  ? 'Espace Administration'
+                  : 'Espace Tuteur'}
+              </h1>
+              <button
+                type="button"
+                aria-label="Fermer le menu"
+                aria-expanded={sidebarOpen}
+                aria-controls="tutor-mobile-sidebar"
+                onClick={() => setSidebarOpen(false)}
+                className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
               >
-                <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" />
-              </svg>
-              Tableau de bord
-            </Link>
-            <Link
-              href="/tutor/messages"
-              className="group text-waterloo dark:text-manatee flex items-center rounded-md px-2 py-2 text-sm font-medium hover:bg-gray-50 hover:text-black dark:hover:bg-gray-800 dark:hover:text-white"
-              onClick={() => setSidebarOpen(false)}
-            >
-              <svg
-                className="text-waterloo dark:text-manatee mr-3 h-5 w-5 group-hover:text-black dark:group-hover:text-white"
-                fill="currentColor"
-                viewBox="0 0 20 20"
-              >
-                <path d="M18 13a1 1 0 01-1 1H7l-4 4V4a1 1 0 011-1h13a1 1 0 011 1v9z" />
-              </svg>
-              Messages
-            </Link>
-            <Link
-              href="/tutor/eleves"
-              className="group text-waterloo dark:text-manatee flex items-center rounded-md px-2 py-2 text-sm font-medium hover:bg-gray-50 hover:text-black dark:hover:bg-gray-800 dark:hover:text-white"
-              onClick={() => setSidebarOpen(false)}
-            >
-              <svg
-                className="text-waterloo dark:text-manatee mr-3 h-5 w-5 group-hover:text-black dark:group-hover:text-white"
-                fill="currentColor"
-                viewBox="0 0 20 20"
-              >
-                <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
-              </svg>
-              Mes élèves
-            </Link>
-            <Link
-              href="/tutor/calendar"
-              className="group text-waterloo dark:text-manatee flex items-center rounded-md px-2 py-2 text-sm font-medium hover:bg-gray-50 hover:text-black dark:hover:bg-gray-800 dark:hover:text-white"
-              onClick={() => setSidebarOpen(false)}
-            >
-              <svg
-                className="text-waterloo dark:text-manatee mr-3 h-5 w-5 group-hover:text-black dark:group-hover:text-white"
-                fill="currentColor"
-                viewBox="0 0 20 20"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z"
-                  clipRule="evenodd"
-                />
-              </svg>
-              Calendrier
-            </Link>
-            <Link
-              href="/tutor/notifications"
-              className="group text-waterloo dark:text-manatee flex items-center rounded-md px-2 py-2 text-sm font-medium hover:bg-gray-50 hover:text-black dark:hover:bg-gray-800 dark:hover:text-white"
-              onClick={() => setSidebarOpen(false)}
-            >
-              <span className="relative mr-3 h-5 w-5">
                 <svg
-                  className="text-waterloo dark:text-manatee h-5 w-5 group-hover:text-black dark:group-hover:text-white"
-                  fill="currentColor"
-                  viewBox="0 0 20 20"
+                  className="h-6 w-6"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  aria-hidden="true"
                 >
-                  <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zm0 16a3 3 0 01-3-3h6a3 3 0 01-3 3z" />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M6 18L18 6M6 6l12 12"
+                  />
                 </svg>
-                {unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white">
-                    {unreadCount > 9 ? '9+' : unreadCount}
-                  </span>
-                )}
-              </span>
-              Notifications
-            </Link>
-            <Link
-              href="/tutor/history"
-              className="group text-waterloo dark:text-manatee flex items-center rounded-md px-2 py-2 text-sm font-medium hover:bg-gray-50 hover:text-black dark:hover:bg-gray-800 dark:hover:text-white"
-              onClick={() => setSidebarOpen(false)}
-            >
-              <svg
-                className="text-waterloo dark:text-manatee mr-3 h-5 w-5 group-hover:text-black dark:group-hover:text-white"
-                width="20"
-                height="20"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z"
-                  clipRule="evenodd"
-                />
-              </svg>
-              Historique
-            </Link>
-            <Link
-              href="/tutor/disponibilites"
-              className="group text-waterloo dark:text-manatee flex items-center rounded-md px-2 py-2 text-sm font-medium hover:bg-gray-50 hover:text-black dark:hover:bg-gray-800 dark:hover:text-white"
-              onClick={() => setSidebarOpen(false)}
-            >
-              <svg
-                className="text-waterloo dark:text-manatee mr-3 h-5 w-5 group-hover:text-black dark:group-hover:text-white"
-                fill="currentColor"
-                viewBox="0 0 20 20"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z"
-                  clipRule="evenodd"
-                />
-              </svg>
-              Disponibilités
-            </Link>
-            <Link
-              href="/tutor/paiements"
-              className="group text-waterloo dark:text-manatee flex items-center rounded-md px-2 py-2 text-sm font-medium hover:bg-gray-50 hover:text-black dark:hover:bg-gray-800 dark:hover:text-white"
-              onClick={() => setSidebarOpen(false)}
-            >
-              <svg
-                className="text-waterloo dark:text-manatee mr-3 h-5 w-5 group-hover:text-black dark:group-hover:text-white"
-                fill="currentColor"
-                viewBox="0 0 20 20"
-              >
-                <path d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" />
-              </svg>
-              Paiements
-            </Link>
-            <Link
-              href="/tutor/profile"
-              className="group text-waterloo dark:text-manatee flex items-center rounded-md px-2 py-2 text-sm font-medium hover:bg-gray-50 hover:text-black dark:hover:bg-gray-800 dark:hover:text-white"
-              onClick={() => setSidebarOpen(false)}
-            >
-              <svg
-                className="text-waterloo dark:text-manatee mr-3 h-5 w-5 group-hover:text-black dark:group-hover:text-white"
-                fill="currentColor"
-                viewBox="0 0 20 20"
-              >
-                <path d="M10 2a5 5 0 100 10 5 5 0 000-10zM3 18a7 7 0 1114 0H3z" />
-              </svg>
-              Profil
-            </Link>
-            {isAdmin && (
+              </button>
+            </div>
+            <nav className="flex-1 space-y-1 px-2 py-4">
               <Link
-                href="/tutor/administration"
-                className="group flex items-center rounded-md px-2 py-2 text-sm font-medium text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-900/20 dark:hover:text-red-300"
+                href="/tutor"
+                className="group text-waterloo dark:text-manatee flex items-center rounded-md px-2 py-2 text-sm font-medium hover:bg-gray-50 hover:text-black dark:hover:bg-gray-800 dark:hover:text-white"
                 onClick={() => setSidebarOpen(false)}
               >
                 <svg
-                  className="mr-3 h-5 w-5 text-red-600 group-hover:text-red-700 dark:text-red-400 dark:group-hover:text-red-300"
+                  className="text-waterloo dark:text-manatee mr-3 h-5 w-5 group-hover:text-black dark:group-hover:text-white"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" />
+                </svg>
+                Tableau de bord
+              </Link>
+              <Link
+                href="/tutor/messages"
+                className="group text-waterloo dark:text-manatee flex items-center rounded-md px-2 py-2 text-sm font-medium hover:bg-gray-50 hover:text-black dark:hover:bg-gray-800 dark:hover:text-white"
+                onClick={() => setSidebarOpen(false)}
+              >
+                <svg
+                  className="text-waterloo dark:text-manatee mr-3 h-5 w-5 group-hover:text-black dark:group-hover:text-white"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path d="M18 13a1 1 0 01-1 1H7l-4 4V4a1 1 0 011-1h13a1 1 0 011 1v9z" />
+                </svg>
+                Messages
+              </Link>
+              <Link
+                href="/tutor/eleves"
+                className="group text-waterloo dark:text-manatee flex items-center rounded-md px-2 py-2 text-sm font-medium hover:bg-gray-50 hover:text-black dark:hover:bg-gray-800 dark:hover:text-white"
+                onClick={() => setSidebarOpen(false)}
+              >
+                <svg
+                  className="text-waterloo dark:text-manatee mr-3 h-5 w-5 group-hover:text-black dark:group-hover:text-white"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
+                </svg>
+                Mes élèves
+              </Link>
+              <Link
+                href="/tutor/calendar"
+                className="group text-waterloo dark:text-manatee flex items-center rounded-md px-2 py-2 text-sm font-medium hover:bg-gray-50 hover:text-black dark:hover:bg-gray-800 dark:hover:text-white"
+                onClick={() => setSidebarOpen(false)}
+              >
+                <svg
+                  className="text-waterloo dark:text-manatee mr-3 h-5 w-5 group-hover:text-black dark:group-hover:text-white"
                   fill="currentColor"
                   viewBox="0 0 20 20"
                 >
                   <path
                     fillRule="evenodd"
-                    d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z"
+                    d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z"
                     clipRule="evenodd"
                   />
                 </svg>
-                Administration
+                Calendrier
               </Link>
-            )}
-          </nav>
+              <Link
+                href="/tutor/notifications"
+                className="group text-waterloo dark:text-manatee flex items-center rounded-md px-2 py-2 text-sm font-medium hover:bg-gray-50 hover:text-black dark:hover:bg-gray-800 dark:hover:text-white"
+                onClick={() => setSidebarOpen(false)}
+              >
+                <span className="relative mr-3 h-5 w-5">
+                  <svg
+                    className="text-waterloo dark:text-manatee h-5 w-5 group-hover:text-black dark:group-hover:text-white"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                  >
+                    <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zm0 16a3 3 0 01-3-3h6a3 3 0 01-3 3z" />
+                  </svg>
+                  {unreadCount > 0 && (
+                    <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white">
+                      {unreadCount > 9 ? '9+' : unreadCount}
+                    </span>
+                  )}
+                </span>
+                Notifications
+              </Link>
+              <Link
+                href="/tutor/history"
+                className="group text-waterloo dark:text-manatee flex items-center rounded-md px-2 py-2 text-sm font-medium hover:bg-gray-50 hover:text-black dark:hover:bg-gray-800 dark:hover:text-white"
+                onClick={() => setSidebarOpen(false)}
+              >
+                <svg
+                  className="text-waterloo dark:text-manatee mr-3 h-5 w-5 group-hover:text-black dark:group-hover:text-white"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+                Historique
+              </Link>
+              <Link
+                href="/tutor/disponibilites"
+                className="group text-waterloo dark:text-manatee flex items-center rounded-md px-2 py-2 text-sm font-medium hover:bg-gray-50 hover:text-black dark:hover:bg-gray-800 dark:hover:text-white"
+                onClick={() => setSidebarOpen(false)}
+              >
+                <svg
+                  className="text-waterloo dark:text-manatee mr-3 h-5 w-5 group-hover:text-black dark:group-hover:text-white"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+                Disponibilités
+              </Link>
+              <Link
+                href="/tutor/paiements"
+                className="group text-waterloo dark:text-manatee flex items-center rounded-md px-2 py-2 text-sm font-medium hover:bg-gray-50 hover:text-black dark:hover:bg-gray-800 dark:hover:text-white"
+                onClick={() => setSidebarOpen(false)}
+              >
+                <svg
+                  className="text-waterloo dark:text-manatee mr-3 h-5 w-5 group-hover:text-black dark:group-hover:text-white"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" />
+                </svg>
+                Paiements
+              </Link>
+              <Link
+                href="/tutor/profile"
+                className="group text-waterloo dark:text-manatee flex items-center rounded-md px-2 py-2 text-sm font-medium hover:bg-gray-50 hover:text-black dark:hover:bg-gray-800 dark:hover:text-white"
+                onClick={() => setSidebarOpen(false)}
+              >
+                <svg
+                  className="text-waterloo dark:text-manatee mr-3 h-5 w-5 group-hover:text-black dark:group-hover:text-white"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path d="M10 2a5 5 0 100 10 5 5 0 000-10zM3 18a7 7 0 1114 0H3z" />
+                </svg>
+                Profil
+              </Link>
+              {isAdmin && (
+                <Link
+                  href="/tutor/administration"
+                  className="group flex items-center rounded-md px-2 py-2 text-sm font-medium text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-900/20 dark:hover:text-red-300"
+                  onClick={() => setSidebarOpen(false)}
+                >
+                  <svg
+                    className="mr-3 h-5 w-5 text-red-600 group-hover:text-red-700 dark:text-red-400 dark:group-hover:text-red-300"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                  Administration
+                </Link>
+              )}
+            </nav>
 
-          {/* Bouton de déconnexion mobile */}
-          <div className="border-t border-gray-200 px-2 py-4 dark:border-gray-700">
-            <LogoutButton />
+            {/* Bouton de déconnexion mobile */}
+            <div className="border-t border-gray-200 px-2 py-4 dark:border-gray-700">
+              <LogoutButton />
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Desktop sidebar */}
       <div className="hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-64 lg:flex-col">
@@ -523,7 +582,32 @@ export default function TutorLayout({ children }: TutorLayoutProps) {
       {/* Main content */}
       <div className="lg:pl-64">
         <header className="border-stroke dark:border-strokedark sticky top-0 z-30 border-b bg-white/95 px-4 py-3 backdrop-blur lg:hidden dark:bg-black/85">
-          <div className="flex items-center justify-center">
+          <div className="relative flex items-center justify-center">
+            <button
+              ref={menuButtonRef}
+              type="button"
+              aria-label="Ouvrir le menu"
+              aria-expanded={sidebarOpen}
+              aria-controls="tutor-mobile-sidebar"
+              className="absolute left-0 rounded-md bg-white p-2 text-gray-700 shadow-md dark:bg-gray-800 dark:text-gray-300"
+              onClick={() => setSidebarOpen(true)}
+            >
+              <span className="sr-only">Ouvrir le menu</span>
+              <svg
+                className="h-6 w-6"
+                fill="none"
+                viewBox="0 0 24 24"
+                strokeWidth="1.5"
+                stroke="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
+                />
+              </svg>
+            </button>
             <Link href="/tutor" className="flex items-center gap-2">
               <Image
                 src="/images/logo/logo-light.svg"
@@ -544,30 +628,6 @@ export default function TutorLayout({ children }: TutorLayoutProps) {
             </Link>
           </div>
         </header>
-
-        {/* Mobile menu button */}
-        <div className="hidden">
-          <button
-            type="button"
-            className="rounded-md bg-white p-2 text-gray-700 shadow-md dark:bg-gray-800 dark:text-gray-300"
-            onClick={() => setSidebarOpen(true)}
-          >
-            <span className="sr-only">Ouvrir le menu</span>
-            <svg
-              className="h-6 w-6"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth="1.5"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
-              />
-            </svg>
-          </button>
-        </div>
 
         {/* Page content */}
         <main id="main-content" tabIndex={-1} className="pt-4 pb-24 lg:py-6">

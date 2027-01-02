@@ -63,18 +63,29 @@ test('Student, family and tutor layouts expose one focusable main and a skip lin
   );
 });
 
-test('Student mobile drawer has dialog semantics, Escape and focus trap', () => {
-  const source = read('components/Student/StudentLayout.tsx');
-  assert.match(source, /role="dialog"/);
-  assert.match(source, /aria-modal="true"/);
-  assert.match(source, /aria-labelledby="student-mobile-sidebar-title"/);
-  assert.match(source, /aria-label="Fermer le menu"/);
-  assert.match(source, /aria-expanded=\{sidebarOpen\}/);
-  assert.match(source, /aria-controls="student-mobile-sidebar"/);
-  assert.match(source, /event\.key === 'Escape'/);
-  assert.match(source, /event\.key !== 'Tab'/);
-  assert.match(source, /trigger\.focus\(\)/);
-});
+for (const [file, prefix] of [
+  ['components/Student/StudentLayout.tsx', 'student'],
+  ['components/Tutor/TutorLayout.tsx', 'tutor'],
+]) {
+  test(`${prefix} mobile drawer has dialog semantics, Escape and focus trap`, () => {
+    const source = read(file);
+    assert.match(source, /role="dialog"/);
+    assert.match(source, /aria-modal="true"/);
+    assert.match(
+      source,
+      new RegExp(`aria-labelledby="${prefix}-mobile-sidebar-title"`)
+    );
+    assert.match(source, /aria-label="Fermer le menu"/);
+    assert.match(source, /aria-expanded=\{sidebarOpen\}/);
+    assert.match(
+      source,
+      new RegExp(`aria-controls="${prefix}-mobile-sidebar"`)
+    );
+    assert.match(source, /event\.key === 'Escape'/);
+    assert.match(source, /event\.key !== 'Tab'/);
+    assert.match(source, /trigger\.focus\(\)/);
+  });
+}
 
 function assertLabelsLinked(source, pairs, file) {
   for (const [labelText, id] of pairs) {
@@ -143,5 +154,21 @@ test('Tutor profile labels are linked to their fields', () => {
   assert.match(source, /id=\{`pref-\$\{pref\.id\}`\}/);
   assert.match(source, /htmlFor=\{`notification-\$\{setting\.id\}`\}/);
   assert.match(source, /id=\{`notification-\$\{setting\.id\}`\}/);
+  for (const [label, id] of [
+    ['Mot de passe actuel', 'profile-current-password'],
+    ['Nouveau mot de passe', 'profile-new-password'],
+    ['Confirmer le mot de passe', 'profile-confirm-password'],
+    ['Numéro de téléphone \\(SMS\\)', 'profile-2fa-phone'],
+    ['Code SMS', 'profile-2fa-code'],
+  ]) {
+    assert.match(source, new RegExp(`htmlFor="${id}"`), `label for ${label}`);
+    assert.match(source, new RegExp(`id="${id}"`), `field ${id}`);
+  }
+  assert.equal(
+    /placeholder="(Mot de passe|Nouveau mot de passe|Confirmer le mot de passe|Numéro|Code SMS)/.test(
+      source
+    ),
+    false
+  );
   assert.ok(root);
 });
