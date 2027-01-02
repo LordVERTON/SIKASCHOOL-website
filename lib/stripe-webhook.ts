@@ -192,42 +192,69 @@ export async function processStripeEvent(event: Stripe.Event) {
       return;
     }
     case 'charge.refunded': {
-      const charge = event.data.object as Stripe.Charge;
-      const intentId = reference(charge.payment_intent);
-      if (!intentId || !charge.amount_refunded) return;
-      let { data: payment, error: lookupError } = await supabaseAdmin
-        .from('payments')
-        .select('id, stripe_invoice_id')
-        .eq('stripe_payment_intent', intentId)
-        .maybeSingle();
-      if (lookupError) throw new Error('Refund lookup failed');
-      const legacyCharge = charge as unknown as {
-        invoice?: string | { id: string };
-      };
-      const invoiceId = reference(legacyCharge.invoice);
-      if (!payment && invoiceId) {
-        const fallback = await supabaseAdmin
-          .from('payments')
-          .select('id, stripe_invoice_id')
-          .eq('stripe_invoice_id', invoiceId)
-          .maybeSingle();
-        if (fallback.error) throw new Error('Refund lookup failed');
-        payment = fallback.data;
-      }
-      if (!payment) throw new Error('Refund payment not recorded');
-      const { error } = await supabaseAdmin.rpc('apply_stripe_refund', {
-        p_event_id: event.id,
-        p_payment_id: payment.id,
-        p_refund: {
-          stripe_payment_intent: intentId,
-          stripe_charge_id: charge.id,
-          stripe_invoice_id: payment.stripe_invoice_id,
-          amount_cents: charge.amount,
-          refunded_amount_cents: charge.amount_refunded,
-          currency: charge.currency.toUpperCase(),
-        },
-      });
-      if (error) throw new Error('Refund transaction failed');
+      await processStripeRefund(event);
     }
   }
+}
+
+type RefundResult = {
+  payment_id: string;
+  applied: boolean;
+  revoked_sessions: number;
+};
+
+/**
+ * Projects a Stripe charge refund onto the local payment, credits and ledger.
+ * The webhook never sets manual approval. Only the admin route may set it,
+ * after checking the Stripe event, to cap revocation at the remaining balance
+ * instead of rejecting an over-cap refund. Returns null when the event has
+ * nothing to project.
+ */
+export async function processStripeRefund(
+  event: Stripe.Event,
+  options: { manualApproval?: boolean } = {}
+): Promise<RefundResult | null> {
+  if (!stripe) throw new Error('Stripe unavailable');
+  if (event.type !== 'charge.refunded')
+    throw new Error('Refund event required');
+  const charge = event.data.object as Stripe.Charge;
+  const intentId = reference(charge.payment_intent);
+  if (!intentId || !charge.amount_refunded) return null;
+  const { data: initialPayment, error: lookupError } = await supabaseAdmin
+    .from('payments')
+    .select('id, stripe_invoice_id')
+    .eq('stripe_payment_intent', intentId)
+    .maybeSingle();
+  if (lookupError) throw new Error('Refund lookup failed');
+  let payment = initialPayment;
+  const legacyCharge = charge as unknown as {
+    invoice?: string | { id: string };
+  };
+  const invoiceId = reference(legacyCharge.invoice);
+  if (!payment && invoiceId) {
+    const fallback = await supabaseAdmin
+      .from('payments')
+      .select('id, stripe_invoice_id')
+      .eq('stripe_invoice_id', invoiceId)
+      .maybeSingle();
+    if (fallback.error) throw new Error('Refund lookup failed');
+    payment = fallback.data;
+  }
+  if (!payment) throw new Error('Refund payment not recorded');
+  const { data, error } = await supabaseAdmin.rpc('apply_stripe_refund', {
+    p_event_id: event.id,
+    p_payment_id: payment.id,
+    p_refund: {
+      stripe_payment_intent: intentId,
+      stripe_charge_id: charge.id,
+      stripe_invoice_id: payment.stripe_invoice_id,
+      amount_cents: charge.amount,
+      refunded_amount_cents: charge.amount_refunded,
+      currency: charge.currency.toUpperCase(),
+    },
+    ...(options.manualApproval ? { p_manual_approval: true } : {}),
+  });
+  if (error) throw new Error('Refund transaction failed', { cause: error });
+  const rows = Array.isArray(data) ? data : data ? [data] : [];
+  return rows[0] ?? null;
 }

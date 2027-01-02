@@ -1259,7 +1259,12 @@ export type Database = {
         }[];
       };
       apply_stripe_refund: {
-        Args: { p_event_id: string; p_payment_id: string; p_refund: Json };
+        Args: {
+          p_event_id: string;
+          p_manual_approval?: boolean;
+          p_payment_id: string;
+          p_refund: Json;
+        };
         Returns: {
           applied: boolean;
           payment_id: string;

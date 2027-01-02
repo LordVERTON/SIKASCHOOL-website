@@ -98,6 +98,10 @@ function AdministrationPageContent() {
     useState<User | null>(null);
   const [userAssignments, setUserAssignments] = useState<any[]>([]);
   const [availableUsers, setAvailableUsers] = useState<any[]>([]);
+  const [refundEventId, setRefundEventId] = useState('');
+  const [refundApprovalMessage, setRefundApprovalMessage] = useState<
+    string | null
+  >(null);
 
   const askForConfirmation = (message: string) => {
     // eslint-disable-next-line no-alert
@@ -265,6 +269,41 @@ function AdministrationPageContent() {
       }
     } catch (_error) {
       console.warn('Erreur modération commentaire:', _error);
+    }
+  };
+
+  const handleApproveRefund = async () => {
+    const eventId = refundEventId.trim();
+    if (!eventId) return;
+    if (
+      !askForConfirmation(
+        `Valider le remboursement hors plafond pour l’événement Stripe ${eventId} ? Le solde de crédits sera retiré au maximum disponible, sans dette.`
+      )
+    ) {
+      return;
+    }
+    setRefundApprovalMessage(null);
+    try {
+      const response = await fetch('/api/admin/payments/refund-approval', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ eventId }),
+      });
+      const data = await response.json().catch(() => ({}));
+      setRefundApprovalMessage(
+        response.ok
+          ? `Remboursement validé : ${data.revokedSessions ?? 0} séance(s) retirée(s).`
+          : (data.error ?? 'Validation impossible')
+      );
+      if (response.ok) {
+        setRefundEventId('');
+        fetchData();
+      }
+    } catch (_error) {
+      setRefundApprovalMessage('Validation impossible');
+      console.warn('Erreur validation remboursement:', _error);
     }
   };
 
@@ -901,6 +940,40 @@ function AdministrationPageContent() {
                 <h2 className="text-lg font-medium text-gray-900 dark:text-white">
                   Gestion des paiements
                 </h2>
+                <h3 className="text-md mt-4 font-medium text-gray-900 dark:text-white">
+                  Remboursement hors plafond
+                </h3>
+                <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                  Si un remboursement dépasse les séances restantes, le webhook
+                  échoue et Stripe réessaie. Après vérification de l’événement
+                  dans Stripe, validez-le ici : le solde sera retiré au maximum
+                  disponible, sans dette.
+                </p>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <input
+                    type="text"
+                    value={refundEventId}
+                    onChange={event => setRefundEventId(event.target.value)}
+                    placeholder="evt_..."
+                    aria-label="Identifiant de l’événement Stripe"
+                    className="rounded-md border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                  />
+                  <button
+                    onClick={handleApproveRefund}
+                    disabled={!refundEventId.trim()}
+                    className="bg-primary hover:bg-primary-dark rounded-md px-4 py-2 text-sm text-white disabled:opacity-50"
+                  >
+                    Valider le remboursement
+                  </button>
+                </div>
+                {refundApprovalMessage && (
+                  <p
+                    className="mt-2 text-sm text-gray-700 dark:text-gray-300"
+                    role="status"
+                  >
+                    {refundApprovalMessage}
+                  </p>
+                )}
               </div>
               <div className="overflow-x-auto">
                 <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">

@@ -265,6 +265,112 @@ try {
     'PASS: signed charge.refunded HTTP -> apply_stripe_refund (partial, replay, cumulative, full refund, ledger and balance)\n'
   );
 
+  const capCheckout = {
+    ...checkout,
+    id: `cs_local_${suffix}_cap`,
+    payment_intent: `pi_local_${suffix}_cap`,
+  };
+  assert.equal(
+    await post(
+      capCheckout,
+      true,
+      'checkout.session.completed',
+      `evt_local_${suffix}_cap_paid`
+    ),
+    200
+  );
+  const capPaymentRow = await db
+    .from('payments')
+    .select('id')
+    .eq('stripe_checkout_session', capCheckout.id)
+    .single();
+  assert.equal(capPaymentRow.error, null);
+  const capPaymentId = capPaymentRow.data.id;
+  const capConsumption = await db
+    .from('student_credits')
+    .update({ remaining_sessions: 3 })
+    .eq('student_id', studentId)
+    .eq('level', 'COLLEGE');
+  assert.equal(capConsumption.error, null);
+  const capChargeId = `ch_local_${suffix}_cap`;
+  const capCharge = {
+    id: capChargeId,
+    object: 'charge',
+    payment_intent: capCheckout.payment_intent,
+    amount: 14400,
+    amount_refunded: 7200,
+    refunded: false,
+    currency: 'eur',
+  };
+  const capEventId = `evt_local_${suffix}_refund_cap_72`;
+  assert.equal(await post(capCharge, true, 'charge.refunded', capEventId), 500);
+  const readCapState = async () => {
+    const [paymentResult, balanceResult, ledgerResult] = await Promise.all([
+      db
+        .from('payments')
+        .select('status, refunded_amount_cents, refunded_sessions')
+        .eq('id', capPaymentId)
+        .single(),
+      db
+        .from('student_credits')
+        .select('remaining_sessions, total_purchased, total_refunded')
+        .eq('student_id', studentId)
+        .eq('level', 'COLLEGE')
+        .single(),
+      db
+        .from('student_credit_ledger')
+        .select('delta, stripe_source_ref')
+        .eq('payment_id', capPaymentId)
+        .eq('reason', 'STRIPE_REFUND'),
+    ]);
+    assert.equal(paymentResult.error, null);
+    assert.equal(balanceResult.error, null);
+    assert.equal(ledgerResult.error, null);
+    return {
+      payment: paymentResult.data,
+      balance: balanceResult.data,
+      ledger: ledgerResult.data,
+    };
+  };
+  let capState = await readCapState();
+  assert.equal(capState.payment.status, 'PAID');
+  assert.equal(capState.payment.refunded_amount_cents, 0);
+  assert.equal(capState.balance.remaining_sessions, 3);
+  assert.equal(capState.ledger.length, 0);
+  const capApproval = await db.rpc('apply_stripe_refund', {
+    p_event_id: capEventId,
+    p_payment_id: capPaymentId,
+    p_refund: {
+      stripe_payment_intent: capCharge.payment_intent,
+      stripe_charge_id: capCharge.id,
+      stripe_invoice_id: null,
+      amount_cents: 14400,
+      refunded_amount_cents: 7200,
+      currency: 'EUR',
+    },
+    p_manual_approval: true,
+  });
+  assert.equal(capApproval.error, null);
+  assert.equal(capApproval.data[0].applied, true);
+  assert.equal(capApproval.data[0].revoked_sessions, 3);
+  assert.equal(await post(capCharge, true, 'charge.refunded', capEventId), 200);
+  capState = await readCapState();
+  assert.equal(capState.payment.status, 'PARTIALLY_REFUNDED');
+  assert.equal(capState.payment.refunded_amount_cents, 7200);
+  assert.equal(capState.payment.refunded_sessions, 4);
+  assert.deepEqual(capState.balance, {
+    remaining_sessions: 0,
+    total_purchased: 16,
+    total_refunded: 11,
+  });
+  assert.deepEqual(
+    capState.ledger.map(row => [row.delta, row.stripe_source_ref]),
+    [[-3, `refund:${capChargeId}:4`]]
+  );
+  process.stdout.write(
+    'PASS: signed refund above remaining credits fails with HTTP 500, manual approval caps revocation without debt, replay returns HTTP 200\n'
+  );
+
   const failedInvoiceId = `in_local_${suffix}_failed`;
   const failedInvoice = {
     id: failedInvoiceId,

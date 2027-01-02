@@ -161,7 +161,7 @@ try {
   console.log('PASS: invalid credit amount rejected');
 
   for (const fn of [
-    'apply_stripe_refund(text,uuid,jsonb)',
+    'apply_stripe_refund(text,uuid,jsonb,boolean)',
     'record_stripe_failed_invoice(text,jsonb)',
   ]) {
     for (const role of ['anon', 'authenticated'])
@@ -320,50 +320,82 @@ try {
     'PASS: invalid refund contract, intent mismatch and unreconciled payment are rejected'
   );
 
-  const debtIntent = `pi_${suffix}_refund_debt_pack`;
-  const debtPack = {
-    ...payment('refund_debt_pack', 'PACK', 10, refundStudent),
-    stripe_payment_intent: debtIntent,
+  const capIntent = `pi_${suffix}_refund_cap_pack`;
+  const capCharge = `ch_${suffix}_refund_cap_pack`;
+  const capPack = {
+    ...payment('refund_cap_pack', 'PACK', 8, refundStudent),
+    stripe_payment_intent: capIntent,
   };
   assert.ok(
-    (await sql(applyTo(refundStudent, 'refund_debt_pack', debtPack))).endsWith(
+    (await sql(applyTo(refundStudent, 'refund_cap_pack', capPack))).endsWith(
       '|t'
     )
   );
-  const debtPaymentId = await sql(
-    `select id from public.payments where student_id = '${refundStudent}' and stripe_checkout_session = 'cs_${suffix}_refund_debt_pack'`
+  const capPaymentId = await sql(
+    `select id from public.payments where student_id = '${refundStudent}' and stripe_checkout_session = 'cs_${suffix}_refund_cap_pack'`
   );
   await sql(
-    `update public.student_credits set remaining_sessions = 2 where student_id = '${refundStudent}' and level = 'COLLEGE'`
+    `update public.student_credits set remaining_sessions = 3 where student_id = '${refundStudent}' and level = 'COLLEGE'`
+  );
+  const capRefund = (event, total, approval = false) =>
+    sql(
+      `select * from public.apply_stripe_refund(${literal(`evt_${suffix}_${event}`)}, ${literal(capPaymentId)}::uuid, ${literal(
+        JSON.stringify({
+          stripe_payment_intent: capIntent,
+          stripe_charge_id: capCharge,
+          amount_cents: 14400,
+          refunded_amount_cents: total,
+          currency: 'EUR',
+        })
+      )}::jsonb, ${approval})`
+    );
+  const capPayment = () =>
+    sql(
+      `select status || '|' || refunded_amount_cents || '|' || refunded_sessions from public.payments where id = '${capPaymentId}'`
+    );
+  const capLedger = () =>
+    sql(
+      `select count(*) || '|' || coalesce(sum(delta), 0) from public.student_credit_ledger where payment_id = '${capPaymentId}' and reason = 'STRIPE_REFUND'`
+    );
+  await assert.rejects(
+    capRefund('refund_cap_72_unapproved', 7200),
+    /Refund exceeds remaining credits; manual approval required/
+  );
+  assert.equal(await capPayment(), 'PAID|0|0');
+  assert.equal(await refundCredits(), '3|18|10');
+  assert.equal(await capLedger(), '0|0');
+  assert.ok(
+    (await capRefund('refund_cap_72_approved', 7200, true)).endsWith('|t|3')
+  );
+  assert.equal(await capPayment(), 'PARTIALLY_REFUNDED|7200|4');
+  assert.equal(await refundCredits(), '0|18|13');
+  assert.equal(await capLedger(), '1|-3');
+  assert.ok(
+    (await capRefund('refund_cap_72_unapproved', 7200)).endsWith('|f|0')
+  );
+  assert.equal(await capLedger(), '1|-3');
+  await assert.rejects(
+    capRefund('refund_cap_144_unapproved', 14400),
+    /Refund exceeds remaining credits; manual approval required/
   );
   assert.ok(
-    (
-      await sql(
-        `select * from public.apply_stripe_refund('evt_${suffix}_refund_debt', '${debtPaymentId}'::uuid, ${literal(
-          JSON.stringify({
-            stripe_payment_intent: debtIntent,
-            stripe_charge_id: `ch_${suffix}_refund_debt_pack`,
-            amount_cents: 14400,
-            refunded_amount_cents: 4320,
-            currency: 'EUR',
-          })
-        )}::jsonb)`
-      )
-    ).endsWith('|t|3')
+    (await capRefund('refund_cap_144_approved', 14400, true)).endsWith('|f|0')
   );
-  assert.equal(await refundCredits(), '-1|20|13');
-  const offsetPack = {
-    ...payment('refund_offset_pack', 'PACK', 5, refundStudent),
-    stripe_payment_intent: `pi_${suffix}_refund_offset_pack`,
+  assert.equal(await capPayment(), 'REFUNDED|14400|8');
+  assert.equal(await refundCredits(), '0|18|13');
+  assert.equal(await capLedger(), '1|-3');
+  const nextPack = {
+    ...payment('refund_cap_next_pack', 'PACK', 5, refundStudent),
+    stripe_payment_intent: `pi_${suffix}_refund_cap_next_pack`,
   };
   assert.ok(
     (
-      await sql(applyTo(refundStudent, 'refund_offset_pack', offsetPack))
+      await sql(applyTo(refundStudent, 'refund_cap_next_pack', nextPack))
     ).endsWith('|t')
   );
-  assert.equal(await refundCredits(), '4|25|13');
+  assert.equal(await refundCredits(), '5|23|13');
   console.log(
-    'PASS: partial refund creates session debt when balance is insufficient; next purchase offsets it'
+    'PASS: refund above remaining credits requires manual approval, caps revocation at available credits and never creates debt'
   );
 
   const paidInvoice = {

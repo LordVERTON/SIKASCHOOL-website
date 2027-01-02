@@ -69,33 +69,48 @@ Les moyens de paiement différés n'ont pas fait l'objet d'un parcours bancaire 
 - Affichage des remboursements ajouté le 2 janvier 2027 : `PARTIALLY_REFUNDED` est libellé « Partiellement remboursé » dans `lib/status-labels.ts` ; l'API overview renvoie `refunded_amount_cents` et l'historique des paiements affiche « Remboursé : … ». Les tests `status-labels`, `payments-catalog` et `payments-overview.test.mjs` passent.
 - Constat restant à qualifier avant de clôturer SK-001 : `charge.refunded` ne change pas le statut de l'abonnement.
 
-## Options de règle à décider — crédits après remboursement
+## Règle de remboursement des crédits — décision du 2 janvier 2027
 
-**Aucune option n'est choisie ici.** Cette section prépare la décision métier demandée pour SK-001. Les tests PostgreSQL de `scripts/stripe-credits.integration.mjs` n'ont pas été relancés dans cette vérification ; le code de migration et ces tests décrivent le comportement actuel.
+**Option retenue : B + garde-fou C.** Le remboursement reste calculé au prorata du montant remboursé cumulé, mais le retrait des crédits est plafonné au solde restant et ne crée jamais de dette. Si le retrait dépasse le solde restant, une validation manuelle explicite est obligatoire.
 
-### Comportement actuellement écrit dans le code
+### Règle appliquée
 
-- `apply_stripe_refund` calcule les séances à retirer au prorata du montant remboursé cumulé, arrondi au nombre entier inférieur (`floor`). Un remboursement partiel cumulé augmente la révocation ; un remboursement total retire toutes les séances achetées.
-- Le RPC accepte un solde insuffisant et rend `student_credits.remaining_sessions` négatif : les séances déjà consommées deviennent une dette, puis les achats suivants compensent ce solde négatif. Les tests PostgreSQL existants vérifient ce cas (`-1|20|13`).
-- Le remboursement est idempotent par événement/charge et exige un ledger d'achat rapproché. `charge.refunded` ne modifie pas l'abonnement Stripe et ne l'annule pas.
-- La consommation réelle d'un crédit à la réservation n'a pas été trouvée dans `app/` ou `lib/` pendant cette vérification ; les tests simulent un solde réduit. L'effet d'un solde négatif sur une réservation reste donc à vérifier avant de retenir l'option dette.
+- `apply_stripe_refund` calcule les séances à retirer au prorata du montant remboursé cumulé, arrondi au nombre entier inférieur (`floor`). Un remboursement partiel cumulé augmente la révocation ; un remboursement total retire jusqu'à toutes les séances achetées.
+- Le retrait est plafonné au solde disponible du niveau : `student_credits.remaining_sessions` ne devient jamais négatif et les achats suivants ne compensent aucune dette.
+- Si le nombre de séances à retirer dépasse le solde restant, le RPC refuse sans validation (`Refund exceeds remaining credits; manual approval required`). Un responsable peut valider explicitement l'appel avec `p_manual_approval = true` : le solde est retiré au maximum disponible, l'excédent est abandonné, sans dette.
+- Le webhook appelle le RPC sans validation. Un remboursement hors plafond échoue donc en HTTP 500 et Stripe réessaie jusqu'à la validation manuelle ; une fois validé, les replays sont idempotents.
+- `payments.refunded_sessions` reste la cible cumulative correspondant au montant remboursé ; `student_credits.total_refunded` et le ledger ne comptent que les séances effectivement retirées. `charge.refunded` ne modifie toujours pas l'abonnement Stripe.
 
-### Options proposées
+Exemple de référence : pack de 8 séances payé 144,00 €, 5 séances consommées, 3 restantes. Un remboursement de 72,00 € correspond à 4 séances. Sans validation, le RPC refuse. Avec validation, il retire 3 séances : solde 0, aucune dette, et un prochain pack de 5 séances donne bien 5 séances utilisables. Un remboursement limité à 54,00 € (3 séances) passe sans validation.
 
-| Option | Effet sur les crédits | Crédits consommés / solde insuffisant | Points à valider et risques |
+Implémentation : migration `supabase/migrations/20270102120000_cap_stripe_refund_without_debt.sql` ; tests PostgreSQL dans `scripts/stripe-credits.integration.mjs` (remboursement dans le solde, plafonnement avec validation, refus sans validation, replay et absence de dette) et scénario webhook local dans `scripts/stripe-webhook.integration.mjs` (refus HTTP 500, validation manuelle, replay HTTP 200). Résultat local du 2 janvier 2027 : 12 scénarios PostgreSQL et 5 scénarios webhook réussis, 0 échec.
+
+### Options examinées pour la décision
+
+| Option | Effet sur les crédits | Crédits consommés / solde insuffisant | Statut |
 | --- | --- | --- | --- |
-| **A — Dette de séances (comportement actuel)** | Retrait proportionnel cumulé ; le solde peut devenir négatif ; les achats suivants compensent. | Les séances consommées sont reprises en dette ; aucune validation manuelle. | Simple et sans perte de recette ; nécessite d'afficher la dette, de définir l'accès aux réservations avec solde négatif et d'expliquer la règle dans les CGV. |
-| **B — Plafond au solde disponible** | Retrait limité au solde restant ; le solde ne devient jamais négatif. | Les séances déjà consommées ne sont pas reprises ; un remboursement supérieur à la valeur des séances restantes doit être refusé, réduit ou validé à la main. | Évite la dette et les blocages ; peut laisser un remboursement Stripe sans contrepartie complète et demande une règle de calcul côté administration. |
-| **C — Remboursement des seules séances non consommées** | Seules les séances non utilisées sont retirées ; le remboursement est validé par rapport à leur valeur. | Si le montant demandé dépasse la valeur des séances restantes, le remboursement automatique est bloqué et passe en validation manuelle. | Protège le service déjà rendu ; demande un suivi fiable de la consommation (non identifié aujourd'hui) et ajoute une étape manuelle. |
-| **D — Validation manuelle des cas consommateurs** | Le remboursement partiel/total est enregistré, mais la révocation des crédits consommés reste en attente de décision administrative. | Aucune dette automatique ; un responsable choisit entre dette, abandon ou remboursement complémentaire. | Maîtrise les cas sensibles ; charge opérationnelle et risque de délai ou d'incohérence si le traitement n'est pas suivi. |
+| **A — Dette de séances** | Retrait proportionnel cumulé ; le solde peut devenir négatif ; les achats suivants compensent. | Les séances consommées sont reprises en dette ; aucune validation manuelle. | Écartée : retire le comportement de dette du RPC. |
+| **B — Plafond au solde disponible** | Retrait limité au solde restant ; le solde ne devient jamais négatif. | Les séances déjà consommées ne sont pas reprises ; un remboursement supérieur à la valeur restante est refusé ou validé à la main. | **Retenue, avec le garde-fou C.** |
+| **C — Remboursement des seules séances non consommées** | Seules les séances non utilisées sont retirées ; le remboursement est validé par rapport à leur valeur. | Si le montant demandé dépasse la valeur des séances restantes, le remboursement automatique est bloqué et passe en validation manuelle. | **Garde-fou retenu avec B** : validation explicite au-delà du solde. |
+| **D — Validation manuelle des cas consommateurs** | Le remboursement est enregistré, mais la révocation des crédits consommés reste en attente de décision administrative. | Aucune dette automatique ; un responsable choisit. | Non retenue comme règle générale ; la validation manuelle de B/C couvre le cas hors plafond. |
 
-### Points à trancher avant modification du code
+### Validation manuelle d'un remboursement hors plafond — 2 janvier 2027
 
-1. **Crédits consommés** : remboursables avec dette (A), non repris (B/C), ou décision manuelle (D).
-2. **Solde négatif** : autorisé avec affichage et règle de réservation, ou interdit avec plafond/validation.
-3. **Remboursement partiel** : conserver l'arrondi cumulatif inférieur actuel ou définir une autre règle ; préciser le traitement des petits montants.
-4. **Abonnement** : après remboursement d'une facture, choisir entre maintien de l'abonnement (code actuel), résiliation à la fin de la période ou résiliation immédiate, et préciser l'effet sur les séances du mois.
-5. **Information et preuve** : le libellé `PARTIALLY_REFUNDED` et les montants remboursés sont ajoutés dans l'espace paiements ; restent la facture/avoir et les mentions CGV à valider.
-6. **Parcours d'achat** : le second abonnement est refusé par la garde `409` testée et le retour de connexion depuis l'espace paiements est corrigé ; reste à décider si un changement de formule doit être permis plus tard.
+Le webhook automatique ne pose jamais de validation manuelle : un remboursement qui dépasse le solde restant échoue en HTTP 500 et Stripe réessaie. Un responsable (rôle `ADMIN` actif) peut valider ce remboursement depuis l'administration (`/tutor/administration`, onglet Paiements, section « Remboursement hors plafond ») ou avec la route `POST /api/admin/payments/refund-approval`.
 
-Après décision, adapter le RPC `apply_stripe_refund`, le webhook et les tests PostgreSQL/webhook concernés ; ne pas modifier la règle actuelle par défaut avant cette validation.
+Procédure :
+
+1. Ouvrir dans le tableau de bord Stripe l'événement `charge.refunded` en échec (ou le lire avec `GET /v1/events/:id`), vérifier le paiement et le remboursement, puis copier l'identifiant `evt_...`.
+2. Se connecter avec un compte `ADMIN`, saisir cet identifiant dans l'onglet Paiements et confirmer. Une session `ADMIN` du même site peut aussi appeler la route : `fetch('/api/admin/payments/refund-approval', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ eventId: 'evt_...' }) })`.
+3. La route vérifie la session `ADMIN` active, l'origine du site, le format de l'identifiant, l'environnement Stripe et le type d'événement. Elle relit l'événement directement chez Stripe : le corps de la requête ne contient qu'un identifiant `evt_...`, jamais un paiement ou un montant. Elle appelle ensuite `apply_stripe_refund` avec `p_manual_approval = true` via `service_role` : retrait plafonné au solde restant, aucune dette. Réponse 200 : `paymentId`, `applied`, `revokedSessions`.
+4. Le prochain essai Stripe du webhook retrouve un paiement déjà projeté (`refunded_sessions` à jour) : il ne retire plus rien et répond 200 (idempotent). Les événements en échec restent visibles dans le tableau de bord Stripe.
+
+Limites : la route exige une session `ADMIN` et ne remplace pas la décision métier (montant remboursé, séances consommées). Test unitaire : `scripts/refund-approval.test.mjs` (accès non admin refusé, origine refusée, identifiant invalide, type/environnement refusés, succès avec `p_manual_approval = true`, erreurs 404/409/500 sans fuite de détail).
+
+### Points encore ouverts
+
+1. **Abonnement** : après remboursement d'une facture, choisir entre maintien de l'abonnement (code actuel), résiliation à la fin de la période ou résiliation immédiate, et préciser l'effet sur les séances du mois.
+2. **Suivi des événements Stripe en échec** : le tableau de bord Stripe reste la source ; aucun stockage local ni alerte n'est ajouté. La validation manuelle est décrite ci-dessous.
+3. **Information et preuve** : le libellé `PARTIALLY_REFUNDED` et les montants remboursés sont ajoutés dans l'espace paiements ; restent la facture/avoir et les mentions CGV à valider.
+4. **Parcours d'achat** : le second abonnement est refusé par la garde `409` testée et le retour de connexion depuis l'espace paiements est corrigé ; reste à décider si un changement de formule doit être permis plus tard.
+5. **Déploiement** : la migration locale n'est pas appliquée en production ; recette sandbox/production à effectuer avant mise en service.
