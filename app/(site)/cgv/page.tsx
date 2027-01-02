@@ -44,9 +44,6 @@ export default function CgvPage() {
               <li>SIREN : 900696113.</li>
               <li>SIRET : 90069611300019.</li>
               <li>
-                Numéro de compte auto-entrepreneur : 117000001566768444.
-              </li>
-              <li>
                 E-mail :{' '}
                 <a href="mailto:sikaschoolservice@gmail.com" className={linkClass}>
                   sikaschoolservice@gmail.com
