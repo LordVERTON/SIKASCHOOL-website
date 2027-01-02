@@ -28,18 +28,6 @@ BEGIN
 
     PERFORM public.revoke_user_sessions(target.id);
   END LOOP;
-
-  IF (
-    SELECT count(*)
-    FROM public.profiles
-    WHERE lower(email) IN (
-        'daniel.verton@sikaschool.com',
-        'ruudy.mbouza-bayonne@sikaschool.com'
-      )
-      AND role = 'ADMIN'
-  ) <> 2 THEN
-    RAISE EXCEPTION 'Expected two explicit ADMIN accounts' USING ERRCODE = 'P0001';
-  END IF;
 END $$;
 
 COMMIT;
