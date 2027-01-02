@@ -34,13 +34,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Tuteur non trouvé' }, { status: 404 });
     }
 
-    // Vérifier que c'est un tuteur normal ou Daniel Verton spécifiquement
-    if (
-      tutor.role !== 'TUTOR' &&
-      !(
-        tutor.role === 'ADMIN' && tutor.email === 'daniel.verton@sikaschool.com'
-      )
-    ) {
+    // ADMIN already grants tutor capability; only persisted roles count.
+    if (tutor.role !== 'TUTOR' && tutor.role !== 'ADMIN') {
       return NextResponse.json(
         { error: 'Rôle invalide pour ce tuteur' },
         { status: 400 }

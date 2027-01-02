@@ -99,10 +99,13 @@ check of the canonical HTTPS domain is still required.
 
 Authorization and payments — 14 November 2026
 
-- Administrator access requires the persisted `ADMIN` profile role. E-mail
-  addresses and notification recipients do not grant permissions. A tutor
-  formerly admitted by e-mail needs an explicit persisted role change by an
-  authorized administrator; this release does not promote accounts.
+- Administrator and tutor access require the persisted `ADMIN` or `TUTOR`
+  profile role. E-mail addresses and notification recipients never grant
+  permissions; the former admin e-mail tutor exceptions in the assignment,
+  sync and delete routes are removed. The `ADMIN` role already grants tutor
+  capability. Migration `20270102130000_explicit_tutor_roles.sql` confirms the
+  two listed accounts as explicit `ADMIN`; it is applied to production before
+  this release.
 - API session helpers recheck the active profile and its current role; a
   disabled account or a revoked administrator role cannot rely on an old JWT.
 - The Stripe signature is checked on the original request body. Settlement

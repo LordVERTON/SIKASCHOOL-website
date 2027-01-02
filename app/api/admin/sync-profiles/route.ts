@@ -29,13 +29,7 @@ export async function POST(request: Request) {
 
     const tutors =
       (users as any)?.filter(
-        (u: any) =>
-          u.role === 'TUTOR' ||
-          (u.role === 'ADMIN' &&
-            [
-              'daniel.verton@sikaschool.com',
-              'ruudy.mbouza-bayonne@sikaschool.com',
-            ].includes(u.email))
+        (u: any) => u.role === 'TUTOR' || u.role === 'ADMIN'
       ) || [];
     const students =
       (users as any)?.filter((u: any) => u.role === 'STUDENT') || [];

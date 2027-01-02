@@ -21,8 +21,7 @@ export async function GET(request: NextRequest) {
     }
 
     if (role === 'TUTOR') {
-      // Pour les tuteurs, inclure les tuteurs normaux + les admins qui peuvent être tuteurs
-      // On récupère d'abord tous les tuteurs, puis on ajoute les admins spécifiques
+      // ADMIN already grants tutor capability. Only persisted roles count.
       const { data: tutors, error: tutorsError } = await supabase
         .from('profiles')
         .select(
@@ -36,7 +35,7 @@ export async function GET(request: NextRequest) {
           created_at
         `
         )
-        .eq('role', 'TUTOR')
+        .in('role', ['TUTOR', 'ADMIN'])
         .eq('is_active', true)
         .order('first_name', { ascending: true });
 
@@ -51,50 +50,9 @@ export async function GET(request: NextRequest) {
         );
       }
 
-      // Récupérer les admins spécifiques qui peuvent être tuteurs
-      const adminEmails = [
-        'daniel.verton@sikaschool.com',
-        'ruudy.mbouza-bayonne@sikaschool.com',
-      ];
-      const { data: adminTutors, error: adminTutorsError } = await supabase
-        .from('profiles')
-        .select(
-          `
-          id,
-          email,
-          first_name,
-          last_name,
-          role,
-          is_active,
-          created_at
-        `
-        )
-        .eq('role', 'ADMIN')
-        .in('email', adminEmails)
-        .eq('is_active', true)
-        .order('first_name', { ascending: true });
-
-      if (adminTutorsError) {
-        console.error(
-          'Erreur lors de la récupération des admins tuteurs:',
-          adminTutorsError
-        );
-        // On continue même si cette requête échoue
-      }
-
-      // Combiner et dédupliquer par email
-      const allTutors = [...(tutors || []), ...(adminTutors || [])];
-      const tutorsMap = new Map<string, any>();
-      allTutors.forEach(tutor => {
-        if (tutor && tutor.email) {
-          tutorsMap.set(tutor.email.toLowerCase(), tutor);
-        }
-      });
-      const uniqueTutors = Array.from(tutorsMap.values());
-
       return NextResponse.json({
-        users: uniqueTutors,
-        count: uniqueTutors.length,
+        users: tutors || [],
+        count: tutors?.length || 0,
       });
     } else {
       // Pour les étudiants, garder la logique normale

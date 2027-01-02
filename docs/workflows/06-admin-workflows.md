@@ -2,7 +2,7 @@
 
 ## Objectif
 
-L’administration est accessible aux `ADMIN` et, selon la liste contrôlée de `lib/admin-permissions.ts`, à certains tuteurs administrateurs. Elle centralise les opérations sensibles sur utilisateurs, profils, assignations, séances, avis et paiements.
+L’administration est accessible uniquement aux profils dont le rôle persisté est `ADMIN`. Aucune adresse e-mail n’accorde de droit administrateur ou tuteur. Le rôle `ADMIN` donne aussi la capacité tuteur, sans rôle `TUTOR` séparé. Elle centralise les opérations sensibles sur utilisateurs, profils, assignations, séances, avis et paiements.
 
 ```mermaid
 flowchart LR
@@ -62,6 +62,6 @@ sequenceDiagram
 
 ## Tests de recette
 
-- Compte admin, tuteur standard et tuteur admin : vérifier précisément les droits.
+- Compte admin, tuteur standard et compte sans rôle explicite : vérifier précisément les droits.
 - Créer un tuteur et un élève, compléter leurs profils, les assigner puis créer une séance.
 - Désactiver un compte assigné, modifier/supprimer une séance et vérifier les effets de bord attendus.

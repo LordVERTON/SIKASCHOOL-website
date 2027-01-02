@@ -140,7 +140,7 @@ export async function DELETE(
     // Vérifier que l'utilisateur existe
     const { data: existingUser, error: userError } = await supabaseAdmin
       .from('profiles')
-      .select('id, email, first_name, last_name')
+      .select('id, email, first_name, last_name, role')
       .eq('id', userId)
       .single();
 
@@ -151,11 +151,8 @@ export async function DELETE(
       );
     }
 
-    // Empêcher la suppression des tuteurs admin
-    if (
-      (existingUser as any).email === 'daniel.verton@sikaschool.com' ||
-      (existingUser as any).email === 'ruudy.mbouza-bayonne@sikaschool.com'
-    ) {
+    // Administrators cannot be deleted through this route.
+    if ((existingUser as any).role === 'ADMIN') {
       return NextResponse.json(
         { error: 'Suppression des administrateurs interdite' },
         { status: 403 }
