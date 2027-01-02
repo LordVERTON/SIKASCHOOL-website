@@ -30,10 +30,21 @@ export default function CgvPage() {
         <section className="space-y-8 text-base leading-relaxed">
           <article>
             <h2 className="text-2xl font-semibold">Identité de l’éditeur</h2>
+            <p className="text-waterloo dark:text-manatee mt-2">
+              Le site SikaSchool est édité et les offres sont vendues par
+              Ruudy-Rodney MBOUZA (nom d’usage MBOUZA), entrepreneur
+              individuel exerçant en auto-entrepreneur.
+            </p>
             <ul className="text-waterloo dark:text-manatee mt-3 list-disc space-y-2 pl-6">
-              <li>Éditeur du site et vendeur des offres : SikaSchool.</li>
+              <li>Éditeur : Ruudy-Rodney MBOUZA (nom d’usage MBOUZA).</li>
               <li>
-                Adresse : 27 rue des Tuteurs Solidaires, 75000 Paris, France.
+                Statut : auto-entrepreneur, profession libérale non
+                réglementée.
+              </li>
+              <li>SIREN : 900696113.</li>
+              <li>SIRET : 90069611300019.</li>
+              <li>
+                Numéro de compte auto-entrepreneur : 117000001566768444.
               </li>
               <li>
                 E-mail :{' '}
@@ -44,13 +55,6 @@ export default function CgvPage() {
                 <Link href="/support" className={linkClass}>
                   page support
                 </Link>
-                .
-              </li>
-              <li>
-                Téléphone et WhatsApp :{' '}
-                <a href="tel:+33626817578" className={linkClass}>
-                  +33 6 26 81 75 78
-                </a>
                 .
               </li>
               <li>
@@ -67,9 +71,9 @@ export default function CgvPage() {
             <h2 className="text-2xl font-semibold">Objet</h2>
             <p className="text-waterloo dark:text-manatee mt-2">
               Les présentes conditions générales de vente s’appliquent à toute
-              commande passée sur le site sikaschool.com. Toute commande
-              suppose l’acceptation préalable de ces conditions. Elles
-              complètent la{' '}
+              commande passée sur le site SikaSchool (sikaschool.com), exploité
+              par Ruudy-Rodney MBOUZA. Toute commande suppose l’acceptation
+              préalable de ces conditions. Elles complètent la{' '}
               <Link href="/donnees-personnelles" className={linkClass}>
                 politique de protection des données
               </Link>
@@ -101,7 +105,7 @@ export default function CgvPage() {
             <ul className="text-waterloo dark:text-manatee mt-3 list-disc space-y-2 pl-6">
               <li>
                 Le paiement est traité par Stripe, sur une page de paiement
-                sécurisée. SikaSchool ne conserve pas les numéros de carte.
+                sécurisée. L’éditeur ne conserve pas les numéros de carte.
               </li>
               <li>
                 Le paiement est confirmé par Stripe. Seul le paiement confirmé
@@ -132,7 +136,7 @@ export default function CgvPage() {
               </li>
               <li>
                 Si le retrait dépasse les séances restantes, une validation
-                manuelle par SikaSchool est nécessaire. Après validation, le
+                manuelle par l’éditeur est nécessaire. Après validation, le
                 solde est retiré au maximum disponible, sans dette, et
                 l’excédent est abandonné.
               </li>
@@ -165,7 +169,7 @@ export default function CgvPage() {
               , en indiquant son identité et la commande concernée.
             </p>
             <p className="text-waterloo dark:text-manatee mt-2">
-              En cas de rétractation, SikaSchool rembourse le montant payé dans
+              En cas de rétractation, l’éditeur rembourse le montant payé dans
               les quatorze (14) jours suivant la réception de la demande, par
               le même moyen de paiement. Le remboursement des crédits suit la
               règle de plafonnement décrite à l’article « Crédits de séances et
@@ -184,7 +188,7 @@ export default function CgvPage() {
               </li>
               <li>
                 si le retrait dépasse le solde restant, la validation manuelle
-                par SikaSchool s’applique, sans dette de séances.
+                par l’éditeur s’applique, sans dette de séances.
               </li>
             </ul>
             <p className="text-waterloo dark:text-manatee mt-2">
@@ -215,7 +219,7 @@ export default function CgvPage() {
                 restantes. Les séances déjà consommées ne sont pas reprises
                 au-delà du solde restant et aucune dette de séances n’est
                 créée. Si le retrait dépasse le solde restant, une validation
-                manuelle par SikaSchool est nécessaire ; le solde est retiré au
+                manuelle par l’éditeur est nécessaire ; le solde est retiré au
                 maximum disponible et l’excédent est abandonné.
               </li>
               <li>
@@ -250,9 +254,9 @@ export default function CgvPage() {
               consommation, le consommateur peut recourir gratuitement à un
               médiateur de la consommation pour résoudre un litige lié à une
               commande, après avoir tenté de le résoudre directement auprès de
-              SikaSchool par e-mail ou depuis la page support. Les coordonnées
+              l’éditeur par e-mail ou depuis la page support. Les coordonnées
               du médiateur de la consommation compétent peuvent être obtenues
-              auprès de SikaSchool à l’adresse{' '}
+              auprès de l’éditeur à l’adresse{' '}
               <a href="mailto:sikaschoolservice@gmail.com" className={linkClass}>
                 sikaschoolservice@gmail.com
               </a>
@@ -267,7 +271,7 @@ export default function CgvPage() {
             <p className="text-waterloo dark:text-manatee mt-2">
               Les présentes conditions sont soumises au droit français. En cas
               de litige, le consommateur peut saisir la juridiction de son
-              domicile ou celle du siège de SikaSchool. Le consommateur peut
+              domicile ou celle de l’éditeur. Le consommateur peut
               aussi recourir à la médiation de la consommation décrite
               ci-dessus ou à la plateforme européenne de règlement en ligne des
               litiges.
@@ -278,7 +282,7 @@ export default function CgvPage() {
             <h2 className="text-2xl font-semibold">Contact</h2>
             <p className="text-waterloo dark:text-manatee mt-2">
               Pour toute question sur une commande, un remboursement ou un
-              abonnement, contacte SikaSchool depuis{' '}
+              abonnement, contacte l’éditeur depuis{' '}
               <Link href="/support" className={linkClass}>
                 la page support
               </Link>{' '}
