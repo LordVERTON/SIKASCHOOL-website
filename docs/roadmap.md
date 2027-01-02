@@ -42,6 +42,7 @@ cette réorganisation. TECH-001 et TECH-002 restent clos sur leur périmètre li
 | Constat UX et audit technique historiques | [UX_UI_AUDIT.md](UX_UI_AUDIT.md), [TECHNICAL_AUDIT.md](TECHNICAL_AUDIT.md) |
 | Justification des patterns et carte des acteurs/états | [DESIGN_PATTERNS.md](DESIGN_PATTERNS.md), [WORKFLOWS.md](WORKFLOWS.md) |
 | Recettes déjà réalisées et limites | [Lot du 14 novembre](ROADMAP_VERIFICATION_2026-11-14.md), [recette V2](BRAND_V2_VERIFICATION.md) |
+| Passation du chat capitaine, file de tickets et décisions attendues | [AGENT-HANDOFF.md](AGENT-HANDOFF.md) |
 
 ## Synchronisation Notion et état constaté — 2 janvier 2027
 
