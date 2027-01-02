@@ -28,3 +28,22 @@ export const stripePaymentSchema = z
   );
 
 export type StripePayment = z.infer<typeof stripePaymentSchema>;
+
+export const stripeFailedInvoiceSchema = z.object({
+  student_id: z.string().uuid(),
+  stripe_checkout_session: z.null(),
+  stripe_invoice_id: z.string().min(1),
+  stripe_payment_intent: z.string().nullable(),
+  stripe_subscription_id: z.string().min(1),
+  stripe_customer_id: z.string().nullable(),
+  plan_id: z.string().min(1).max(100),
+  kind: z.literal('SUBSCRIPTION'),
+  level: z.enum(['COLLEGE', 'LYCEE', 'SUPERIEUR']),
+  sessions_count: z.number().int().positive(),
+  amount_cents: z.number().int().nonnegative(),
+  currency: z.string().regex(/^[A-Z]{3}$/),
+  hosted_invoice_url: z.string().url().nullable(),
+  invoice_pdf_url: z.string().url().nullable(),
+});
+
+export type StripeFailedInvoice = z.infer<typeof stripeFailedInvoiceSchema>;

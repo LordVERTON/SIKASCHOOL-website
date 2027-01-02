@@ -1,7 +1,10 @@
 import type Stripe from 'stripe';
 import { stripe } from '@/lib/stripe';
 import { supabaseAdmin } from '@/lib/supabase';
-import { stripePaymentSchema } from '@/lib/stripe-payment';
+import {
+  stripePaymentSchema,
+  stripeFailedInvoiceSchema,
+} from '@/lib/stripe-payment';
 
 function reference(value: string | { id: string } | null | undefined) {
   return typeof value === 'string' ? value : (value?.id ?? null);
@@ -101,12 +104,35 @@ export async function processStripeEvent(event: Stripe.Event) {
     }
     case 'invoice.payment_failed': {
       const invoice = event.data.object as Stripe.Invoice;
-      const { error } = await supabaseAdmin
-        .from('payments')
-        .update({ status: 'FAILED' })
-        .eq('stripe_invoice_id', invoice.id)
-        .in('status', ['PENDING', 'FAILED']);
-      if (error) throw new Error('Payment update failed');
+      const subId = subscriptionReference(invoice);
+      if (!subId) return;
+      let details = metadata(invoice.parent?.subscription_details?.metadata);
+      if (!details.student_id && !details.plan_id) {
+        const sub = await stripe.subscriptions.retrieve(subId);
+        details = metadata(sub.metadata);
+      }
+      if (!details.student_id && !details.plan_id) return;
+      const legacy = invoice as unknown as {
+        payment_intent?: string | { id: string };
+      };
+      const failedInvoice = stripeFailedInvoiceSchema.parse({
+        ...details,
+        kind: 'SUBSCRIPTION',
+        stripe_checkout_session: null,
+        stripe_invoice_id: invoice.id,
+        stripe_payment_intent: reference(legacy.payment_intent),
+        stripe_subscription_id: subId,
+        stripe_customer_id: reference(invoice.customer),
+        amount_cents: invoice.amount_due,
+        currency: invoice.currency.toUpperCase(),
+        hosted_invoice_url: invoice.hosted_invoice_url ?? null,
+        invoice_pdf_url: invoice.invoice_pdf ?? null,
+      });
+      const { error } = await supabaseAdmin.rpc(
+        'record_stripe_failed_invoice',
+        { p_event_id: event.id, p_payment: failedInvoice }
+      );
+      if (error) throw new Error('Failed invoice transaction failed');
       return;
     }
     case 'customer.subscription.created':
@@ -143,13 +169,27 @@ export async function processStripeEvent(event: Stripe.Event) {
     case 'charge.refunded': {
       const charge = event.data.object as Stripe.Charge;
       const intentId = reference(charge.payment_intent);
-      // Credit reversal awaits the commercial policy in SK-001.
-      if (!intentId || !charge.refunded) return;
-      const { error } = await supabaseAdmin
+      if (!intentId || !charge.amount_refunded) return;
+      const { data: payment, error: lookupError } = await supabaseAdmin
         .from('payments')
-        .update({ status: 'REFUNDED' })
-        .eq('stripe_payment_intent', intentId);
-      if (error) throw new Error('Refund update failed');
+        .select('id, stripe_invoice_id')
+        .eq('stripe_payment_intent', intentId)
+        .maybeSingle();
+      if (lookupError) throw new Error('Refund lookup failed');
+      if (!payment) throw new Error('Refund payment not recorded');
+      const { error } = await supabaseAdmin.rpc('apply_stripe_refund', {
+        p_event_id: event.id,
+        p_payment_id: payment.id,
+        p_refund: {
+          stripe_payment_intent: intentId,
+          stripe_charge_id: charge.id,
+          stripe_invoice_id: payment.stripe_invoice_id,
+          amount_cents: charge.amount,
+          refunded_amount_cents: charge.amount_refunded,
+          currency: charge.currency.toUpperCase(),
+        },
+      });
+      if (error) throw new Error('Refund transaction failed');
     }
   }
 }

@@ -329,6 +329,8 @@ export type Database = {
           paid_at: string | null;
           plan_id: string;
           receipt_url: string | null;
+          refunded_amount_cents: number;
+          refunded_sessions: number;
           sessions_count: number | null;
           status: string;
           stripe_checkout_session: string | null;
@@ -352,6 +354,8 @@ export type Database = {
           paid_at?: string | null;
           plan_id: string;
           receipt_url?: string | null;
+          refunded_amount_cents?: number;
+          refunded_sessions?: number;
           sessions_count?: number | null;
           status?: string;
           stripe_checkout_session?: string | null;
@@ -375,6 +379,8 @@ export type Database = {
           paid_at?: string | null;
           plan_id?: string;
           receipt_url?: string | null;
+          refunded_amount_cents?: number;
+          refunded_sessions?: number;
           sessions_count?: number | null;
           status?: string;
           stripe_checkout_session?: string | null;
@@ -848,6 +854,7 @@ export type Database = {
           student_id: string;
           total_consumed: number;
           total_purchased: number;
+          total_refunded: number;
           updated_at: string | null;
         };
         Insert: {
@@ -858,6 +865,7 @@ export type Database = {
           student_id: string;
           total_consumed?: number;
           total_purchased?: number;
+          total_refunded?: number;
           updated_at?: string | null;
         };
         Update: {
@@ -868,6 +876,7 @@ export type Database = {
           student_id?: string;
           total_consumed?: number;
           total_purchased?: number;
+          total_refunded?: number;
           updated_at?: string | null;
         };
         Relationships: [
@@ -996,6 +1005,7 @@ export type Database = {
       };
       subscriptions: {
         Row: {
+          cancel_at: string | null;
           cancel_at_period_end: boolean | null;
           canceled_at: string | null;
           created_at: string | null;
@@ -1011,6 +1021,7 @@ export type Database = {
           updated_at: string | null;
         };
         Insert: {
+          cancel_at?: string | null;
           cancel_at_period_end?: boolean | null;
           canceled_at?: string | null;
           created_at?: string | null;
@@ -1026,6 +1037,7 @@ export type Database = {
           updated_at?: string | null;
         };
         Update: {
+          cancel_at?: string | null;
           cancel_at_period_end?: boolean | null;
           canceled_at?: string | null;
           created_at?: string | null;
@@ -1246,6 +1258,14 @@ export type Database = {
           payment_id: string;
         }[];
       };
+      apply_stripe_refund: {
+        Args: { p_event_id: string; p_payment_id: string; p_refund: Json };
+        Returns: {
+          applied: boolean;
+          payment_id: string;
+          revoked_sessions: number;
+        }[];
+      };
       approve_family_link: {
         Args: {
           p_actor_id: string;
@@ -1303,6 +1323,13 @@ export type Database = {
           p_window_ms: number;
         };
         Returns: boolean;
+      };
+      record_stripe_failed_invoice: {
+        Args: { p_event_id: string; p_payment: Json };
+        Returns: {
+          applied: boolean;
+          payment_id: string;
+        }[];
       };
       revoke_user_sessions: {
         Args: { p_user_id: string };
