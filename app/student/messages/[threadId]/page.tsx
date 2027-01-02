@@ -214,7 +214,7 @@ export default function MessageThread({
 
   if (loading) {
     return (
-      <main className="pt-15 pb-20 lg:pb-25 xl:pb-30">
+      <div className="pt-15 pb-20 lg:pb-25 xl:pb-30">
         <div className="max-w-c-1315 mx-auto px-4 md:px-8 xl:px-0">
           <div className="flex items-center justify-center py-8">
             <div className="border-primary h-8 w-8 animate-spin rounded-full border-b-2"></div>
@@ -223,13 +223,13 @@ export default function MessageThread({
             </span>
           </div>
         </div>
-      </main>
+      </div>
     );
   }
 
   if (error || !thread) {
     return (
-      <main className="pt-15 pb-20 lg:pb-25 xl:pb-30">
+      <div className="pt-15 pb-20 lg:pb-25 xl:pb-30">
         <div className="max-w-c-1315 mx-auto px-4 md:px-8 xl:px-0">
           <div className="py-8 text-center">
             <p className="text-red-600 dark:text-red-400">
@@ -243,12 +243,12 @@ export default function MessageThread({
             </Link>
           </div>
         </div>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="pt-15 pb-20 lg:pb-25 xl:pb-30">
+    <div className="pt-15 pb-20 lg:pb-25 xl:pb-30">
       <div className="max-w-c-1315 mx-auto px-4 md:px-8 xl:px-0">
         {/* Header */}
         <div className="animate_top">
@@ -406,6 +406,6 @@ export default function MessageThread({
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

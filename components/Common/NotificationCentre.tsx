@@ -134,7 +134,7 @@ export default function NotificationCentre({
     { value: 'unread', label: 'Non lues', count: unread },
   ];
   return (
-    <main className="mx-auto max-w-4xl px-1 pt-2 pb-20 sm:px-5 lg:pt-12">
+    <div className="mx-auto max-w-4xl px-1 pt-2 pb-20 sm:px-5 lg:pt-12">
       <header className="border-stroke dark:border-strokedark dark:bg-blacksection rounded-3xl border bg-white p-5 sm:p-7">
         <p className="text-primary text-sm font-semibold">
           {viewer === 'tutor'
@@ -252,6 +252,6 @@ export default function NotificationCentre({
           ))
         )}
       </section>
-    </main>
+    </div>
   );
 }

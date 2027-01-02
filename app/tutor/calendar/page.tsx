@@ -216,7 +216,7 @@ export default function TutorCalendar() {
   };
 
   return (
-    <main className="pt-2 pb-20 lg:pt-15 lg:pb-25 xl:pb-30">
+    <div className="pt-2 pb-20 lg:pt-15 lg:pb-25 xl:pb-30">
       <div className="max-w-c-1315 mx-auto px-1 md:px-8 xl:px-0">
         <div className="animate_top">
           <h1 className="xl:text-sectiontitle3 px-1 text-3xl font-bold text-black dark:text-white">
@@ -684,7 +684,7 @@ export default function TutorCalendar() {
         message={alertMessage}
         type={alertType}
       />
-    </main>
+    </div>
   );
 }
 

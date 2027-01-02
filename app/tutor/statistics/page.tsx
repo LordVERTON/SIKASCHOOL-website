@@ -77,7 +77,7 @@ function TutorStudentStatisticsClient() {
   }, [assessments, period]);
 
   return (
-    <main className="pt-15 pb-20 lg:pb-25 xl:pb-30">
+    <div className="pt-15 pb-20 lg:pb-25 xl:pb-30">
       <div className="max-w-c-1315 mx-auto px-4 md:px-8 xl:px-0">
         <div className="animate_top">
           <div className="flex items-center justify-between">
@@ -144,7 +144,7 @@ function TutorStudentStatisticsClient() {
           </>
         )}
       </div>
-    </main>
+    </div>
   );
 }
 

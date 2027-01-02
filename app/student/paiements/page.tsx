@@ -110,7 +110,7 @@ export default function StudentPaiementsPage() {
   const subscriptionHint = subscription.hint;
 
   return (
-    <main className="pt-10 pb-20 lg:pb-25 xl:pb-30">
+    <div className="pt-10 pb-20 lg:pb-25 xl:pb-30">
       <div className="max-w-c-1315 mx-auto px-4 md:px-8 xl:px-0">
         {/* ============== HEADER ============== */}
         <div className="animate_top">
@@ -409,7 +409,7 @@ export default function StudentPaiementsPage() {
           </div>
         </section>
       </div>
-    </main>
+    </div>
   );
 }
 

@@ -315,8 +315,14 @@ export default function TutorMessagesPage() {
         <h3 className="mb-4 text-lg font-semibold">Nouvelle conversation</h3>
         <form onSubmit={handleCreateThread} className="space-y-4">
           <div>
-            <label className="mb-1 block text-sm">Sujet</label>
+            <label
+              htmlFor="tutor-message-subject"
+              className="mb-1 block text-sm"
+            >
+              Sujet
+            </label>
             <input
+              id="tutor-message-subject"
               value={subject}
               onChange={e => setSubject(e.target.value)}
               className="w-full rounded-md border px-3 py-2"
@@ -324,8 +330,14 @@ export default function TutorMessagesPage() {
             />
           </div>
           <div>
-            <label className="mb-1 block text-sm">Message</label>
+            <label
+              htmlFor="tutor-message-content"
+              className="mb-1 block text-sm"
+            >
+              Message
+            </label>
             <textarea
+              id="tutor-message-content"
               value={content}
               onChange={e => setContent(e.target.value)}
               className="w-full rounded-md border px-3 py-2"
@@ -333,8 +345,10 @@ export default function TutorMessagesPage() {
               placeholder="Votre message initial"
             />
           </div>
-          <div>
-            <label className="mb-2 block text-sm">Choisir des étudiants</label>
+          <fieldset>
+            <legend className="mb-2 block text-sm">
+              Choisir des étudiants
+            </legend>
             {participantsLoading ? (
               <p className="text-sm text-gray-500">Chargement...</p>
             ) : participants.length === 0 ? (
@@ -355,7 +369,7 @@ export default function TutorMessagesPage() {
                 ))}
               </div>
             )}
-          </div>
+          </fieldset>
           <div className="flex justify-end gap-3">
             <button
               type="button"

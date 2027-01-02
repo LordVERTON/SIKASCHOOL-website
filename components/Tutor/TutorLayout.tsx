@@ -9,6 +9,7 @@ import { hasAdminPermissions } from '@/lib/admin-permissions';
 import { useUnreadAdminNotifications } from '@/hooks/useUnreadAdminNotifications';
 import MobileFooterNav from '../Common/MobileFooterNav';
 import SessionNotificationsPopup from '../Common/SessionNotificationsPopup';
+import SkipLink from '../Accessibility/SkipLink';
 
 interface TutorLayoutProps {
   children: React.ReactNode;
@@ -88,6 +89,7 @@ export default function TutorLayout({ children }: TutorLayoutProps) {
 
   return (
     <div className="min-h-screen bg-[#f7f8fb] dark:bg-black">
+      <SkipLink />
       {/* Logo SikaSchool en haut à droite (auto-hide on scroll) */}
       <div
         className={`fixed top-4 right-4 z-50 hidden transition-transform duration-300 lg:block ${hideLogo ? '-translate-y-20' : 'translate-y-0'}`}
@@ -568,7 +570,7 @@ export default function TutorLayout({ children }: TutorLayoutProps) {
         </div>
 
         {/* Page content */}
-        <main className="pt-4 pb-24 lg:py-6">
+        <main id="main-content" tabIndex={-1} className="pt-4 pb-24 lg:py-6">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             {children}
           </div>

@@ -272,7 +272,7 @@ export default function StudentCalendar() {
   };
 
   return (
-    <main className="pt-2 pb-20 lg:pt-15 lg:pb-25 xl:pb-30">
+    <div className="pt-2 pb-20 lg:pt-15 lg:pb-25 xl:pb-30">
       <div className="max-w-c-1315 mx-auto px-1 md:px-8 xl:px-0">
         <div className="animate_top">
           <h1 className="xl:text-sectiontitle3 px-1 text-3xl font-bold text-black dark:text-white">
@@ -796,7 +796,7 @@ export default function StudentCalendar() {
         message={alertMessage}
         type={alertType}
       />
-    </main>
+    </div>
   );
 }
 
@@ -872,37 +872,48 @@ function CreateSessionModal({
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="mb-1 block text-sm font-medium text-black dark:text-white">
-              Tuteur
-            </label>
             {tutors.length === 0 ? (
               <div className="border-stroke dark:border-strokedark w-full rounded-md border bg-gray-50 px-3 py-2 text-sm text-gray-500 dark:bg-gray-800 dark:text-gray-400">
-                Aucun tuteur assigné. Contactez l'administration pour obtenir
-                des assignations.
+                <p className="mb-1 font-medium">Tuteur</p>
+                Aucun tuteur assigné. Contactez l&apos;administration pour
+                obtenir des assignations.
               </div>
             ) : (
-              <select
-                value={formData.tutorId}
-                onChange={e =>
-                  setFormData({ ...formData, tutorId: e.target.value })
-                }
-                className="border-stroke dark:border-strokedark w-full rounded-md border bg-transparent px-3 py-2 text-sm"
-                required
-              >
-                <option value="">Sélectionner un tuteur</option>
-                {tutors.map(t => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
+              <>
+                <label
+                  htmlFor="session-tutor"
+                  className="mb-1 block text-sm font-medium text-black dark:text-white"
+                >
+                  Tuteur
+                </label>
+                <select
+                  id="session-tutor"
+                  value={formData.tutorId}
+                  onChange={e =>
+                    setFormData({ ...formData, tutorId: e.target.value })
+                  }
+                  className="border-stroke dark:border-strokedark w-full rounded-md border bg-transparent px-3 py-2 text-sm"
+                  required
+                >
+                  <option value="">Sélectionner un tuteur</option>
+                  {tutors.map(t => (
+                    <option key={t.id} value={t.id}>
+                      {t.name}
+                    </option>
+                  ))}
+                </select>
+              </>
             )}
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-black dark:text-white">
+            <label
+              htmlFor="session-subject"
+              className="mb-1 block text-sm font-medium text-black dark:text-white"
+            >
               Matière
             </label>
             <input
+              id="session-subject"
               type="text"
               value={formData.subject}
               onChange={e =>
@@ -914,10 +925,14 @@ function CreateSessionModal({
             />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-black dark:text-white">
+            <label
+              htmlFor="session-duration"
+              className="mb-1 block text-sm font-medium text-black dark:text-white"
+            >
               Durée (minutes)
             </label>
             <select
+              id="session-duration"
               value={formData.duration}
               onChange={e =>
                 setFormData({ ...formData, duration: parseInt(e.target.value) })
@@ -931,10 +946,14 @@ function CreateSessionModal({
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-black dark:text-white">
+            <label
+              htmlFor="session-date"
+              className="mb-1 block text-sm font-medium text-black dark:text-white"
+            >
               Date
             </label>
             <input
+              id="session-date"
               type="date"
               value={formData.sessionDate}
               onChange={e =>
@@ -945,10 +964,14 @@ function CreateSessionModal({
             />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-black dark:text-white">
+            <label
+              htmlFor="session-time"
+              className="mb-1 block text-sm font-medium text-black dark:text-white"
+            >
               Heure
             </label>
             <input
+              id="session-time"
               type="time"
               value={formData.sessionTime}
               onChange={e =>

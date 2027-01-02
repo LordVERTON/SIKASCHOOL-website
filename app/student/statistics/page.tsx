@@ -53,7 +53,7 @@ export default function StudentStatisticsPage() {
   }, [assessments, period]);
 
   return (
-    <main className="pt-15 pb-20 lg:pb-25 xl:pb-30">
+    <div className="pt-15 pb-20 lg:pb-25 xl:pb-30">
       <div className="max-w-c-1315 mx-auto px-4 md:px-8 xl:px-0">
         <div className="animate_top">
           <h1 className="xl:text-sectiontitle3 text-3xl font-bold text-black dark:text-white">
@@ -104,7 +104,7 @@ export default function StudentStatisticsPage() {
           )}
         </div>
       </div>
-    </main>
+    </div>
   );
 }
 

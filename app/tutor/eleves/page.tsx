@@ -138,19 +138,19 @@ export default function TutorEleves() {
 
   if (loading) {
     return (
-      <main className="pt-15 pb-20 lg:pb-25 xl:pb-30">
+      <div className="pt-15 pb-20 lg:pb-25 xl:pb-30">
         <div className="max-w-c-1315 mx-auto px-4 md:px-8 xl:px-0">
           <h1 className="xl:text-sectiontitle3 text-3xl font-bold text-black dark:text-white">
             Mes élèves
           </h1>
           <div className="border-stroke dark:border-strokedark mt-10 h-40 animate-pulse rounded-lg border"></div>
         </div>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="pt-15 pb-20 lg:pb-25 xl:pb-30">
+    <div className="pt-15 pb-20 lg:pb-25 xl:pb-30">
       <div className="max-w-c-1315 mx-auto px-4 md:px-8 xl:px-0">
         <h1 className="xl:text-sectiontitle3 text-3xl font-bold text-black dark:text-white">
           Mes élèves
@@ -558,6 +558,6 @@ export default function TutorEleves() {
           ))}
         </div>
       </div>
-    </main>
+    </div>
   );
 }

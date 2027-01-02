@@ -458,7 +458,7 @@ export default function TutorProfile() {
 
   if (loading) {
     return (
-      <main className="pt-15 pb-20 lg:pb-25 xl:pb-30">
+      <div className="pt-15 pb-20 lg:pb-25 xl:pb-30">
         <div className="max-w-c-1315 mx-auto px-4 md:px-8 xl:px-0">
           <div className="animate_top mx-auto text-center">
             <h1 className="xl:text-sectiontitle3 text-3xl font-bold text-black dark:text-white">
@@ -466,13 +466,13 @@ export default function TutorProfile() {
             </h1>
           </div>
         </div>
-      </main>
+      </div>
     );
   }
 
   if (error && !profile) {
     return (
-      <main className="pt-15 pb-20 lg:pb-25 xl:pb-30">
+      <div className="pt-15 pb-20 lg:pb-25 xl:pb-30">
         <div className="max-w-c-1315 mx-auto px-4 md:px-8 xl:px-0">
           <div className="animate_top mx-auto text-center">
             <h1 className="xl:text-sectiontitle3 text-3xl font-bold text-black dark:text-white">
@@ -483,14 +483,14 @@ export default function TutorProfile() {
             </p>
           </div>
         </div>
-      </main>
+      </div>
     );
   }
 
   if (!profile) return null;
 
   return (
-    <main className="pt-15 pb-20 lg:pb-25 xl:pb-30">
+    <div className="pt-15 pb-20 lg:pb-25 xl:pb-30">
       <div className="max-w-c-1315 mx-auto px-4 md:px-8 xl:px-0">
         <div className="animate_top">
           <h1 className="xl:text-sectiontitle3 text-3xl font-bold text-black dark:text-white">
@@ -620,10 +620,14 @@ export default function TutorProfile() {
 
                 <div className="grid gap-6 md:grid-cols-2">
                   <div>
-                    <label className="mb-2 block text-sm font-medium text-black dark:text-white">
+                    <label
+                      htmlFor="profile-first-name"
+                      className="mb-2 block text-sm font-medium text-black dark:text-white"
+                    >
                       Prénom
                     </label>
                     <input
+                      id="profile-first-name"
                       type="text"
                       value={profile.firstName}
                       onChange={e =>
@@ -633,10 +637,14 @@ export default function TutorProfile() {
                     />
                   </div>
                   <div>
-                    <label className="mb-2 block text-sm font-medium text-black dark:text-white">
+                    <label
+                      htmlFor="profile-last-name"
+                      className="mb-2 block text-sm font-medium text-black dark:text-white"
+                    >
                       Nom
                     </label>
                     <input
+                      id="profile-last-name"
                       type="text"
                       value={profile.lastName}
                       onChange={e =>
@@ -646,10 +654,14 @@ export default function TutorProfile() {
                     />
                   </div>
                   <div className="md:col-span-2">
-                    <label className="mb-2 block text-sm font-medium text-black dark:text-white">
+                    <label
+                      htmlFor="profile-email"
+                      className="mb-2 block text-sm font-medium text-black dark:text-white"
+                    >
                       E-mail
                     </label>
                     <input
+                      id="profile-email"
                       type="email"
                       value={profile.email}
                       onChange={e =>
@@ -659,10 +671,14 @@ export default function TutorProfile() {
                     />
                   </div>
                   <div>
-                    <label className="mb-2 block text-sm font-medium text-black dark:text-white">
+                    <label
+                      htmlFor="profile-phone"
+                      className="mb-2 block text-sm font-medium text-black dark:text-white"
+                    >
                       Téléphone
                     </label>
                     <input
+                      id="profile-phone"
                       type="tel"
                       value={profile.phone || ''}
                       onChange={e =>
@@ -672,10 +688,14 @@ export default function TutorProfile() {
                     />
                   </div>
                   <div>
-                    <label className="mb-2 block text-sm font-medium text-black dark:text-white">
+                    <label
+                      htmlFor="profile-city"
+                      className="mb-2 block text-sm font-medium text-black dark:text-white"
+                    >
                       Ville
                     </label>
                     <input
+                      id="profile-city"
                       type="text"
                       value={profile.city || ''}
                       onChange={e =>
@@ -685,10 +705,14 @@ export default function TutorProfile() {
                     />
                   </div>
                   <div className="md:col-span-2">
-                    <label className="mb-2 block text-sm font-medium text-black dark:text-white">
+                    <label
+                      htmlFor="profile-bio"
+                      className="mb-2 block text-sm font-medium text-black dark:text-white"
+                    >
                       Bio
                     </label>
                     <textarea
+                      id="profile-bio"
                       rows={4}
                       value={profile.bio}
                       onChange={e =>
@@ -698,10 +722,17 @@ export default function TutorProfile() {
                     />
                   </div>
                   <div className="md:col-span-2">
-                    <label className="mb-3 block text-sm font-medium text-black dark:text-white">
+                    <p
+                      id="profile-subjects-label"
+                      className="mb-3 block text-sm font-medium text-black dark:text-white"
+                    >
                       Matières enseignées
-                    </label>
-                    <div className="grid gap-3 sm:grid-cols-2">
+                    </p>
+                    <div
+                      role="group"
+                      aria-labelledby="profile-subjects-label"
+                      className="grid gap-3 sm:grid-cols-2"
+                    >
                       {subjectOptions.map(subject => {
                         const checked = profile.subjects.includes(subject);
                         return (
@@ -759,7 +790,10 @@ export default function TutorProfile() {
                       className="flex items-center justify-between"
                     >
                       <div>
-                        <label className="text-sm font-medium text-black dark:text-white">
+                        <label
+                          htmlFor={`pref-${pref.id}`}
+                          className="text-sm font-medium text-black dark:text-white"
+                        >
                           {pref.label}
                         </label>
                         <p className="text-waterloo dark:text-manatee text-xs">
@@ -767,6 +801,7 @@ export default function TutorProfile() {
                         </p>
                       </div>
                       <select
+                        id={`pref-${pref.id}`}
                         className="border-stroke focus:ring-primary dark:border-strokedark dark:bg-blacksection rounded-lg border p-2 focus:ring-2 focus:outline-none"
                         value={
                           pref.id === 'language'
@@ -826,7 +861,10 @@ export default function TutorProfile() {
                       className="flex items-center justify-between"
                     >
                       <div>
-                        <label className="text-sm font-medium text-black dark:text-white">
+                        <label
+                          htmlFor={`notification-${setting.id}`}
+                          className="text-sm font-medium text-black dark:text-white"
+                        >
                           {setting.label}
                         </label>
                         <p className="text-waterloo dark:text-manatee text-xs">
@@ -835,6 +873,7 @@ export default function TutorProfile() {
                       </div>
                       <label className="relative inline-flex cursor-pointer items-center">
                         <input
+                          id={`notification-${setting.id}`}
                           type="checkbox"
                           checked={Boolean(
                             (profile.notifications as any)?.[setting.id]
@@ -1110,6 +1149,6 @@ export default function TutorProfile() {
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

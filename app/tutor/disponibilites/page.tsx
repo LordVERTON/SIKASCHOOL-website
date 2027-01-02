@@ -47,7 +47,7 @@ export default function TutorDisponibilites() {
   };
 
   return (
-    <main className="pt-15 pb-20 lg:pb-25 xl:pb-30">
+    <div className="pt-15 pb-20 lg:pb-25 xl:pb-30">
       <div className="max-w-c-1315 mx-auto px-4 md:px-8 xl:px-0">
         <h1 className="xl:text-sectiontitle3 text-3xl font-bold text-black dark:text-white">
           Mes disponibilités
@@ -88,6 +88,6 @@ export default function TutorDisponibilites() {
           </button>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

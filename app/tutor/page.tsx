@@ -207,7 +207,7 @@ export default function TutorHome() {
     );
 
   return (
-    <main className="pt-2 pb-20 lg:pt-15 lg:pb-25 xl:pb-30">
+    <div className="pt-2 pb-20 lg:pt-15 lg:pb-25 xl:pb-30">
       <div className="max-w-c-1315 mx-auto px-1 md:px-8 xl:px-0">
         <div className="animate_top">
           <div className="dark:bg-blacksection rounded-[28px] bg-white px-5 py-6 shadow-[0_16px_40px_rgba(15,23,42,0.06)] lg:rounded-none lg:bg-transparent lg:p-0 lg:shadow-none lg:dark:bg-transparent">
@@ -523,6 +523,6 @@ export default function TutorHome() {
         message={alertMessage}
         type={alertType}
       />
-    </main>
+    </div>
   );
 }

@@ -186,7 +186,7 @@ export default function StudentHome() {
   }, [assignedTutors.length, showCreateSession]);
 
   return (
-    <main className="pb-20 lg:pb-25 xl:pb-30">
+    <div className="pb-20 lg:pb-25 xl:pb-30">
       <div className="max-w-c-1315 mx-auto px-1 md:px-8 xl:px-0">
         <section className="dark:bg-blacksection lg:border-stroke lg:dark:border-strokedark rounded-[28px] bg-white px-5 py-6 shadow-[0_16px_40px_rgba(15,23,42,0.06)] sm:px-7 lg:rounded-lg lg:border lg:p-8">
           <p className="text-primary text-sm font-medium">
@@ -393,6 +393,6 @@ export default function StudentHome() {
           }}
         />
       )}
-    </main>
+    </div>
   );
 }

@@ -7,7 +7,7 @@ export default function PaymentSuccessPage() {
   const pathname = usePathname();
   const spaceBase = pathname?.startsWith('/family') ? '/family' : '/student';
   return (
-    <main className="flex min-h-[calc(100vh-5rem)] items-center justify-center px-4 py-16">
+    <div className="flex min-h-[calc(100vh-5rem)] items-center justify-center px-4 py-16">
       <div className="border-stroke dark:border-strokedark dark:bg-blacksection w-full max-w-lg rounded-2xl border bg-white p-8 text-center">
         <h1 className="text-2xl font-bold text-black md:text-3xl dark:text-white">
           Retour du paiement
@@ -29,6 +29,6 @@ export default function PaymentSuccessPage() {
           </Link>
         </div>
       </div>
-    </main>
+    </div>
   );
 }
